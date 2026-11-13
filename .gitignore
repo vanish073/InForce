@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.hypothesis/
+*.egg-info/
+dist/
+build/
+.coverage
+htmlcov/
+
+# Node / frontend
+node_modules/
+web/dist/
+web/storybook-static/
+web/playwright-report/
+web/test-results/
+
+# Local data: raw downloads and the content-addressed store never go in git
+/data/
+/eval/reports/local/
+
+# Secrets and editor files
+.env
+.env.*
+!.env.example
+.idea/
+.vscode/
+*.swp
+.DS_Store

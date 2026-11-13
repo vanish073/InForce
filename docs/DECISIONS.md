@@ -1,0 +1,101 @@
+# Architecture Decision Records
+
+Short records of decisions that shape the system. Each states the context, the decision, and what
+it costs us. New decisions are appended. Superseded ones are marked, not deleted (which seems
+fitting for this project).
+
+---
+
+### ADR-001: Subject area is KYC / AML / CFT
+*Status: accepted (Shift 01)*
+
+**Context.** M1 needs one subject area with about 200 documents, and the replay benchmark needs
+free ground truth from the 28 Nov 2025 annex. The annex covers instructions administered by the
+Department of Regulation. Payments circulars (DPSS) mostly sit outside it.
+**Decision.** KYC/AML/CFT: about 167 annexed circulars, the 2016 KYC Master Direction with its
+versions and amendments, and the November 2025 KYC Master Directions.
+**Cost.** Payment-aggregator profiles reach KYC obligations only through cross-references. That is a
+good test of "who it affects", but it needs care.
+
+### ADR-002: Validity is a half-open date interval with bitemporal knowledge time
+*Status: accepted (Shift 01)*
+
+**Decision.** `[valid_from, valid_until)` on IST calendar dates. "With immediate effect" means the
+issue date. Every edge and clause version also carries `recorded_at`. Reads take
+`(as_of, known_at)`.
+**Why.** Half-open intervals make "withdrawn on D, successor from D" exact, with no gap and no
+overlap. Knowledge time makes replay leak-free and allows audits of "what did we know then?".
+**Cost.** Every read takes two dates. The API defaults `known_at` to now. Tools require `as_of`
+explicitly.
+
+### ADR-003: Hand-written agent loop, no framework
+*Status: accepted (Shift 01)*
+
+**Decision.** A plain Python state machine over the Anthropic SDK's Messages API with tool use.
+**Why.** The spec asks for it. More importantly, durable resume, append-only segments, budgets and
+cassettes need full control of every request.
+**Cost.** We own retries, parallel tool-call handling and stop-reason edge cases, so they get
+tests.
+
+### ADR-004: Exact, pre-filtered vector search in process
+*Status: accepted (Shift 01)*
+
+**Decision.** Embeddings are stored in MongoDB (cache) and scored with a masked NumPy matrix
+product. There is no approximate index.
+**Why.** As-of filtering must happen *before* ranking. Post-filtering an approximate top-k loses
+recall exactly when the nearest neighbours are withdrawn, which is the failure we exist to prevent.
+At about 60k vectors × 384 dimensions, exact search takes milliseconds and is deterministic for the
+eval.
+**Cost.** It does not scale to millions of clauses. The `VectorIndex` interface keeps Atlas Vector
+Search (with pre-filter) as a drop-in option.
+
+### ADR-005: The domain core is standard library only
+*Status: accepted (Shift 01)*
+
+**Decision.** `inforce.domain` uses only `dataclasses`, `datetime`, `enum` and `hashlib`. Pydantic
+appears only at the boundaries (tools, API).
+**Why.** The core rules (intervals, visibility, ids) are the most important code to get right. Pure
+code is fast to test exhaustively, has no I/O, and ties us to no framework.
+
+### ADR-006: Deterministic first; the LLM handles the residue and the judgment
+*Status: accepted (Shift 01)*
+
+**Decision.** Parsing, reference resolution, high-precision relation extraction, interval derivation
+and diff are code. The LLM plans investigations, handles phrasings the rules miss (as proposals, not
+assertions) and drafts obligations.
+**Why.** It keeps the project from being "an LLM wrapper", makes failures attributable, and gives
+every LLM component a deterministic ablation to beat.
+
+### ADR-007: Append-only conversation segments
+*Status: accepted (Shift 01)*
+
+**Context.** Current Claude models bind thinking blocks to the exact conversation prefix. Editing
+earlier turns (including deleting old tool results) is rejected on enforced accounts.
+**Decision.** Inside a segment, history is strictly append-only, and the system prompt and tool list
+are frozen. Context management starts a new segment seeded with the task, the evidence ledger and a
+summary. Mid-run instructions (budget warnings) are appended as messages.
+**Cost.** The first request of each segment pays full input price.
+
+### ADR-008: Cassettes make the agent eval deterministic in CI
+*Status: accepted (Shift 01)*
+
+**Decision.** Model calls are recorded, keyed by a hash of the canonical request. CI replays them,
+and a miss is an error. Live evaluation runs only when the hash of prompts, tool schemas or model
+config changes, or on demand and nightly.
+**Why.** Every PR gets a free, deterministic check of loop logic, and live money is spent only when
+behaviour could have changed.
+
+### ADR-009: MongoDB as a single-node replica set
+*Status: accepted (Shift 01)*
+
+**Decision.** Local and CI Mongo run with `--replSet rs0`.
+**Why.** Change streams for live SSE tails, and multi-document transactions for atomic approval
+(proposal, edge and re-derived intervals).
+
+### ADR-010: Only staged writes; approval is a human HTTP action
+*Status: accepted (Shift 01)*
+
+**Decision.** The agent's tool registry contains no capability to approve, publish or change asserted
+edges. Approval needs an authenticated reviewer request, and the publish gate re-checks citation
+validity against the current graph.
+**Why.** Injection resistance by construction rather than by prompt.

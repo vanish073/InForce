@@ -1,0 +1,30 @@
+# MongoDB as a single-node replica set (ADR-009): change streams for live SSE, transactions for
+# atomic approval. The WiredTiger cache is capped so the stack fits on a 4 GB laptop.
+services:
+  mongo:
+    image: mongo:8.0
+    command: ["--replSet", "rs0", "--bind_ip_all", "--wiredTigerCacheSizeGB", "0.25"]
+    ports:
+      - "127.0.0.1:27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      # Initiates the replica set on first start, then reports healthy only once this node is a
+      # writable primary. (`mongosh --eval` exits 0 whatever the expression returns, so the exit
+      # code is set explicitly with quit().)
+      test:
+        - CMD
+        - mongosh
+        - --quiet
+        - --eval
+        - >-
+          try { rs.status() } catch (e) {
+          rs.initiate({_id: 'rs0', members: [{_id: 0, host: 'localhost:27017'}]}) }
+          quit(db.hello().isWritablePrimary ? 0 : 1)
+      interval: 5s
+      timeout: 10s
+      retries: 20
+      start_period: 10s
+
+volumes:
+  mongo-data:

@@ -1,0 +1,209 @@
+# InForce: Roadmap (17 shifts)
+
+A **shift** is one focused working session that ends with a green build and a push. Every shift
+follows the same routine:
+
+1. Start from `main`, then branch to `shift/NN-<name>`.
+2. Build the shift's scope with tests (no untested code is merged).
+3. Run the full local check: `make check` (lint, types, tests; eval tiers once they exist).
+4. Update `docs/` if a decision changed, and tick the shift in the table below.
+5. Commit, merge to `main`, tag `shift-NN`, push branch, `main` and tag to GitHub.
+
+| Shift | Milestone | Theme | Status |
+|---|---|---|---|
+| 01 | — | Design, repository foundations, domain core | ✅ done |
+| 02 | M1 | Polite ingest + RBI source adapters + frozen ground truth | ☐ |
+| 03 | M1 | Text extraction + numbering lexer + clause-tree parser | ☐ |
+| 04 | M1 | Parser hardening + MongoDB schema + load 200 documents | ☐ |
+| 05 | M1 | Read API + workbench scaffold + virtualized clause viewer | ☐ |
+| 06 | M2 | Reference resolver + relation extraction + validity graph | ☐ |
+| 07 | M2 | As-of retrieval + read tools + clause alignment diff | ☐ |
+| 08 | M2 | Gold set + eval core + plain-RAG baseline measured | ☐ |
+| 09 | M3 | LLM gateway (routing, caching, cost ledger, cassettes) + agent loop | ☐ |
+| 10 | M3 | Durable run log + resume + context segments + injection canaries | ☐ |
+| 11 | M3 | Verifier + as-of questions end to end + customer-discovery kit | ☐ |
+| 12 | M4 | Change runs + impact drafts + review backend + SSE streaming | ☐ |
+| 13 | M4 | Workbench: review queue + live run trace viewer | ☐ |
+| 14 | M4 | Workbench: diff viewer, citation chips, version timeline + demo | ☐ |
+| 15 | M5 | Replay benchmark + repeat runs + agent metrics | ☐ |
+| 16 | M5 | CI gate + frontend quality gates | ☐ |
+| 17 | M5 | MCP server + hardening + final README with measured numbers | ☐ |
+
+---
+
+## Shift 01: Design and foundations
+
+**Build.** System design, evaluation plan, decisions and source research (`docs/`). Monorepo
+skeleton, `docker-compose.yml` (MongoDB single-node replica set), CI workflow, and the
+standard-library domain core: half-open date intervals, bitemporal visibility, deterministic ids,
+and the validity-graph vocabulary, with tests.
+
+**Done when.** Docs are reviewed. Domain tests pass. The repo is pushed and tagged `shift-01`.
+
+## Shift 02: Polite ingest and ground truth (M1)
+
+**Build.** `ingest.fetcher` (allow-list, ≥3 s per host, backoff, conditional GET, honest UA),
+content-addressed raw store, `fetch_log`. RBI adapters: the withdrawal-annex parser, circular-index
+pages and notification pages, plus discovery of the KYC corpus (file code `14.01.001`, curated
+titles, Master Direction versions, the November 2025 KYC Master Directions). Write the terms-of-use
+review into SOURCES.md. Freeze `eval/ground_truth/annex_2025-11-28.csv` from an archived snapshot
+(9,445 rows, sha256 pinned). Build the corpus manifest (about 200 documents) and a 15-document test
+fixture set.
+
+**Done when.** Running ingest twice gives byte-identical collection hashes (test). The manifest
+lists ≥ 200 KYC documents. The annex snapshot total is verified at 9,445. No test touches the
+network.
+
+## Shift 03: Clause-tree parser (M1)
+
+**Build.** HTML and PDF text extraction into positioned blocks (`pdfplumber`, OCR fallback
+flagged). A numbering lexer with line-start rules and ambiguity candidates. The style-stack parser
+with continuity checks and error recovery (DESIGN §7). Clause node kinds: clause, heading, table,
+footnote, annex. Source spans for highlighting.
+
+**Done when.** Golden-file tests pass on all fixtures (the expected tree is checked in). Property
+test: re-joining the parsed tree's text reproduces the document's text (no text lost). The `(i)`
+vs. roman ambiguity is covered by tests.
+
+## Shift 04: Parser hardening, storage, 200 documents (M1)
+
+**Build.** Tables, footnotes, annexes, "Updated as on" Master Direction versions and inconsistent
+numbering, all tuned on the real corpus. MongoDB repositories and indexes for `documents`,
+`clause_versions` and `fetch_log`. CLI: `inforce ingest | parse | load | report`. Parse-quality
+report per document (DESIGN §7.3).
+
+**Done when.** ≥ 200 documents load. Median text coverage inside clause nodes is ≥ 98%. The anomaly
+report is committed. Load is idempotent (test).
+
+## Shift 05: Read API and clause viewer (**M1 complete**)
+
+**Build.** FastAPI read endpoints (documents, paged clauses). The `web/` scaffold (Vite, React,
+TypeScript, TanStack Query, React Router), design tokens, the first `ui/` components, and Storybook.
+`useVirtualList` (Fenwick tree offsets, measured heights, anchoring, `scrollToIndex`) with unit
+tests. Document and clause-tree viewer.
+
+**Done when.** Clause trees for 200 documents load and render. A 10,000-clause synthetic document
+scrolls with no long task over 50 ms (Playwright trace). Component tests pass.
+
+## Shift 06: Validity graph (M2)
+
+**Build.** The RBI reference-number grammar and resolver (candidates with scores). Rule-based
+relation extractors for supersession, withdrawal, substitution, insertion, deletion and
+consolidation. Effective-date extraction with `effective_basis`. Ingest of the annex as `WITHDRAWS`
+edges. The pure `derive()` (DESIGN §8.4), with Hypothesis property tests against a brute-force
+oracle. Bitemporal `known_at`.
+
+**Done when.** The derivation matches the oracle on 10,000 random graphs. Every annexed KYC circular
+resolves to a corpus document, or is reported unresolved with a reason. A partial supersession
+fixture closes exactly one clause lineage. The 16 "@" rows switch on 2026-01-01.
+
+## Shift 07: As-of retrieval, read tools, diff (M2)
+
+**Build.** BM25 with a reference-aware tokenizer, `fastembed` embeddings with a cache, the exact
+masked vector index, and RRF. Pydantic-typed read tools (`search`, `fetch_clause`, `outline`,
+`resolve_reference`, `history`, `diff`) with the error codes of DESIGN §11.3. The clause alignment
+diff (exact pass, MinHash blocking, Hungarian assignment, LIS move detection).
+
+**Done when.** Property test: for random `as_of` values, no read tool returns a clause outside its
+interval. Error codes tell "no match at all" apart from "matches only outside the window". Diff
+tests cover insertion with renumbering, true moves, and split or merged paragraphs.
+
+## Shift 08: Gold set and baseline (**M2 complete**)
+
+**Build.** About 100 gold tasks (EVALUATION §4), drafted from real documents with quotes, each
+marked for human second-pass review. The eval runner, metric definitions and report writer. Baseline
+systems B0, B1 and B2 (plain vector RAG and variants), plus system R (rules only).
+
+**Done when.** Tools return only in-force text (tool-level stale rate = 0, proven). The baseline
+stale-citation rate is measured and committed in `eval/baselines/`. The first scoreboard is in the
+README.
+
+## Shift 09: LLM gateway and agent loop (M3)
+
+**Build.** `llm/` wrapper around the Anthropic SDK: routes (planner `claude-opus-5-5`, small
+`claude-haiku-5-5`), adaptive thinking and per-route effort, prompt caching with a frozen prefix,
+refusal handling, a cost ledger with prices in one table, and cassettes (record, replay,
+passthrough). The hand-written loop (DESIGN §12): terminal tools, budgets, protocol-slip nudge,
+parallel tool calls, evidence ledger.
+
+**Done when.** The agent answers gold as-of questions with citations under cassettes. Budget
+exhaustion leads to a clean hand-off (test). The cost per run is recorded.
+
+## Shift 10: Durable runs and context management (M3)
+
+**Build.** The append-only `run_events` log with an idempotent `(run_id, seq)` index, byte-exact
+history reconstruction, resume, segment rollover with ledger and summary, and the injection-canary
+documents and tests.
+
+**Done when.** A run killed with SIGKILL at a random step resumes to the same outcome, with no
+duplicate proposals (repeated test). The canary suite shows 0 instructions followed and 0
+unauthorised writes.
+
+## Shift 11: Verifier and as-of answers (**M3 complete**)
+
+**Build.** Verifier Gates A–C (DESIGN §13), retry-once-then-hand-off, the verifier evaluation set,
+and an `inforce ask "…" --as-of 2024-03-01` CLI. A customer-discovery kit
+(`docs/customer-discovery.md`): interview script, demo steps and a notes template for showing M3 to
+five people who read regulations for work.
+
+**Done when.** The agent answers the gold questions with valid citations, and its results are
+reported against the baseline. A killed run resumes. Verifier precision and recall are reported.
+
+## Shift 12: Change runs, impact drafts, review backend (M4)
+
+**Build.** The change-run task (new circular → resolve targets → diff → `stage_edge`). The
+impact-draft task (profile × circular → new, changed and removed rows → `stage_draft`). Proposals
+and reviews with edit capture. A transactional approval with publish-gate re-check. `POST /runs` and
+resumable SSE (`Last-Event-ID`, change-stream tail).
+
+**Done when.** Feeding a real amendment circular produces staged edges and an impact draft. An
+approval re-derives the affected intervals in one transaction. Stale-on-approval is detected
+(test).
+
+## Shift 13: Review queue and trace viewer (M4)
+
+**Build.** The review queue UI (keyboard first, approve, edit or reject, edit capture, optimistic
+updates). The run trace viewer (timeline of steps, tool calls, results, tokens and cost, streaming
+live, with reconnect). Components: Timeline, Kbd, Toast, SplitPane.
+
+**Done when.** A run started from the UI streams live into the trace viewer and survives a page
+reload. A reviewer can approve, edit or reject a draft using only the keyboard. Component and e2e
+tests pass.
+
+## Shift 14: Diff, citations, timeline, demo (**M4 complete**)
+
+**Build.** The side-by-side diff (anchor-synchronised scrolling, moved-clause connectors,
+word-level diff). Citation chips (hover preview as of the cursor date, click to jump and
+highlight). The version timeline with the global time cursor. A two-minute demo script and
+recording.
+
+**Done when.** The two-minute demo works end to end: a new circular goes in, and a reviewed draft
+comes out.
+
+## Shift 15: Replay benchmark and agent metrics (M5)
+
+**Build.** Replay phases R1 and R2, the effective-date probe, checkpoint questions, sandbox graph
+namespaces, and `known_at` enforcement checks. Repeat runs (k = 5) with mean, standard deviation,
+bootstrap CIs, pass@k, pass^k and flip rate. Agent metrics: tool calls, cost per task, hand-off
+correctness, edit-distance proxy, cache hit rate. Label-noise audit.
+
+**Done when.** The replay scoreboard (systems R, A and ablations) and the measured cost per task are
+in the README.
+
+## Shift 16: CI gate and frontend quality gates (**M5 complete**)
+
+**Build.** CI Tiers 0, 1 and 2 plus the nightly job (EVALUATION §9). Committed baselines and the
+baseline-update procedure. Frontend: Playwright e2e, axe on every route, a bundle-size budget, the
+scroll performance budget, and the Storybook build.
+
+**Done when.** A demonstration PR that lowers task success (as-of mask removed) is **blocked** by
+CI, and the same PR reverted passes.
+
+## Shift 17: MCP, hardening, final README
+
+**Build.** A Model Context Protocol server exposing the read tools (stretch). Hardening: error
+paths, budget defaults, docs pass, security review. A final README with the measured scoreboard,
+cost per task, architecture, demo, "who would pay" and the prior-art statement. Release `v1.0.0`.
+
+**Done when.** A coding assistant can query InForce over MCP with as-of filtering. `make check` and
+the nightly job are green. `v1.0.0` is tagged.
