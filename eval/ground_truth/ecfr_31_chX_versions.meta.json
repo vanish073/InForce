@@ -1,0 +1,57 @@
+{
+  "counts": {
+    "amendment_dates": 45,
+    "distinct_section_dates": 357,
+    "removed": 1,
+    "sections": 294,
+    "versions": 404
+  },
+  "description": "Every version of every section of 31 CFR Chapter X in the eCFR Versioner API. date is valid time (the version takes effect), issue_date is knowledge time (eCFR published it). Placeholder and removed versions are kept as they are.",
+  "frozen_on": "2026-11-13",
+  "name": "ecfr_31_chX_versions",
+  "raw_responses_sha256": {
+    "https://www.ecfr.gov/api/versioner/v1/versions/title-31.json?part=1010": "84b638fd7963c9b757fa7656bf99b8331e07caa4f523733cc449365b7520d161",
+    "https://www.ecfr.gov/api/versioner/v1/versions/title-31.json?part=1020": "56153f089813322043bce3b9f788468c5afefe808548a68d012116160ac2c088",
+    "https://www.ecfr.gov/api/versioner/v1/versions/title-31.json?part=1021": "48bf093314e54a4600215d1fb4b1462419aab4fa6c73076f229ca5646e31daef",
+    "https://www.ecfr.gov/api/versioner/v1/versions/title-31.json?part=1022": "9de29e09e71908b64da8e8ed30f4474eced9040bee54eb9299326e8cf9917e75",
+    "https://www.ecfr.gov/api/versioner/v1/versions/title-31.json?part=1023": "d623763ff63b6e649d8b120498154168b26470a73ca72faab9dde43139365d9f",
+    "https://www.ecfr.gov/api/versioner/v1/versions/title-31.json?part=1024": "c3cd628d3dce7c692f63b91b7a8172dbfae939ce8a963d7a700b327cdcb036f3",
+    "https://www.ecfr.gov/api/versioner/v1/versions/title-31.json?part=1025": "4e3deba3489970b6710ebb21388bdab615be9d1e535fefc62e9afd4a58a51816",
+    "https://www.ecfr.gov/api/versioner/v1/versions/title-31.json?part=1026": "f83f181b8d1035de508d51167084709cb1179cf9c0f42fc31cce39141044c6f2",
+    "https://www.ecfr.gov/api/versioner/v1/versions/title-31.json?part=1027": "c67a91c5bf7dae560686763e05288a553b363bdcb611182a5a553c726196b6b1",
+    "https://www.ecfr.gov/api/versioner/v1/versions/title-31.json?part=1028": "65fedf99adbbbf139b32463fa81757af189f85bfb875e262b82626f39bf67fd3",
+    "https://www.ecfr.gov/api/versioner/v1/versions/title-31.json?part=1029": "1753238b79bd6f713baab36c0ce5323421e8ece888750e95f63179f2a62088bd",
+    "https://www.ecfr.gov/api/versioner/v1/versions/title-31.json?part=1030": "99501fc1668c23c2d4131d3041b53b330b23401a2c06a984ae855f21f1b2fd68",
+    "https://www.ecfr.gov/api/versioner/v1/versions/title-31.json?part=1031": "52b2386e76c26fa54a3a80f66d3938bb64f65a4ed3995f58a6bc45ea76b7e550",
+    "https://www.ecfr.gov/api/versioner/v1/versions/title-31.json?part=1032": "3d338ba4c86294fb29867cf029c6384fdd875021e6fa637ae03d9ce06bba7036",
+    "https://www.ecfr.gov/api/versioner/v1/versions/title-31.json?part=1060": "ac6f686f8abb681e957cb4310d0b8b2ecd7d5467a662d39c2ac877861a203259"
+  },
+  "records_sha256": "8742e97748cedc1df3e0eb0bd32abd9e963a70b12c3271ce50b2ff6e4903303b",
+  "source": {
+    "api": "eCFR Versioner API",
+    "endpoint": "https://www.ecfr.gov/api/versioner/v1/versions/title-31.json?part={part}",
+    "licence": "US Government work, not subject to copyright in the US (17 U.S.C. 105)",
+    "parts": [
+      "1010",
+      "1020",
+      "1021",
+      "1022",
+      "1023",
+      "1024",
+      "1025",
+      "1026",
+      "1027",
+      "1028",
+      "1029",
+      "1030",
+      "1031",
+      "1032",
+      "1060"
+    ]
+  },
+  "title_status": {
+    "latest_amended_on": "2026-11-06",
+    "latest_issue_date": "2026-11-06",
+    "up_to_date_as_of": "2026-11-10"
+  }
+}

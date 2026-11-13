@@ -1,0 +1,110 @@
+{
+  "ecfr/full/1010.100@2024-09-04.xml": {
+    "url": "https://www.ecfr.gov/api/versioner/v1/full/2024-09-04/title-31.xml?part=1010&section=1010.100",
+    "sha256": "462e8ced2dcede459ae30bb599607c6763b38a5503a89c07a5239a0a7dc9548c"
+  },
+  "ecfr/full/1010.230@2016-12-23.xml": {
+    "url": "https://www.ecfr.gov/api/versioner/v1/full/2016-12-23/title-31.xml?part=1010&section=1010.230",
+    "sha256": "9d2dd67701001f4b991935da5e772f68be636d8db69bef76a5ad7d945fafe4a6"
+  },
+  "ecfr/full/1010.230@2017-09-28.xml": {
+    "url": "https://www.ecfr.gov/api/versioner/v1/full/2017-09-28/title-31.xml?part=1010&section=1010.230",
+    "sha256": "50346530d206ef42a0ce83c7fd2d99c103a427d9301c26840f4b8dcedc1ad15b"
+  },
+  "ecfr/full/1010.380@2022-09-30.xml": {
+    "url": "https://www.ecfr.gov/api/versioner/v1/full/2022-09-30/title-31.xml?part=1010&section=1010.380",
+    "sha256": "b65461d14dbe05167f62685f7bdc997431de31a806e81c1144acdda4aeedc061"
+  },
+  "ecfr/full/1010.380@2024-01-01.xml": {
+    "url": "https://www.ecfr.gov/api/versioner/v1/full/2024-01-01/title-31.xml?part=1010&section=1010.380",
+    "sha256": "328093ca07cf3088a665f81abc0756a8ca16f622b5db0b89a4e163641fc353ed"
+  },
+  "ecfr/full/1010.380@2025-03-26.xml": {
+    "url": "https://www.ecfr.gov/api/versioner/v1/full/2025-03-26/title-31.xml?part=1010&section=1010.380",
+    "sha256": "b5e6fb247c619c2e3b40ea667bb2336547c96a1ba260f4f88a4b959e9a396e9b"
+  },
+  "ecfr/full/1020.220@2016-12-23.xml": {
+    "url": "https://www.ecfr.gov/api/versioner/v1/full/2016-12-23/title-31.xml?part=1020&section=1020.220",
+    "sha256": "2c8616fabfd50512cc3d86c1c6c593ba5127c8bc54971674dc86b50be8b6f7cb"
+  },
+  "ecfr/titles.json": {
+    "url": "https://www.ecfr.gov/api/versioner/v1/titles.json",
+    "sha256": "689aa2e3fda8ecc03bd2fdd8b01a9ac63e4d2801df12d81d3794d0f9d5aab9b0"
+  },
+  "ecfr/versions_part_1010.json": {
+    "url": "https://www.ecfr.gov/api/versioner/v1/versions/title-31.json?part=1010",
+    "sha256": "84b638fd7963c9b757fa7656bf99b8331e07caa4f523733cc449365b7520d161"
+  },
+  "ecfr/versions_part_1020.json": {
+    "url": "https://www.ecfr.gov/api/versioner/v1/versions/title-31.json?part=1020",
+    "sha256": "56153f089813322043bce3b9f788468c5afefe808548a68d012116160ac2c088"
+  },
+  "ecfr/versions_part_1021.json": {
+    "url": "https://www.ecfr.gov/api/versioner/v1/versions/title-31.json?part=1021",
+    "sha256": "48bf093314e54a4600215d1fb4b1462419aab4fa6c73076f229ca5646e31daef"
+  },
+  "ecfr/versions_part_1022.json": {
+    "url": "https://www.ecfr.gov/api/versioner/v1/versions/title-31.json?part=1022",
+    "sha256": "9de29e09e71908b64da8e8ed30f4474eced9040bee54eb9299326e8cf9917e75"
+  },
+  "ecfr/versions_part_1023.json": {
+    "url": "https://www.ecfr.gov/api/versioner/v1/versions/title-31.json?part=1023",
+    "sha256": "d623763ff63b6e649d8b120498154168b26470a73ca72faab9dde43139365d9f"
+  },
+  "ecfr/versions_part_1024.json": {
+    "url": "https://www.ecfr.gov/api/versioner/v1/versions/title-31.json?part=1024",
+    "sha256": "c3cd628d3dce7c692f63b91b7a8172dbfae939ce8a963d7a700b327cdcb036f3"
+  },
+  "ecfr/versions_part_1025.json": {
+    "url": "https://www.ecfr.gov/api/versioner/v1/versions/title-31.json?part=1025",
+    "sha256": "4e3deba3489970b6710ebb21388bdab615be9d1e535fefc62e9afd4a58a51816"
+  },
+  "ecfr/versions_part_1026.json": {
+    "url": "https://www.ecfr.gov/api/versioner/v1/versions/title-31.json?part=1026",
+    "sha256": "f83f181b8d1035de508d51167084709cb1179cf9c0f42fc31cce39141044c6f2"
+  },
+  "ecfr/versions_part_1027.json": {
+    "url": "https://www.ecfr.gov/api/versioner/v1/versions/title-31.json?part=1027",
+    "sha256": "c67a91c5bf7dae560686763e05288a553b363bdcb611182a5a553c726196b6b1"
+  },
+  "ecfr/versions_part_1028.json": {
+    "url": "https://www.ecfr.gov/api/versioner/v1/versions/title-31.json?part=1028",
+    "sha256": "65fedf99adbbbf139b32463fa81757af189f85bfb875e262b82626f39bf67fd3"
+  },
+  "ecfr/versions_part_1029.json": {
+    "url": "https://www.ecfr.gov/api/versioner/v1/versions/title-31.json?part=1029",
+    "sha256": "1753238b79bd6f713baab36c0ce5323421e8ece888750e95f63179f2a62088bd"
+  },
+  "ecfr/versions_part_1030.json": {
+    "url": "https://www.ecfr.gov/api/versioner/v1/versions/title-31.json?part=1030",
+    "sha256": "99501fc1668c23c2d4131d3041b53b330b23401a2c06a984ae855f21f1b2fd68"
+  },
+  "ecfr/versions_part_1031.json": {
+    "url": "https://www.ecfr.gov/api/versioner/v1/versions/title-31.json?part=1031",
+    "sha256": "52b2386e76c26fa54a3a80f66d3938bb64f65a4ed3995f58a6bc45ea76b7e550"
+  },
+  "ecfr/versions_part_1032.json": {
+    "url": "https://www.ecfr.gov/api/versioner/v1/versions/title-31.json?part=1032",
+    "sha256": "3d338ba4c86294fb29867cf029c6384fdd875021e6fa637ae03d9ce06bba7036"
+  },
+  "ecfr/versions_part_1060.json": {
+    "url": "https://www.ecfr.gov/api/versioner/v1/versions/title-31.json?part=1060",
+    "sha256": "ac6f686f8abb681e957cb4310d0b8b2ecd7d5467a662d39c2ac877861a203259"
+  },
+  "fr/documents_PRORULE.json": {
+    "url": "https://www.federalregister.gov/api/v1/documents.json?conditions%5Bagencies%5D%5B%5D=financial-crimes-enforcement-network&conditions%5Btype%5D%5B%5D=PRORULE&order=oldest&per_page=100&fields%5B%5D=action&fields%5B%5D=cfr_references&fields%5B%5D=citation&fields%5B%5D=correction_of&fields%5B%5D=document_number&fields%5B%5D=effective_on&fields%5B%5D=full_text_xml_url&fields%5B%5D=publication_date&fields%5B%5D=title&fields%5B%5D=type",
+    "sha256": "2cb2cc23a8b1694633d22cd38d10cc77df4d98329d0d70130e28b3c676c56388"
+  },
+  "fr/documents_RULE.json": {
+    "url": "https://www.federalregister.gov/api/v1/documents.json?conditions%5Bagencies%5D%5B%5D=financial-crimes-enforcement-network&conditions%5Btype%5D%5B%5D=RULE&order=oldest&per_page=100&fields%5B%5D=action&fields%5B%5D=cfr_references&fields%5B%5D=citation&fields%5B%5D=correction_of&fields%5B%5D=document_number&fields%5B%5D=effective_on&fields%5B%5D=full_text_xml_url&fields%5B%5D=publication_date&fields%5B%5D=title&fields%5B%5D=type",
+    "sha256": "f8e9f528ba387988be7ef4ff8353bf277b915dcc9da6b1407efd9cbd9ddec542"
+  },
+  "fr/full_text/2025-05199.xml": {
+    "url": "https://www.federalregister.gov/documents/full_text/xml/2025/03/26/2025-05199.xml",
+    "sha256": "42dd5e5067ead0346fcc8e8d9fde9c86bd664ba4d6c2cdda541ac51399c2456a"
+  },
+  "fr/full_text/2026-16576.xml": {
+    "url": "https://www.federalregister.gov/documents/full_text/xml/2026/08/14/2026-16576.xml",
+    "sha256": "ce125598a271eda512a011bc9ccca84dbce795fe1cec1a6844e908964b1ea2ac"
+  }
+}

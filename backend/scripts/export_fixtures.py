@@ -1,0 +1,75 @@
+"""Copy real API responses from a local data dir into tests/fixtures/api (public domain data).
+
+Usage: uv run python scripts/export_fixtures.py ../data
+
+Writes each response under a readable name and records its URL and sha256 in
+``tests/fixtures/api/PROVENANCE.json``, so every fixture can be traced to the exact request.
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
+
+from inforce.ingest.store import Catalog, RawStore
+
+FIXTURES = Path(__file__).resolve().parent.parent / "tests" / "fixtures" / "api"
+# Real section texts kept as fixtures: (section, version date). Chosen for parser coverage:
+# CDD beneficial ownership (two versions), the BOI placeholder and two of its later versions,
+# the bank CIP rule, and the general definitions.
+SECTION_TEXTS = (
+    ("1010.230", "2016-12-23"),
+    ("1010.230", "2017-09-28"),
+    ("1010.380", "2022-09-30"),
+    ("1010.380", "2024-01-01"),
+    ("1010.380", "2025-03-26"),
+    ("1020.220", "2016-12-23"),
+    ("1010.100", "2024-09-04"),
+)
+FR_TEXTS = ("2025-05199", "2026-16576")
+
+
+def fixture_name(url: str) -> str | None:
+    parts = urlsplit(url)
+    query = parse_qs(parts.query)
+    if parts.path.endswith("/titles.json"):
+        return "ecfr/titles.json"
+    if "/versions/" in parts.path:
+        return f"ecfr/versions_part_{query['part'][0]}.json"
+    if parts.path.endswith("/api/v1/documents.json"):
+        return f"fr/documents_{query['conditions[type][]'][0]}.json"
+    if "/full/" in parts.path:
+        day = parts.path.split("/full/")[1].split("/")[0]
+        if (query["section"][0], day) in SECTION_TEXTS:
+            return f"ecfr/full/{query['section'][0]}@{day}.xml"
+    if "/full_text/xml/" in parts.path:
+        number = parts.path.rsplit("/", 1)[1].removesuffix(".xml")
+        if number in FR_TEXTS:
+            return f"fr/full_text/{number}.xml"
+    return None
+
+
+def main(data_dir: str) -> int:
+    root = Path(data_dir).resolve()
+    store, catalog = RawStore(root), Catalog(root)
+    provenance: dict[str, dict[str, str]] = {}
+    for record in catalog.http_cache:
+        name = fixture_name(record["url"])
+        if name is None:
+            continue
+        target = FIXTURES / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(store.get(record["sha256"]))
+        provenance[name] = {"url": record["url"], "sha256": record["sha256"]}
+    FIXTURES.mkdir(parents=True, exist_ok=True)
+    (FIXTURES / "PROVENANCE.json").write_text(
+        json.dumps(dict(sorted(provenance.items())), indent=2) + "\n", encoding="utf-8"
+    )
+    print(f"exported {len(provenance)} fixtures to {FIXTURES}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1]))

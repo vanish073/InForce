@@ -21,6 +21,7 @@ web/test-results/
 
 # Local data: raw downloads and the content-addressed store never go in git
 /data/
+/backend/data/
 /eval/reports/local/
 
 # Secrets and editor files
