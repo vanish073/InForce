@@ -11,6 +11,10 @@ import re
 import unicodedata
 
 _WHITESPACE = re.compile(r"\s+")
+# Invisible format characters that text extraction leaks into otherwise identical text: soft
+# hyphen, zero-width space, word joiner and byte-order mark. ZWJ/ZWNJ are kept, because they are
+# meaningful in Indic scripts.
+_INVISIBLE = dict.fromkeys(map(ord, "\u00ad\u200b\u2060\ufeff"))
 _SEPARATOR = "\x1f"  # ASCII unit separator: cannot appear in normalised text or our id parts
 ID_HEX_LENGTH = 32  # 128 bits: collisions are not a practical concern at our scale
 
@@ -19,10 +23,14 @@ def normalize_text(text: str) -> str:
     """Canonical form of clause text for hashing.
 
     NFKC folds compatibility characters that PDF extraction produces (ligatures such as "ﬁ",
-    non-breaking and full-width spaces). Whitespace runs collapse to one space. Case and
-    punctuation are kept, because in regulation they can change meaning.
+    non-breaking and full-width spaces). Invisible format characters (soft hyphen, zero-width
+    space, word joiner, byte-order mark) are removed. Whitespace runs collapse to one space. Case
+    and punctuation are kept, because in regulation they can change meaning.
+
+    Every content id depends on this function, so changing it changes every id.
     """
-    return _WHITESPACE.sub(" ", unicodedata.normalize("NFKC", text)).strip()
+    folded = unicodedata.normalize("NFKC", text).translate(_INVISIBLE)
+    return _WHITESPACE.sub(" ", folded).strip()
 
 
 def text_sha(text: str) -> str:

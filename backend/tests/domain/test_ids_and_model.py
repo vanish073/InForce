@@ -14,6 +14,17 @@ def test_normalize_text_folds_pdf_artifacts() -> None:
     assert normalize_text(raw) == "Customer Due Diligence file"
 
 
+def test_normalize_text_removes_invisible_format_characters() -> None:
+    raw = "Know\u200b Your\ufeff Cus\u00adtomer\u2060s"
+    assert normalize_text(raw) == "Know Your Customers"
+    assert normalize_text("\u0915\u094d\u200d") == "\u0915\u094d\u200d"  # ZWJ kept (Devanagari)
+
+
+def test_normalize_text_is_idempotent() -> None:
+    raw = " a\u00a0\u00a0b\ufb01\u200b \n"
+    assert normalize_text(normalize_text(raw)) == normalize_text(raw)
+
+
 def test_text_sha_ignores_layout_but_not_content() -> None:
     assert text_sha("periodic  updation\n of KYC") == text_sha("periodic updation of KYC")
     assert text_sha("once in two years") != text_sha("once in ten years")
