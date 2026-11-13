@@ -12,9 +12,9 @@ follows the same routine:
 | Shift | Milestone | Theme | Status |
 |---|---|---|---|
 | 01 | — | Design, repository foundations, domain core | ✅ done |
-| 02 | M1 | Polite ingest + RBI source adapters + frozen ground truth | ☐ |
-| 03 | M1 | Text extraction + numbering lexer + clause-tree parser | ☐ |
-| 04 | M1 | Parser hardening + MongoDB schema + load 200 documents | ☐ |
+| 02 | M1 | API-only ingest + eCFR / Federal Register adapters + frozen ground truth | ✅ done |
+| 03 | M1 | XML extraction + paragraph-marker lexer + clause-tree parser | ☐ |
+| 04 | M1 | Parser hardening + MongoDB schema + load the full corpus | ☐ |
 | 05 | M1 | Read API + workbench scaffold + virtualized clause viewer | ☐ |
 | 06 | M2 | Reference resolver + relation extraction + validity graph | ☐ |
 | 07 | M2 | As-of retrieval + read tools + clause alignment diff | ☐ |
@@ -40,40 +40,45 @@ and the validity-graph vocabulary, with tests.
 
 **Done when.** Docs are reviewed. Domain tests pass. The repo is pushed and tagged `shift-01`.
 
-## Shift 02: Polite ingest and ground truth (M1)
+## Shift 02: API-only ingest and ground truth (M1)
 
-**Build.** `ingest.fetcher` (allow-list, ≥3 s per host, backoff, conditional GET, honest UA),
-content-addressed raw store, `fetch_log`. RBI adapters: the withdrawal-annex parser, circular-index
-pages and notification pages, plus discovery of the KYC corpus (file code `14.01.001`, curated
-titles, Master Direction versions, the November 2025 KYC Master Directions). Write the terms-of-use
-review into SOURCES.md. Freeze `eval/ground_truth/annex_2025-11-28.csv` from an archived snapshot
-(9,445 rows, sha256 pinned). Build the corpus manifest (about 200 documents) and a 15-document test
-fixture set.
+**Build.** `ingest.fetcher`: a hard allow-list of API URL patterns, ≥ 1.5 s between requests per
+host, backoff with jitter on 429/5xx, conditional GET, compression, an honest UA, and an injectable
+transport so tests never touch the network. A content-addressed raw store, `fetch_log`, and a small
+canonical metadata store (JSON Lines, sorted by id) until MongoDB arrives in Shift 04. Adapters for
+the eCFR versioner (titles, per-part versions with a part-membership check, point-in-time section
+XML) and the Federal Register (paginated FinCEN rule and proposed-rule listings, document metadata,
+full-text XML). The corpus manifest, with checkpoints and per-text failure handling. Freeze `eval/ground_truth/ecfr_31_chX_versions.jsonl` with its
+sha256 and `up_to_date_as_of` pinned. A fixture set of real API responses (public domain): every listing plus a few texts.
+SOURCES.md records the terms and every observed API quirk.
 
-**Done when.** Running ingest twice gives byte-identical collection hashes (test). The manifest
-lists ≥ 200 KYC documents. The annex snapshot total is verified at 9,445. No test touches the
-network.
+**Done when.** Running ingest twice gives byte-identical collection hashes and makes no requests
+the second time (test). The manifest lists every Chapter X section version (404 on 2026-11-13) and
+every FinCEN rule and proposed rule (146), and the raw store holds all of them. The frozen ground
+truth matches the live API's totals on the freeze date. No test touches the network.
 
 ## Shift 03: Clause-tree parser (M1)
 
-**Build.** HTML and PDF text extraction into positioned blocks (`pdfplumber`, OCR fallback
-flagged). A numbering lexer with line-start rules and ambiguity candidates. The style-stack parser
-with continuity checks and error recovery (DESIGN §7). Clause node kinds: clause, heading, table,
-footnote, annex. Source spans for highlighting.
+**Build.** XML extraction of eCFR sections into positioned paragraphs (`<P>`, inline `<I>` markers,
+`<HEAD>`, notes). The paragraph-marker lexer, with candidate readings for ambiguous markers. The
+level parser with continuity checks and error recovery (DESIGN §7). Clause node kinds: paragraph,
+heading, table, note, appendix, placeholder. Source spans for highlighting.
 
 **Done when.** Golden-file tests pass on all fixtures (the expected tree is checked in). Property
-test: re-joining the parsed tree's text reproduces the document's text (no text lost). The `(i)`
-vs. roman ambiguity is covered by tests.
+test: re-joining the parsed tree's text reproduces the section's text (no text lost). The `(i)`
+letter-or-roman ambiguity is covered by tests.
 
-## Shift 04: Parser hardening, storage, 200 documents (M1)
+## Shift 04: Parser hardening, storage, full corpus (M1)
 
-**Build.** Tables, footnotes, annexes, "Updated as on" Master Direction versions and inconsistent
-numbering, all tuned on the real corpus. MongoDB repositories and indexes for `documents`,
-`clause_versions` and `fetch_log`. CLI: `inforce ingest | parse | load | report`. Parse-quality
-report per document (DESIGN §7.3).
+**Build.** Tables (`GPOTABLE`), appendices and certification forms, editorial notes, placeholders,
+and Federal Register documents (preamble vs. `REGTEXT`, `AMDPAR` extraction, `DATES` statements),
+all tuned on the real corpus. MongoDB repositories and indexes for `documents`, `clause_versions`
+and `fetch_log`. CLI: `inforce ingest | parse | load | report`. Parse-quality report per section
+version (DESIGN §7.3).
 
-**Done when.** ≥ 200 documents load. Median text coverage inside clause nodes is ≥ 98%. The anomaly
-report is committed. Load is idempotent (test).
+**Done when.** Every Chapter X section version and every FinCEN rule and proposed rule in the
+manifest loads. Median text coverage inside clause nodes is ≥ 98%. The anomaly report is committed.
+Load is idempotent (test).
 
 ## Shift 05: Read API and clause viewer (**M1 complete**)
 
@@ -82,20 +87,22 @@ TypeScript, TanStack Query, React Router), design tokens, the first `ui/` compon
 `useVirtualList` (Fenwick tree offsets, measured heights, anchoring, `scrollToIndex`) with unit
 tests. Document and clause-tree viewer.
 
-**Done when.** Clause trees for 200 documents load and render. A 10,000-clause synthetic document
-scrolls with no long task over 50 ms (Playwright trace). Component tests pass.
+**Done when.** Clause trees for every section version load and render. A 10,000-clause synthetic
+document scrolls with no long task over 50 ms (Playwright trace). Component tests pass.
 
 ## Shift 06: Validity graph (M2)
 
-**Build.** The RBI reference-number grammar and resolver (candidates with scores). Rule-based
-relation extractors for supersession, withdrawal, substitution, insertion, deletion and
-consolidation. Effective-date extraction with `effective_basis`. Ingest of the annex as `WITHDRAWS`
-edges. The pure `derive()` (DESIGN §8.4), with Hypothesis property tests against a brute-force
-oracle. Bitemporal `known_at`.
+**Build.** The citation grammar and resolver (CFR, relative, Federal Register citations; candidates
+with scores). The amendatory-instruction grammar (revise, add, remove, redesignate, remove and
+reserve, "remove the words ... and add in their place ..."), mapped onto the edge types of DESIGN
+§8.1. Effective-date extraction from `DATES` statements and `effective_on`, with `effective_basis`.
+The pure `derive()` (DESIGN §8.4), with Hypothesis property tests against a brute-force oracle.
+Bitemporal `known_at` from publication dates.
 
-**Done when.** The derivation matches the oracle on 10,000 random graphs. Every annexed KYC circular
-resolves to a corpus document, or is reported unresolved with a reason. A partial supersession
-fixture closes exactly one clause lineage. The 16 "@" rows switch on 2026-01-01.
+**Done when.** The derivation matches the oracle on 10,000 random graphs. Every amendatory
+instruction in the corpus is parsed, or reported unparsed with a reason. A partial-amendment fixture
+closes exactly one clause lineage. § 1010.380 switches text on exactly 2024-01-01, 2025-03-26 and
+2026-08-14, and is a placeholder before 2024-01-01.
 
 ## Shift 07: As-of retrieval, read tools, diff (M2)
 
@@ -151,12 +158,12 @@ reported against the baseline. A killed run resumes. Verifier precision and reca
 
 ## Shift 12: Change runs, impact drafts, review backend (M4)
 
-**Build.** The change-run task (new circular → resolve targets → diff → `stage_edge`). The
-impact-draft task (profile × circular → new, changed and removed rows → `stage_draft`). Proposals
+**Build.** The change-run task (new rule → resolve targets → diff → `stage_edge`). The
+impact-draft task (profile × rule → new, changed and removed rows → `stage_draft`). Proposals
 and reviews with edit capture. A transactional approval with publish-gate re-check. `POST /runs` and
 resumable SSE (`Last-Event-ID`, change-stream tail).
 
-**Done when.** Feeding a real amendment circular produces staged edges and an impact draft. An
+**Done when.** Feeding a real Federal Register amendment produces staged edges and an impact draft. An
 approval re-derives the affected intervals in one transaction. Stale-on-approval is detected
 (test).
 
@@ -177,15 +184,15 @@ word-level diff). Citation chips (hover preview as of the cursor date, click to 
 highlight). The version timeline with the global time cursor. A two-minute demo script and
 recording.
 
-**Done when.** The two-minute demo works end to end: a new circular goes in, and a reviewed draft
+**Done when.** The two-minute demo works end to end: a new rule goes in, and a reviewed draft
 comes out.
 
 ## Shift 15: Replay benchmark and agent metrics (M5)
 
-**Build.** Replay phases R1 and R2, the effective-date probe, checkpoint questions, sandbox graph
-namespaces, and `known_at` enforcement checks. Repeat runs (k = 5) with mean, standard deviation,
-bootstrap CIs, pass@k, pass^k and flip rate. Agent metrics: tool calls, cost per task, hand-off
-correctness, edit-distance proxy, cache hit rate. Label-noise audit.
+**Build.** Replay phase R1 with eCFR checkpoints, the effective-date probe, checkpoint questions,
+sandbox graph namespaces, and `known_at` enforcement checks. Repeat runs (k = 5) with mean, standard
+deviation, bootstrap CIs, pass@k, pass^k and flip rate. Agent metrics: tool calls, cost per task,
+hand-off correctness, edit-distance proxy, cache hit rate. Label-noise audit.
 
 **Done when.** The replay scoreboard (systems R, A and ablations) and the measured cost per task are
 in the README.

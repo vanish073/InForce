@@ -1,40 +1,47 @@
 # InForce
 
-**An agent that tracks regulatory change, and never answers from withdrawn text.**
+**An agent that tracks regulatory change, and never answers from superseded text.**
 
-InForce watches for new regulation, works out what it replaces and who it affects, and drafts the
+InForce watches for new regulation, works out what it changes and who it affects, and drafts the
 updated obligations for a person to approve. Its tools enforce time: every read is filtered to what
-was in force on the date you ask about, *before* anything is ranked. So a withdrawn circular cannot
-reach an answer, however similar it is to the question.
+was in force on the date you ask about, *before* anything is ranked. So superseded text, or a
+proposed rule that never took effect, cannot reach an answer, however similar it is to the
+question.
 
 > **Information tool, not legal advice.** InForce always shows its sources. Check the primary text
 > before acting on anything it says.
 
 ## Why this exists
 
-On **28 November 2025** the Reserve Bank of India withdrew **9,445 circulars** "with immediate
-effect" and replaced them with **244 Master Directions** (RBI/2025-26/100). Every search index, blog
-post and internal policy built on the old circulars went stale that day. Ordinary RAG makes this
-worse: it retrieves by similarity, and a dead circular is just as similar to your question as its
-replacement.
+US anti-money-laundering rules change constantly, through a stream of separate Federal Register
+documents. The beneficial ownership reporting rule (31 CFR 1010.380) alone has had **ten versions
+in four years**: published in September 2022 but in force only from 1 January 2024, then extended,
+narrowed by an interim final rule on 26 March 2025, and revised again on 14 August 2026. Ordinary
+RAG gets this wrong by construction: it retrieves by similarity, and last year's text, or a proposed
+rule that was never adopted, is just as similar to your question as the rule in force today.
 
 ## What makes it different
 
-* **Time-safe by construction.** Every clause has a validity interval derived from a graph of
-  "supersedes / withdraws / substitutes / inserts / deletes" edges. Tools mask out-of-force text
-  *before* ranking (filter, then rank), and two more gates (verifier and publish) re-check every
-  citation.
-* **Bitemporal.** "In force when?" is kept apart from "known when?". The replay benchmark cannot
-  peek at the future.
-* **Clause-level, not document-level.** "Paragraph 4 stands modified" closes exactly one clause and
-  leaves the rest of the circular alive.
+* **Time-safe by construction.** Every paragraph has a validity interval derived from a graph of
+  "supersedes / removes / revises / adds / redesignates" edges, built from the Federal Register's
+  own amendatory instructions. Tools mask out-of-force text *before* ranking (filter, then rank),
+  and two more gates (verifier and publish) re-check every citation.
+* **Bitemporal.** "In force when?" is kept apart from "known when?". A rule published in 2022 and
+  effective in 2024 is known from the first date and in force from the second, and the replay
+  benchmark cannot peek at the future.
+* **Paragraph-level, not document-level.** "Revising paragraph (a)(1)(i)" closes exactly one
+  paragraph and leaves the rest of the section in force.
 * **Hand-written agent loop** with typed tools, durable resumable runs, budgets, and an explicit
   "hand to a person" outcome.
-* **A scoreboard, not a demo.** A replay benchmark scored against the RBI's own annex of withdrawn
-  circulars, about 100 hand-written gold tasks, a plain-RAG baseline, repeat runs with spread, and a
-  CI gate that blocks regressions.
+* **A scoreboard, not a demo.** A replay benchmark scored against eCFR's independent point-in-time
+  text, about 100 hand-written gold tasks, a plain-RAG baseline, repeat runs with spread, and a CI
+  gate that blocks regressions.
 * **A person approves every write.** The agent can only stage proposals. Reviewer edits are kept as
   feedback data.
+
+**Data.** 31 CFR Chapter X (the Bank Secrecy Act regulations administered by FinCEN) from the eCFR
+API, and FinCEN's rules and proposed rules from the Federal Register API. Both are US Government
+works in the public domain; InForce uses only the official APIs ([sources](docs/SOURCES.md)).
 
 ## Status
 
@@ -42,7 +49,7 @@ Built in 17 shifts. See the [roadmap](docs/ROADMAP.md).
 
 | Milestone | Scope | Status |
 |---|---|---|
-| M1 | Ingest, clause parser, MongoDB schema, 200 documents rendered | in progress |
+| M1 | API ingest, clause parser, MongoDB schema, the full Chapter X corpus rendered | in progress |
 | M2 | Validity graph, as-of retrieval, read tools, gold set, baseline measured | — |
 | M3 | Agent loop, durable runs, verifier, as-of questions | — |
 | M4 | Change runs, impact drafts, review queue, trace viewer | — |
@@ -57,7 +64,7 @@ is measured. It is generated from eval reports, never typed by hand.
   semantics, tools, agent loop, verifier, frontend
 * [Evaluation](docs/EVALUATION.md): replay benchmark, gold set, metrics, CI gate
 * [Decisions](docs/DECISIONS.md): architecture decision records
-* [Sources](docs/SOURCES.md): what we verified about the RBI data and how we crawl it
+* [Sources](docs/SOURCES.md): licence and access terms, the APIs, and what we verified
 * [Roadmap](docs/ROADMAP.md): the 17 shifts
 
 ## Developing
@@ -66,9 +73,11 @@ Requirements: [uv](https://docs.astral.sh/uv/), Docker (for MongoDB, from Shift 
 (for the workbench, from Shift 05).
 
 ```bash
-make setup      # install the backend toolchain
-make check      # lint, strict type check, tests (what CI runs)
-make mongo-up   # MongoDB single-node replica set on localhost:27017
+make setup         # install the backend toolchain
+make check         # lint, strict type check, tests (what CI runs; fully offline)
+make ingest        # fetch the corpus from the eCFR and Federal Register APIs into ./data
+make ground-truth  # verify the frozen eCFR ground truth offline
+make mongo-up      # MongoDB single-node replica set on localhost:27017 (from Shift 04)
 ```
 
 ## Repository layout

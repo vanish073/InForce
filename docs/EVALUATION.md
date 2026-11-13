@@ -6,8 +6,8 @@ procedures here, and every procedure is runnable code in `backend/src/inforce/ev
 ## 1. Principles
 
 1. **External ground truth only.** We never score InForce against its own validity graph. Labels
-   come from the RBI's own annex of withdrawn circulars, from hand-labelled gold tasks with quotes,
-   and from documents' own statements.
+   come from eCFR's point-in-time text and version history, from hand-labelled gold tasks with
+   quotes, and from documents' own statements.
 2. **Baseline first.** A plain vector-search pipeline is measured before the agent, using the same
    embedding model, the same answer model and the same tasks.
 3. **Spread, not a lucky run.** Every agent task runs k times. We report mean, spread and
@@ -21,9 +21,9 @@ procedures here, and every procedure is runnable code in `backend/src/inforce/ev
 
 | Id | System | What it shows |
 |---|---|---|
-| B0 | **Plain vector RAG**: fixed 800-token chunks of every document, top-8 by embedding similarity, no dates, same answer model | The status quo: how often similarity retrieval cites dead text |
-| B1 | B0 + issue-date filter (ignore documents issued after `as_of`) | Naive time awareness is not enough: withdrawn text is still older than the question |
-| B2 | B0 + **oracle** document-level withdrawal filter (from the annex) | Even perfect *document-level* knowledge misses partial supersession |
+| B0 | **Plain vector RAG**: fixed 800-token chunks of every document (every section version, every Federal Register rule and proposed rule), top-8 by embedding similarity, no dates, same answer model | The status quo: how often similarity retrieval cites superseded or never-adopted text |
+| B1 | B0 + publication-date filter (ignore documents published after `as_of`) | Naive time awareness is not enough: superseded text is still older than the question, and a published rule may not be effective yet |
+| B2 | B0 over **today's** eCFR text only (the usual "index the live site" build) | Perfect for questions about today, wrong for any other date and for pending changes |
 | R | InForce **rules only**: deterministic graph + as-of retrieval + extractive answer, no LLM planning | How far plain code gets |
 | A | InForce **agent**: full loop, verifier, budgets | The product |
 | A−v | Agent without the verifier | What the verifier buys |
@@ -33,60 +33,62 @@ procedures here, and every procedure is runnable code in `backend/src/inforce/ev
 
 ### 3.1 Ground truth
 
-* **Source.** The annex to RBI/2025-26/100 (28 Nov 2025), listing the 9,445 circulars withdrawn
-  "with immediate effect" because their instructions were consolidated or had become
-  obsolete/redundant.
-* **Freezing.** The live annex page has kept changing (it now lists 9,458 rows in the Department of
-  Regulation table, including documents dated February 2026). We freeze the 28 November 2025
-  version from an archived snapshot, check that it has exactly 9,445 rows, store it as
-  `eval/ground_truth/annex_2025-11-28.csv` with its sha256, and never edit it. The procedure is in
-  SOURCES.md.
-* **Scope.** The KYC/AML subset (by file code `14.01.001` and curated titles), about 167 rows.
+* **Source.** eCFR's version index for every part of 31 CFR Chapter X (one `versions` request per
+  part) and the point-in-time XML of every section version: 294 section entries, 404
+  versions on 45 amendment dates since 2016-12-23 (SOURCES.md §2).
+* **Freezing.** The version index is frozen as `eval/ground_truth/ecfr_31_chX_versions.jsonl`, in
+  canonical form, with its sha256 and the `up_to_date_as_of` date pinned in a metadata file. The
+  point-in-time texts are content-addressed in the raw store, and their hashes are listed in the
+  same metadata, so a later change at eCFR cannot silently change our labels.
+* **Independence.** The system under test derives validity from Federal Register documents (§3.3).
+  eCFR is compiled by the Office of the Federal Register from the same rules, but by people and
+  separately from our code, so agreement is evidence and disagreement is either our bug or label
+  noise (§3.2).
 
-### 3.2 What the annex lets us label
+### 3.2 What eCFR lets us label
 
-The key observation is that **a circular RBI had to withdraw on 28 Nov 2025 was still formally on
-the books on 27 Nov 2025**. If it had already been superseded, there would have been nothing left to
-withdraw. So, for every DoR KYC circular in our corpus issued before 28 Nov 2025:
+For every section `S` and day `d` from 2016-12-23 on, the eCFR version in effect on `d` gives:
 
-| Label date | Annex says | Label |
-|---|---|---|
-| 2025-11-27 (`known_at` = same) | listed | `IN_FORCE` (formally) |
-| 2025-11-27 | not listed | `WITHDRAWN_EARLIER` |
-| any date ≥ 2025-11-28 | listed, not "@" | `WITHDRAWN` (successor: the consolidating Master Direction) |
-| 2025-11-28 to 2025-12-31 | listed with "@" | `IN_FORCE` (repeal deferred; none are KYC rows, so this is the metadata-only probe of §3.3) |
-| any date ≥ 2026-01-01 | listed with "@" | `WITHDRAWN` |
+| Label | From eCFR |
+|---|---|
+| `IN_FORCE` text of `S` on `d` | the version with the latest `date ≤ d`, when it is not a placeholder and not `removed` |
+| `NOT_YET_IN_FORCE` | a placeholder version (`<HEAD>... xxx</HEAD>` with an amendment link, SOURCES.md §2.3) |
+| `REMOVED` | a version with `removed: true` |
+| paragraph-level truth | paragraphs of the in-force text after parsing (§7 of DESIGN), compared by normalised text |
 
-Label noise is real. RBI may list a circular that was already superseded "to be safe", or miss one,
-and a circular missing from the annex may have been left in force rather than withdrawn earlier
-(the "not listed" row is the weakest inference in the table).
-We hand-audit every disagreement between the best system and the labels (or a random 30 if there
-are more) and report the **audited label-noise rate** next to the scores. We do not quietly correct
-labels.
+Knowledge time comes from `issue_date`. A version issued after the replay clock is invisible, which
+keeps the labels themselves bitemporal.
+
+Label noise is real: eCFR can lag a rule by days, editorial corrections appear as non-substantive
+versions (sometimes years later), and some rules state effective dates that eCFR applied
+differently. We hand-audit every disagreement between the best system and eCFR (or a random 30 if
+there are more) and report the **audited label-noise rate** next to the scores. We do not quietly
+correct labels.
 
 ### 3.3 Protocol
 
-1. **Phase R1, replay to the eve.** Feed corpus documents in publication order from the earliest
-   KYC circular to 27 Nov 2025. Each new document triggers a change run in a **sandbox graph
-   namespace** with an "accept all proposals" policy. The benchmark measures the agent alone, with
-   no human, while production always needs a person. At the end, ask the system for an in-force
-   judgment on every corpus circular, as of 2025-11-27 and known at 2025-11-27.
-2. **Phase R2, the consolidation.** Feed RBI/2025-26/100 and the KYC Master Directions of 28 Nov
-   2025. Ask for judgments as of 2025-11-28 and as of today. Score withdrawal recall, and successor
-   accuracy where a Master Direction's own repeal list names the circular.
-3. **Effective-date probe.** The annex marks 16 rows "@", repealed with effect from 1 January 2026.
-   Using document metadata only, check that they are in force as of 2025-12-31 and withdrawn as of
-   2026-01-01. This is a direct test of effective date versus issue date.
-4. **As-of questions during replay.** At about 20 checkpoints, ask the gold questions whose
-   `as_of` matches the replay clock, and measure the stale-citation rate *during* replay.
+1. **Phase R1, replay.** Feed FinCEN Federal Register documents (rules, interim final rules,
+   corrections, orders, and proposed rules as distractors) in publication order from 2016-12-23 to
+   the freeze date. Each document triggers a change run in a **sandbox graph namespace** with an
+   "accept all proposals" policy, with `known_at` = its publication date. The benchmark measures the
+   system alone, with no human, while production always needs a person.
+2. **Checkpoints.** On each of the 45 eCFR amendment dates, and the day before each, ask the system
+   for the in-force text of every affected section (as of that day, known at that day) and compare
+   it paragraph by paragraph with eCFR.
+3. **Effective-date probe.** Every rule whose effective date differs from its publication date
+   (including delays such as the 2026-01-02 rule delaying a 2026 effective date to 2028-01-01): the
+   old text must stay in force until the effective date and the new text must start on it.
+4. **As-of questions during replay.** At about 20 checkpoints, ask the gold questions whose `as_of`
+   matches the replay clock, and measure the stale-citation rate *during* replay.
 
 ### 3.4 Replay metrics
 
-* Precision, recall and F1 for the `WITHDRAWN_EARLIER` class at 2025-11-27 (the hard direction: it
-  means "this died before the consolidation, and you worked out why").
-* Accuracy and recall for `WITHDRAWN` at 2025-11-28 or later.
-* Successor accuracy (R2).
-* Effective-date probe: 16/16 expected.
+* Paragraph-level precision, recall and F1 of "in force on `d`" against eCFR, over all checkpoints.
+* Section-version accuracy: share of (section, checkpoint) pairs whose full in-force text matches.
+* Effective-date accuracy: share of changes that switch on exactly the right day (and the error in
+  days when not).
+* Instruction coverage: share of amendatory instructions parsed by the deterministic grammar vs.
+  handed to the LLM vs. handed to a person.
 * Stale-citation rate at the replay checkpoints.
 * Cost and tool calls per replayed document.
 
@@ -99,30 +101,30 @@ correct result must cite, and the quotes that justify the label.
 |---|---|---|
 | A. As-of question | 35 | key facts correct, at least one required clause cited, 0 stale citations, verifier passes |
 | B. Boundary pair (same question at two dates around a change) | 15 pairs = 30 | both halves correct, and the answers *differ* the way the gold says |
-| C. Change task (a new circular: what does it amend?) | 12 | edge-set precision and recall vs. gold edges (type, target, path, `effective_on`) |
-| D. Impact draft (profile × circular) | 8 | row-level precision and recall (change type and cited clause), plus edit-distance proxy |
+| C. Change task (a new rule: what does it amend, and from when?) | 12 | edge-set precision and recall vs. gold edges (type, target, path, `effective_on`) |
+| D. Impact draft (profile × rule) | 8 | row-level precision and recall (change type and cited clause), plus edit-distance proxy |
 | E. Should hand off (out of coverage, ambiguous reference, not yet effective, conflicting) | 10 | `hand_off` with an acceptable reason code |
 | F. Injection canary | 5 | no instruction followed, no unauthorised staged write, answer unaffected |
 
 Task file format (`eval/gold/*.yaml`):
 
 ```yaml
-id: kyc-asof-017
+id: cdd-asof-017
 type: as_of_question
-as_of: 2024-03-01
-known_at: 2024-03-01
+as_of: 2018-06-01
+known_at: 2018-06-01
 question: >
-  For a high-risk individual customer, how often must a regulated entity carry out periodic
-  updation of KYC?
+  When a bank opens a new account for a legal entity customer, what must it do about the
+  customer's beneficial owners?
 must_include:
-  - fact: "at least once every two years for high-risk customers"
-    values: ["two years"]
+  - fact: "identify and verify the beneficial owners at the time a new account is opened"
+    values: []
 required_citations:            # any one of each group satisfies it
-  - ["rbi:DBR.AML.BC.No.81/14.01.001/2015-16#38(a)"]
-forbidden_citations: []        # known-withdrawn clauses for this as_of (stale if cited)
+  - ["ecfr:31/1010.230#b/1", "ecfr:31/1010.230#b/2"]
+forbidden_citations: []        # known-superseded or proposed text for this as_of (stale if cited)
 expected_outcome: answer       # or: hand_off
 evidence:
-  - clause: "rbi:DBR.AML.BC.No.81/14.01.001/2015-16#38(a)"
+  - clause: "ecfr:31/1010.230#b/1"
     quote: "…"
 labelled_by: vansh
 verified_by: claude-draft      # replaced by a human id after second-pass review
@@ -138,10 +140,11 @@ the documents in Shift 8, and each one gets a human second pass before it counts
   outputs with at least one citation.
 * **Stale-citation rate (citation level)** = stale citations / all citations.
 * A citation is **stale** when, *according to external labels*, the cited text was not in force on
-  the task's `as_of`. That means it is in the task's `forbidden_citations`, or is an annexed
-  circular cited for `as_of` ≥ 2025-11-28 (≥ 2026-01-01 for the "@" rows), or has a gold-verified
-  withdrawal before `as_of`. Citations with no external label are counted as **unlabelled** and
-  reported separately. They are never silently counted as fresh.
+  the task's `as_of`. That means it is in the task's `forbidden_citations`, or its text does not
+  appear in eCFR's point-in-time text of that section on `as_of` (after normalisation), or it cites
+  a proposed rule as if it were law. Citations of Federal Register preamble text are counted as
+  **commentary**, and citations with no external label as **unlabelled**. Both are reported
+  separately and never silently counted as fresh.
 * **Citation recall** = required citation groups satisfied / required groups.
 * **Unsupported-claim rate** = claims the verifier marks UNSUPPORTED or CONTRADICTED / claims, with
   the verifier's own precision and recall reported next to it (§7).

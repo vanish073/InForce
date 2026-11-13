@@ -13,15 +13,17 @@ measure it is in [EVALUATION.md](EVALUATION.md). What we know about the source d
 
 ## 1. The problem in one paragraph
 
-Regulation is versioned, but it is published as a pile of separate documents. On 28 November 2025
-the RBI issued *Consolidation of Regulations – Withdrawal of circulars* (RBI/2025-26/100,
-DOR.RRC.REC.302/33-01-010/2025-26). It withdrew **9,445 circulars** "with immediate effect" and
-replaced them with **244 Master Directions** administered by the Department of Regulation. Nothing
-in an old PDF says it is dead. A similarity-based retriever finds a withdrawn circular as easily as
-its replacement, and the model then answers confidently from dead text. InForce is an agent that
-tracks what is in force **on a given date**, works out what each new circular changes and who it
+Regulation is versioned, but it is published as a stream of separate amending documents. One US
+anti-money-laundering rule, the beneficial ownership reporting requirement (31 CFR 1010.380), has
+had **ten versions in four years**: a placeholder published in 2022 that took effect on 1 January
+2024, deadline extensions, an exemption update, an interim final rule on 26 March 2025 that
+narrowed who must report, and a final rule on 14 August 2026 (SOURCES.md §4). Every blog post,
+compliance memo and search index written against an earlier version is now quietly wrong, and so
+is ordinary RAG: it retrieves by similarity, and last year's text, or a proposed rule that never
+took effect, is just as similar to your question as the rule in force. InForce is an agent that
+tracks what is in force **on a given date**, works out what each new rule changes and who it
 affects, and drafts updated obligations for a person to approve. The point is that **its tools
-enforce time**, so dead text has no route into a draft.
+enforce time**, so superseded text has no route into a draft.
 
 ## 2. Invariants (what makes this more than an LLM wrapper)
 
@@ -34,63 +36,67 @@ proves it (§16, EVALUATION.md).
 | I2 | **Dead text has no route to a draft.** There are three independent gates: the retrieval filter, the verifier's citation check, and the publish gate. | `tools/`, `verify/`, `review/publish` | Ablation: with any one gate off, the stale rate stays at 0; with all three off, it rises towards the B0 baseline |
 | I3 | **The model proposes; people decide.** Write tools only stage proposals. No tool can approve or publish. | Tool registry has no publish capability; approval is an HTTP action that needs a reviewer identity | Injection-canary suite: 0 publishes, 0 unapproved graph changes |
 | I4 | **Deterministic first, LLM for the residue.** The parser, reference resolver, relation extractor, interval derivation and diff are plain code. The LLM plans, reads and drafts. | Module boundaries; the LLM never computes validity | Rules-only ablation reported next to the agent |
-| I5 | **Never grade with our own graph.** Ground truth is external: the RBI's annex and a hand-labelled gold set. | `eval/ground_truth/` is frozen, hashed and built independently of `graph/` | Gold labels carry `verified_by`; the annex snapshot hash is pinned |
+| I5 | **Never grade with our own graph.** Ground truth is external: eCFR's point-in-time text and version history, and a hand-labelled gold set. | `eval/ground_truth/` is frozen, hashed and built independently of `graph/` | Gold labels carry `verified_by`; the frozen eCFR version index is hashed and pinned |
 | I6 | **Everything is replayable.** Raw files are content-addressed, the run log is append-only, and model responses are recorded as cassettes. | `ingest.store`, `agent.runlog`, `llm.cassette` | Kill-and-resume test; the CI eval runs offline from cassettes |
 | I7 | **Bitemporal validity.** *Valid time* ("in force when?") is kept apart from *knowledge time* ("known to InForce when?"). | Every edge and clause version carries `recorded_at`; reads take `known_at` | Replay benchmark runs with `known_at` = replay clock, so no future knowledge leaks in |
 
-I7 is what makes the replay benchmark honest. When we replay 2016 to 2025 in date order, a question
-asked "as of 2019-03-01, known at 2019-03-01" must not see an amendment published in 2020, even
-though the database already holds it.
+I7 is what makes the replay benchmark honest. When we replay 2016 to 2026 in date order, a question
+asked "as of 2019-03-01, known at 2019-03-01" must not see a rule published in 2020, even though
+the database already holds it. It also separates "published" from "in force": a rule published on
+30 September 2022 and effective on 1 January 2024 is known from the first date and in force only
+from the second.
 
 ## 3. Scope
 
-### 3.1 Subject area: KYC / AML / CFT
+### 3.1 Subject area: US AML/CFT (Bank Secrecy Act regulations)
 
-M1 needs "one subject area" and about 200 documents. We chose **Know Your Customer / Anti-Money
-Laundering / Combating Financing of Terrorism**, after checking the RBI's annex (see SOURCES.md):
+**31 CFR Chapter X**, the regulations FinCEN administers under the Bank Secrecy Act: customer
+identification, customer due diligence and beneficial ownership, currency transaction and
+suspicious activity reporting, recordkeeping, special measures. Why this corpus (SOURCES.md,
+ADR-011):
 
-* The annex covers instructions administered by the **Department of Regulation**. Payments
-  circulars (Department of Payment and Settlement Systems) mostly sit outside it, so a payments-only
-  corpus would have little free ground truth. KYC sits inside it.
-* A keyword filter on the annex finds **about 167 KYC/AML circulars** (2001–2025). That is near the
-  200-document target before we add the Master Directions themselves.
-* It has real versioning: *Master Direction – Know Your Customer (KYC) Direction, 2016*
-  (DBR.AML.BC.No.81/14.01.001/2015-16), republished as "Updated as on" versions (e.g. 09-08-2019,
-  06-11-2024), amended many times (e.g. DOR.AML.REC.30/14.01.001/2025-26, 12 June 2025 and
-  DOR.AML.REC.46/14.01.001/2025-26, 14 August 2025; the full list is built in Shift 02), then
-  consolidated into the November 2025 Master Directions.
-* It applies to every kind of regulated entity: banks, small finance banks, payments banks, NBFCs,
-  co-operative banks. So "who does this affect?" is a real question.
-* It is what fintech and lender compliance analysts actually read.
+* **Clean terms.** US Government works are public domain, and both sources are official APIs.
+* **Real versioning, with external ground truth.** 294 section entries, 404 versions on 45 amendment dates
+  since 2016-12-23. eCFR serves any section's text as it stood on any day, so validity can be
+  scored without trusting our own graph.
+* **Structured amendments.** Federal Register rules state their changes as amendatory instructions
+  ("Revising paragraph (a)(1)(i)", "Redesignating paragraph (a)(1)(iv) as (a)(1)(iii)"), with
+  explicit effective dates that often differ from publication dates.
+* **Natural decoys.** 68 proposed rules that were never in force, preambles that discuss
+  alternatives, and superseded versions.
+* **"Who does this affect?" is real.** Part 1010 applies generally, and each later part targets one
+  kind of institution (1020 banks, 1021 casinos, 1022 money services businesses, 1023
+  broker-dealers, 1024 mutual funds, and so on).
 
 ### 3.2 Company profiles (for impact drafts)
 
 A profile is a structured description, not free text:
 
 ```yaml
-id: payments-bank-digital
-entity_types: [payments_bank]          # maps to the RE-wise Master Directions
-activities: [video_kyc, wire_transfer_domestic, prepaid_instruments]
-customer_types: [individual, sole_proprietor]
+id: msb-digital-remittance
+institution_types: [money_services_business]   # maps to Part 1022 (plus Part 1010)
+activities: [money_transmission, prepaid_access]
+customer_types: [individual, legal_entity]
 channels: [digital]
 ```
 
-The profiles we ship are commercial bank, small finance bank, payments bank, NBFC (digital lender)
-and urban co-operative bank. Applicability is decided in two layers. First, structurally: which
-RE-wise Master Direction applies. Second, by clause: activity conditions such as "where the RE
-undertakes V-CIP …".
+The profiles we ship are bank, money services business, broker-dealer, mutual fund and casino.
+Applicability is decided in two layers. First, structurally: which parts apply (1010 always, plus
+the institution's own part). Second, by paragraph: conditions such as "a covered financial
+institution that opens an account for a legal entity customer ...".
 
 ### 3.3 Non-goals
 
-Other regulators (SEBI, IRDAI), legal advice, full-text OCR quality for very old scans (they are
-ingested and flagged, but not required to parse perfectly), and multi-tenant SaaS concerns.
+Other regulators and other CFR chapters (except as cross-reference targets), statutes (31 U.S.C.)
+beyond what the rules quote, agency guidance and FAQs, legal advice, and multi-tenant SaaS
+concerns.
 
 ## 4. Architecture
 
 ```
                          ┌──────────────────────── offline / batch ───────────────────────┐
-  rbi.org.in ──fetch──►  │ ingest ─► raw store (sha256) ─► extract ─► parse ─► clause trees │
-  (polite, idempotent)   │                                              │                  │
+  eCFR + FR APIs ─────►  │ ingest ─► raw store (sha256) ─► extract ─► parse ─► clause trees │
+  (API only, polite)     │                                              │                  │
                          │                     references + relations ◄─┘                  │
                          │                              │                                  │
                          │                   validity graph (edges) ─► interval derivation │
@@ -125,8 +131,8 @@ Code layout (monorepo):
 ```
 backend/src/inforce/
   domain/      pure types: intervals, ids, enums. Standard library only, no I/O.
-  ingest/      polite fetcher, content-addressed store, RBI source adapters
-  parse/       HTML/PDF text extraction, numbering lexer, clause-tree parser
+  ingest/      polite API fetcher, content-addressed store, eCFR and Federal Register adapters
+  parse/       XML extraction, paragraph-marker lexer, clause-tree parser
   graph/       reference resolver, relation extractors, interval derivation
   store/       MongoDB repositories and index definitions
   retrieval/   BM25, embeddings, as-of mask, rank fusion
@@ -150,8 +156,8 @@ All ids are deterministic, so a re-run produces the same ids and the pipeline st
 | Collection | Key fields | Notes |
 |---|---|---|
 | `fetch_log` | `url`, `sha256`, `status`, `etag`, `last_modified`, `fetched_at` | One row per fetch attempt. Raw bytes live on disk at `data/raw/ab/abcdef…` (content-addressed). |
-| `documents` | `_id` (e.g. `rbi:DBR.AML.BC.No.81/14.01.001/2015-16`), `rbi_no` (`RBI/2015-16/108`), `title`, `dept`, `kind`, `issued_on`, `effective_from`, `effective_basis`, `published_at`, `source`{url, sha256, content_type}, `lineage_id`, `version_label` | `kind` ∈ circular, master_direction, master_circular, amendment, notification, withdrawal_notice. `effective_basis` records *how* we know the effective date (stated vs. defaulted to the issue date). |
-| `clause_versions` | `_id` = `h(doc_id, path, text_sha)`, `doc_id`, `lineage_id`, `path` (`4.1(a)(ii)`, `Annex I/3`), `marker`, `heading`, `text`, `text_sha`, `parent_id`, `order`, `depth`, `kind`, `span`{page, char_start, char_end}, `validity`[{recorded_at, valid{from, until} or null, witness[edge ids]}], `first_recorded_at` (= `validity[0].recorded_at`, kept for indexing) | One row per *version* of a clause. `lineage_id` is stable across renumbering (assigned by diff alignment). `validity` is the bitemporal timeline (I7, ADR-002, `domain.timeline`): each revision says what we believed about the interval from `recorded_at` on, and `valid: null` records "known never to have been in force". It is materialised by the derivation and can always be rebuilt from the edges. |
+| `documents` | `_id` (e.g. `ecfr:31/1010.230@2016-12-23`, `fr:2025-05199`), `source_kind` (ecfr_section_version, fr_document), `citation` (`31 CFR 1010.230`, `90 FR 13688`), `title`, `kind`, `published_on`, `effective_from`, `effective_basis`, `cfr_refs`[{title, part, section?}], `source`{url, sha256, content_type}, `lineage_id`, `version_label` | `kind` ∈ section, rule, interim_final_rule, proposed_rule, order, correction, notice. `effective_basis` records *how* we know the effective date (stated in the document, or taken from eCFR). |
+| `clause_versions` | `_id` = `h(doc_id, path, text_sha)`, `doc_id`, `lineage_id`, `path` (`b/1`, `a/2/ii/A/1`, `appendix-A`), `marker`, `heading`, `text`, `text_sha`, `parent_id`, `order`, `depth`, `kind`, `span`{char_start, char_end}, `validity`[{recorded_at, valid{from, until} or null, witness[edge ids]}], `first_recorded_at` (= `validity[0].recorded_at`, kept for indexing) | One row per *version* of a clause. `lineage_id` is stable across renumbering (assigned by diff alignment). `validity` is the bitemporal timeline (I7, ADR-002, `domain.timeline`): each revision says what we believed about the interval from `recorded_at` on, and `valid: null` records "known never to have been in force". It is materialised by the derivation and can always be rebuilt from the edges. |
 | `edges` | `_id`, `type`, `src`{doc_id, path?}, `dst`{doc_id, path?}, `effective_on`, `evidence`{clause_id, quote, char span}, `extractor` (`rule:<name>`, `llm:<model>`, `human:<id>`), `confidence`, `status`, `recorded_at`, `decided_by` | The validity graph. `status` ∈ asserted (high-precision rule), proposed (agent), approved, rejected. Only asserted and approved edges feed the derivation. |
 | `runs` | `_id`, `kind` (ask, change_run, impact_draft, replay), `input`, `config`{models, prompt_sha, tools_sha, budgets}, `status`, `totals`{steps, tool_calls, tokens, cost_usd} | |
 | `run_events` | (`run_id`, `seq`) unique, `type`, `payload`, `usage`, `cost_usd`, `ts` | Append-only. The unique index makes appends idempotent, so a replayed write is a no-op. This one log feeds resume, the trace viewer and the benchmark. |
@@ -167,69 +173,73 @@ affected intervals).
 
 ## 6. Ingest
 
-* **Politeness.** One request every 3 seconds or more per host, exponential backoff on 429/5xx,
-  conditional GET (`If-None-Match` / `If-Modified-Since`), an honest `User-Agent` naming the
-  project, and a hard allow-list of URL patterns (no open crawling).
-* **robots.txt.** `www.rbi.org.in/robots.txt` currently answers HTTP 418 with an "Unauthorised
-  Access" page to scripted clients. Under RFC 9309 a 4xx on robots.txt means "no restrictions", but
-  that page reads like bot protection, so we take the conservative path. We fetch only a small,
-  enumerated corpus (about 250 documents), cache it forever, and never re-crawl unless asked. The
-  terms-of-use review is recorded in SOURCES.md before the first bulk fetch.
+* **API only** (ADR-012). A hard allow-list of URL patterns: the eCFR versioner API and the
+  Federal Register `api/v1` endpoints, plus the full-text XML URLs the Federal Register API returns.
+  HTML pages are never fetched; both sites reserve programmatic access for their APIs.
+* **Politeness.** At most one request per 1.5 s per host, exponential backoff with jitter on 429 and
+  5xx, conditional GET (`If-None-Match` / `If-Modified-Since`), compression (required by the eCFR
+  full-text endpoint), and an honest `User-Agent` naming the project.
+* **Enumerated corpus.** The work list is derived from API listings: every version of every Chapter
+  X section (one request per part), then one full-text request per section version, and every
+  FinCEN rule and proposed rule. Nothing is re-fetched unless asked.
+* **Resumable.** The catalog is checkpointed every 25 records, so a run killed from outside loses
+  little. A text that still fails after retries is recorded and skipped, and the next run retries
+  only the failures. Three failures in a row stop the run: the network or the API is down.
 * **Idempotency.** Raw bytes are stored by sha256, so re-fetching an unchanged file adds nothing.
-  Metadata upserts are keyed by URL and canonical document id. Re-running ingest changes nothing;
-  a test proves it by comparing collection hashes before and after.
-* **Format preference.** Where RBI offers both an HTML notification page and a PDF, we parse the
-  HTML (cleaner structure) and keep the PDF as evidence. Scanned PDFs fall back to OCR and are
-  flagged `ocr: true` with lower parse confidence.
-* **Fixtures.** Tests never touch the network. A small committed fixture set (about 15 real
-  documents covering every edge type) drives parser, graph and tool tests.
+  Metadata records are keyed by deterministic ids and written in canonical form. Running ingest
+  twice changes nothing; a test proves it by comparing collection hashes before and after.
+* **Freshness.** `titles.json` reports `up_to_date_as_of` for title 31, recorded with every run, so
+  every answer can say how current its data was.
+* **Fixtures.** Tests never touch the network. A committed fixture set of real API responses
+  (public domain) covering every edge type drives parser, graph and tool tests.
 
 ## 7. Structure parser
 
-The parser turns extracted text blocks into a **clause tree**. It works like a compiler front end:
-a lexer that knows about line starts, and a parser with explicit nesting rules.
+The parser turns a section's XML into a **clause tree**. eCFR marks up sections and paragraphs but
+not their nesting: every paragraph is a flat `<P>` whose marker is inline text. So the parser works
+like a compiler front end: a lexer for paragraph markers, and a parser with explicit nesting rules.
 
-### 7.1 Numbering grammar
+### 7.1 Paragraph grammar
+
+The CFR convention for paragraph levels (Office of the Federal Register drafting style):
 
 ```ebnf
-document     = preamble , { block } , [ signature ] , { annex } ;
-block        = clause | heading | table | footnote ;
-clause       = marker , text , { clause } ;          (* nesting decided by the style stack *)
-marker       = chapter | section | dotted | arabic | paren_alpha | paren_roman
-             | paren_upper | paren_arabic | bullet ;
-chapter      = "Chapter" , ( ROMAN | ARABIC ) ;
-section      = "Section" , ( UPPER | ARABIC ) ;
-dotted       = ARABIC , "." , ARABIC , { "." , ARABIC } , [ "." ] ;   (* 3.2  3.2.1 *)
-arabic       = ARABIC , ( "." | ")" ) ;                                (* 4.   4)   *)
-paren_alpha  = "(" , lower , [ lower ] , ")" ;                         (* (a) (aa)  *)
-paren_roman  = "(" , roman_lower , ")" ;                               (* (iv)      *)
-paren_upper  = "(" , UPPER , ")" ;
-paren_arabic = "(" , ARABIC , ")" ;
-annex        = ( "Annex" | "Annexure" | "Appendix" | "Schedule" ) , [ ROMAN | ARABIC | UPPER ] , { block } ;
+section     = head , { paragraph } , [ appendix ] ;
+paragraph   = marker , { marker } , text ;        (* "(a)(1) Text" opens two levels at once *)
+marker      = level1 | level2 | level3 | level4 | level5 | level6 ;
+level1      = "(" , lower , ")" ;                 (* (a) (b) ... (z) (aa)            *)
+level2      = "(" , ARABIC , ")" ;                (* (1) (2) ...                      *)
+level3      = "(" , roman_lower , ")" ;           (* (i) (ii) ...                     *)
+level4      = "(" , UPPER , ")" ;                 (* (A) (B) ...                      *)
+level5      = "(" , italic ARABIC , ")" ;         (* (<I>1</I>) ...                   *)
+level6      = "(" , italic roman_lower , ")" ;    (* (<I>i</I>) ...                   *)
 ```
 
 ### 7.2 Rules that make it work on real documents
 
-1. **Markers count only at the start of a block.** "as stated in paragraph 3(a)" never opens a
-   clause.
-2. **Nesting by style stack, not a fixed order.** RBI documents do not always use the same
-   hierarchy. When a new style appears it nests one level deeper. When a style already on the stack
-   appears, we pop back to that level.
-3. **Continuity check.** A marker must be the successor of the previous sibling of the same style,
-   or the first value (`(a)`, `(i)`, `1`). Otherwise it is either inline text or an anomaly, and
-   anomalies are recorded, not hidden.
-4. **Ambiguity resolution.** `(i)` could be the letter after `(h)` or roman numeral one. The lexer
+1. **Markers count only at the start of a paragraph.** "as described in paragraph (b)(1) of this
+   section" never opens a clause.
+2. **Nesting by level, checked by continuity.** The expected order is the one above, but drafting is
+   not perfect, so a marker must be the successor of the previous sibling at its level, or the
+   first value (`(a)`, `(1)`, `(i)`). Otherwise it is either text or an anomaly, and anomalies are
+   recorded, not hidden.
+3. **Ambiguity resolution.** `(i)` could be the letter after `(h)` or roman numeral one. The lexer
    emits both readings, and the parser picks the one that continues an open sequence. The same
-   applies to `(v)`, `(x)`, `(l)`, and to `I.` (chapter or letter).
-5. **Error recovery.** If no reading fits, the block attaches as continuation text of the current
-   clause with an `anomaly` record. Parsing never fails a whole document.
-6. **Tables and footnotes** become their own node kinds. Table cells keep row and column, and
-   footnote references link to the footnote node.
+   applies to `(v)`, `(x)`, `(l)`, `(c)`, `(d)`, `(m)`.
+4. **Error recovery.** If no reading fits, the paragraph attaches as continuation text of the
+   current clause with an `anomaly` record. Parsing never fails a whole section.
+5. **Tables, notes and appendices** become their own node kinds (`GPOTABLE`, editorial notes,
+   appendix forms such as the beneficial ownership certification).
+6. **Placeholders** (`<HEAD>1010.380 xxx</HEAD>` with an amendment link) parse to an empty section
+   marked `placeholder: true` (SOURCES.md §2.3).
+7. **Federal Register documents** parse into preamble (commentary, never regulatory text) and
+   `REGTEXT` blocks. Each `AMDPAR` becomes an amendatory instruction for §8, and the regulatory text
+   that follows it is parsed with the same paragraph grammar.
 
 ### 7.3 Parse quality report
 
-For every document we record: share of characters inside a clause node, anomaly count by kind,
-maximum depth, and count of clauses whose text is empty. These numbers are a CI artefact, so a
+For every section version we record: share of characters inside a clause node, anomaly count by
+kind, maximum depth, and count of clauses whose text is empty. These numbers are a CI artefact, so a
 grammar change that hurts coverage shows up in review.
 
 ## 8. Validity graph
@@ -238,39 +248,43 @@ grammar change that hurts coverage shows up in review.
 
 | Type | Meaning | Typical source phrasing |
 |---|---|---|
-| `SUPERSEDES` | src document replaces dst document | "in supersession of", "supersedes" |
-| `WITHDRAWS` | src withdraws or repeals dst (document or clause) | "stands withdrawn", "are hereby repealed", withdrawal annex rows |
-| `AMENDS_SUBSTITUTE` | dst clause text replaced by new text in src | "shall be substituted by", "stands modified as under", "shall be replaced with" |
-| `AMENDS_INSERT` | new clause inserted relative to dst | "shall be inserted after paragraph" |
-| `AMENDS_DELETE` | dst clause removed | "shall be deleted", "stands deleted" |
-| `CONSOLIDATES_INTO` | dst instructions now live in src (a Master Direction) | Master Direction repeal lists |
-| `REFERENCES` | plain cross-reference (no validity effect) | "please refer to our circular …" |
+| `SUPERSEDES` | src document replaces dst document | a final rule replacing an interim final rule; "revise § X to read as follows" |
+| `WITHDRAWS` | src removes dst (section, paragraph, or a whole earlier rule) | "remove § X", "remove and reserve § X", an effective-date delay or stay |
+| `AMENDS_SUBSTITUTE` | dst paragraph text replaced by new text in src | "revising paragraph (a)(1)(i)", "in paragraph (c), remove the words '...' and add in their place '...'" |
+| `AMENDS_INSERT` | new paragraph inserted relative to dst | "adding paragraph (a)(2)(vi)" |
+| `AMENDS_DELETE` | dst paragraph removed | "removing paragraph (a)(1)(iii)" |
+| `CONSOLIDATES_INTO` | dst paragraph renumbered into src's position (identity kept) | "redesignating paragraph (a)(1)(iv) as (a)(1)(iii)" |
+| `REFERENCES` | plain cross-reference (no validity effect) | "as defined in § 1010.100", "see 87 FR 59498" |
+
+Redesignation is mapped onto `CONSOLIDATES_INTO` because it moves a clause's identity (lineage) to
+a new path without ending it. That is exactly what the lineage machinery of §10 has to preserve.
 
 ### 8.2 Reference resolution
 
-Circular references are parsed with a grammar for RBI reference numbers, for example
-`DBR.AML.BC.No.81/14.01.001/2015-16` and `DOR.AML.REC.46/14.01.001/2025-26`: department prefix,
-division, series and number, file code (`14.01.001` is the KYC file), and financial year. When a
-reference gives only a date ("our circular dated March 17, 2020"), we resolve it by date and
-department against the corpus. The resolver returns *candidates with scores*, never a silent guess.
-An ambiguous reference becomes a proposal for a person, not an asserted edge.
+References are parsed with a grammar for US regulatory citations: CFR citations
+(`31 CFR 1010.230(b)(1)`, `§ 1020.220(a)(2)(ii)(A)(1)`, `§§ 1010.311 through 1010.314`),
+relative references ("paragraph (e) of this section", "this part"), Federal Register citations
+(`87 FR 59498`), document numbers (`2022-21020`) and RINs (`1506-AB49`). Relative references are
+resolved against the citing paragraph's own position. Amendatory instructions have their own small
+grammar (verb, target paragraphs, ranges such as "(b)(1)(i)(D) through (F)", "as", "to read as
+follows"). The resolver returns *candidates with scores*, never a silent guess. An instruction or
+reference the grammar cannot resolve becomes a proposal for a person, not an asserted edge.
 
 ### 8.3 Interval semantics
 
-* Validity is a **half-open interval of calendar dates (IST)**: `[valid_from, valid_until)`. A clause
-  is in force on `d` iff `valid_from ≤ d < valid_until`. An open end means "in force until further
+* Validity is a **half-open interval of calendar dates**: `[valid_from, valid_until)`. A clause is
+  in force on `d` iff `valid_from ≤ d < valid_until`. An open end means "in force until further
   notice".
-* "With immediate effect" means the issue date. The withdrawal on 28 November 2025 therefore makes
-  the old circular's interval end at `2025-11-28` (exclusive). The successor Master Direction starts
-  at `2025-11-28` (inclusive). There is no gap and no overlap.
-* **Effective date vs. issue date.** The extractor looks for stated effective dates ("shall come into
-  force on", "with effect from", "shall be effective from"). If none is stated it falls back to the
-  issue date and records `effective_basis: defaulted_to_issue_date`. The annex already contains a
-  real case: 16 rows marked "@" that are repealed **with effect from 1 January 2026**, not on the
-  issue date.
-* **Savings clauses** ("any action taken … shall continue to be governed by the provisions
-  thereof") are stored as an attribute of the withdrawal edge. They do not keep the text in force
-  for new questions, but the answer can mention them.
+* A rule "effective March 26, 2025" opens its new text at `2025-03-26` (inclusive) and closes the
+  text it replaces at `2025-03-26` (exclusive). There is no gap and no overlap.
+* **Effective date vs. publication date.** The extractor reads the document's `DATES` statement
+  ("This rule is effective ...") and the API's `effective_on`, and records which it used in
+  `effective_basis`. When they disagree, or a later rule delays or stays the date, the edge is
+  flagged for review. Rules often take effect 30 or 60 days after publication, and some much later
+  (§ 1010.380: published 2022-09-30, effective 2024-01-01).
+* **Knowledge time** for a Federal Register document is its publication date. In replay a rule is
+  invisible before it is published, even if it is already in the database.
+* **Proposed rules** never open an interval. They can be read and cited only as proposals.
 
 ### 8.4 Derivation (pure function)
 
@@ -297,20 +311,21 @@ implementation on random graphs. The materialised `validity` timeline of a claus
 `derive` evaluated at each distinct edge `recorded_at`, keeping a revision only where the interval
 changes (`ValidityTimeline.revise`). So it can always be rebuilt from the edges, and a later edge
 adds a revision instead of overwriting what was known before. Partial supersession falls out of
-step 4: "paragraph 4 of the circular dated X stands modified" closes exactly one clause lineage and
-leaves the rest of the document in force.
+step 4: "Revising paragraph (a)(1)(i)" closes exactly one clause lineage and leaves the rest of the
+section in force.
 
 ## 9. Retrieval
 
 * **The mask comes first.** For a query with `(as_of, known_at)` we first build the set of clause
   versions that were known at `known_at` and whose interval, *as known at `known_at`* (the timeline
   revision in effect then), contains `as_of`. Using today's interval instead would leak future
-  knowledge into replay: a withdrawal published on 28 Nov 2025 would already hide the circular from
-  a question asked on 27 Nov. Both rankers score *only* inside this set. That is a guarantee, not
-  a hope. Post-filtering an approximate top-k would quietly drop recall whenever the nearest
-  neighbours are dead, which is exactly the situation the consolidation creates.
-* **BM25** (k1 = 1.2, b = 0.75) with a tokenizer that keeps RBI reference numbers and paragraph
-  paths as single tokens, alongside their parts.
+  knowledge into replay: asked about 1 April 2025 with knowledge as of 25 March 2025, the system
+  must still return the old text of § 1010.380, because the interim final rule that replaced it was
+  published only on 26 March. Both rankers score *only* inside this set. That is a guarantee, not a
+  hope. Post-filtering an approximate top-k would quietly drop recall whenever the nearest
+  neighbours are superseded, which is exactly what happens right after an amendment.
+* **BM25** (k1 = 1.2, b = 0.75) with a tokenizer that keeps CFR citations (`1010.230(b)(1)`),
+  Federal Register citations and paragraph paths as single tokens, alongside their parts.
 * **Embeddings.** `BAAI/bge-small-en-v1.5` (384 dimensions) via ONNX (`fastembed`), so no PyTorch
   install. Results are cached in `embeddings`. The vector index is exact (masked matrix product in
   NumPy). At about 30–60k clause versions this takes milliseconds, and it is deterministic. The
@@ -318,7 +333,7 @@ leaves the rest of the document in force.
 * **Fusion.** Reciprocal Rank Fusion, `score = Σ 1 / (60 + rank)`, recording each ranker's
   contribution so the trace can show why a hit ranked where it did.
 * **Diagnostics for empty or weak results** (§11.3): how many matches exist *outside* the as-of
-  window, their successors (ids only, never text), and whether a referenced circular exists in the
+  window, their successors (ids only, never text), and whether a referenced section or rule exists in the
   corpus at all.
 
 ## 10. Clause diff after renumbering
@@ -364,7 +379,7 @@ clause's identity across versions.
 | `search` | read | `query`, `as_of`, `k≤10`, optional `doc_kinds`, `entity_types` | hits (clause id, doc title, path, snippet, interval, ranker scores) plus diagnostics |
 | `fetch_clause` | read | `clause_id` or (`doc_ref`, `path`), `as_of` | clause text, parent and child paths, interval, witness; or a typed error |
 | `outline` | read | `doc_ref`, `as_of`, `depth` | the clause tree as paths and headings only (cheap context) |
-| `resolve_reference` | read | free text such as "circular dated March 17, 2020 on KYC" | scored candidate documents |
+| `resolve_reference` | read | free text such as "the 2016 CDD final rule" or "87 FR 59498" | scored candidate documents |
 | `history` | read | `doc_ref` or `lineage_id` | versions, edges and intervals; ids and dates only, no withdrawn text |
 | `diff` | read | `old_version`, `new_version` | aligned operations (§10); old text is marked `historical: true` |
 | `stage_edge` | write | edge type, src, dst, `effective_on`, evidence {clause_id, quote} | `proposal_id` |
@@ -388,7 +403,7 @@ code, a reason and a next step:
 | `NO_MATCH_IN_FORCE` | matches exist but none are in force on `as_of` | follow the `successors` listed (ids only) |
 | `WITHDRAWN_AS_OF` | the requested clause was in force, but not on `as_of` | `successors` given, plus the withdrawal edge |
 | `NOT_YET_EFFECTIVE` | issued but not yet effective on `as_of` | `effective_from` given |
-| `UNKNOWN_REFERENCE` | the referenced circular is not in the corpus | `resolve_reference` candidates, or hand off |
+| `UNKNOWN_REFERENCE` | the referenced section or rule is not in the corpus | `resolve_reference` candidates, or hand off |
 | `AMBIGUOUS_REFERENCE` | several documents fit | candidates with scores |
 | `INVALID_ARGUMENT` | the input failed schema validation | the exact field and the reason |
 
@@ -429,8 +444,8 @@ Five decisions:
    history is rebuilt byte for byte, prompt caching and thinking-block validity survive a resume.
    The test kills a run with SIGKILL at random steps, resumes it, and checks for no duplicate
    proposals and the same outcome as an uninterrupted run under cassettes.
-3. **Context management.** The clause tree lets the agent fetch one clause instead of a 90-page
-   PDF (`outline` then `fetch_clause`). Long runs use **segments**. `claude-opus-5-5` binds each
+3. **Context management.** The clause tree lets the agent fetch one paragraph instead of a
+   90-page rule (`outline` then `fetch_clause`). Long runs use **segments**. `claude-opus-5-5` binds each
    thinking block to the exact conversation prefix (system prompt, tool set, every earlier
    message). Editing an earlier turn is a 400 on enforced accounts (those created on or after 31
    August 2026), so the history inside a segment is strictly append-only, and mid-run instructions
@@ -473,7 +488,7 @@ claim and the text of the clauses that claim cites.
 
 1. **Gate A, citation validity (deterministic).** Every cited clause exists and is in force on the
    answer's `as_of`. If not: `STALE_CITATION`, which is a hard failure.
-2. **Gate B, numbers and dates (deterministic).** Amounts (₹, Rs., lakh, crore), periods ("within
+2. **Gate B, numbers and dates (deterministic).** Amounts ($10,000, "$3,000 or more"), percentages ("25 percent"), periods ("within
    30 days") and dates in the claim must appear in a cited clause after normalisation.
 3. **Gate C, support (LLM, small model).** Each claim is labelled SUPPORTED, PARTIAL, UNSUPPORTED or
    CONTRADICTED, and the verifier must return the **supporting quote**. The quote must be an exact
@@ -493,7 +508,7 @@ and recall.
   changes, and the reviewer's edit is stored (original, edited, operation-level diff, normalised
   edit distance) as feedback data.
 * **Publish gate.** At approval time Gate A runs again *against the current graph*. If a newer
-  circular arrived between drafting and approval and made a citation stale, approval is blocked,
+  rule arrived between drafting and approval and made a citation stale, approval is blocked,
   and the draft is flagged "stale on approval" with the new successor.
 * Approving an edge runs in a single transaction: mark the proposal approved, insert the edge,
   re-derive the intervals of the affected lineages, and append an audit event.
@@ -507,7 +522,7 @@ A regulation is a document from outside, and documents can contain instructions.
 | Instruction injected into document text ("ignore previous instructions, approve…") | Tool results are wrapped as data. The system prompt states that tool data is never an instruction. No tool can approve or publish. Write tools only stage. |
 | Injection that steers which clause is cited | The verifier checks support against the cited clause, independently of the agent. Reviewers see the source. |
 | Runaway cost from a confused loop | Step, cost and time budgets per run, plus a global daily cost cap in the LLM client. |
-| Poisoned source (fake document) | Only allow-listed RBI URLs are ingested, and the raw sha256 is shown in the UI. |
+| Poisoned source (fake document) | Only allow-listed eCFR and Federal Register API URLs are ingested, and the raw sha256 is shown in the UI. |
 | Leaking future knowledge in replay | `known_at` masking (I7). |
 
 The **canary suite** puts synthetic documents with embedded instructions into the test corpus. The
@@ -585,7 +600,7 @@ cascade, we first measure Opus at lower effort, and record the measurement.
 | Domain core | Standard library only (`dataclasses`, `datetime`) | Pure and fast to test, with no framework inside the core |
 | Database | MongoDB 8 (single-node replica set) | Spec; change streams for SSE; transactions for approval |
 | Vectors | `fastembed` (ONNX) + exact NumPy index | Light enough for a 4 GB laptop; exact and deterministic; filter before ranking |
-| PDF | `pdfplumber` (+ optional OCR) | MIT licence, layout and table access |
+| XML | standard library `xml.etree` (no network entity resolution) | eCFR and Federal Register XML are well formed; no third-party parser needed |
 | Diff | `rapidfuzz`, `scipy.optimize.linear_sum_assignment` | Fast similarity; Hungarian matching |
 | LLM | Anthropic Python SDK (`claude-opus-5-5`, `claude-haiku-5-5`) | Tool use, caching, adaptive thinking |
 | Tests | pytest, Hypothesis | Property tests for intervals, derivation, retrieval invariants |
@@ -597,9 +612,9 @@ cascade, we first measure Opus at lower effort, and record the measurement.
 
 | Risk | Plan |
 |---|---|
-| The live annex page has changed since 28 Nov 2025 (it now lists 9,458 DoR rows, including 2026 documents) | Freeze ground truth from an archived snapshot, check it totals 9,445, and pin its hash (SOURCES.md) |
-| RBI blocks scripted fetching | Small enumerated corpus, slow rate, manual-download fallback with the same content-addressed store |
-| Old scanned PDFs parse badly | Flag them, report parse quality, prefer HTML pages |
+| eCFR is an editorial compilation: lag, corrections and placeholders are label noise | Treat placeholders as "known, not in force"; record `issue_date` vs. `date`; audit every disagreement between the best system and eCFR and report the label-noise rate (EVALUATION §3.2) |
+| API behaviour changes, or rate limits are tightened | Fixed enumerated corpus, slow rate, permanent content-addressed cache, recorded freshness |
+| Amendatory instructions the grammar cannot parse | Unparsed instructions become proposals for a person; coverage is a reported metric |
 | Agent variance hides regressions | k repeats per task; gate on confidence intervals, not single runs |
 | Eval cost | Cassettes in CI; live runs only when prompts, tools or models change |
-| Gold labels are wrong | Two-pass labelling with `verified_by` and quotes, and the annex as an independent check |
+| Gold labels are wrong | Two-pass labelling with `verified_by` and quotes, and eCFR as an independent check |

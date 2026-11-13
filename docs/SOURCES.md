@@ -1,91 +1,161 @@
 # Sources: what we know about the data
 
-Facts here were checked against the RBI website on **2026-11-13**, unless marked *to verify*. Every
+Facts here were checked against the live APIs on **2026-11-13**, unless marked *to verify*. Every
 later shift that learns something about the sources adds it here, with the date.
 
-## 1. The consolidation notice
+## 0. Why not the RBI corpus (history)
 
-* **Title:** Consolidation of Regulations – Withdrawal of circulars
-* **Reference:** RBI/2025-26/100, DOR.RRC.REC.302/33-01-010/2025-26, dated **November 28, 2025**
-* **Page (verified):** `https://www.rbi.org.in/Scripts/BS_CircularIndexDisplay.aspx?Id=13170`, the
-  circular-index entry with the full text. The notification-page form
-  `NotificationUser.aspx?Id=13170&Mode=0` probably shows the same text (*to verify*, Shift 02).
-* **Operative text (paraphrased closely):**
-  * Para 1: refers to the press release of 28 Nov 2025 announcing **244 Master Directions**
-    consolidating instructions administered by the **Department of Regulation (DoR)**.
-  * Para 2: the 244 Master Directions cover instructions issued by DoR and the departments since
-    merged into it. Instructions considered obsolete were not carried over.
-  * Para 3: **9445 circulars listed in the Annex**, "either circulars whose instructions have been
-    consolidated or circulars which have become obsolete / redundant", are **withdrawn with
-    immediate effect** and repealed.
-  * Para 4 (savings): actions taken or initiated under the repealed instructions continue to be
-    governed by them.
-* Press coverage gives a different headline count: 238 Master Directions across 11 types of
-  regulated entity, plus separate Master Directions on Digital Banking Channels Authorisation. The
-  numbers as reported do not reconcile cleanly with 244 (238 + 7 would be 245), so the exact
-  breakdown is *to verify* against the press release text in Shift 02. We quote only the notice's
-  own figure, 244, until then.
+Shifts 01 and 02 first targeted the Reserve Bank of India's 28 November 2025 consolidation (9,445
+circulars withdrawn, RBI/2025-26/100). On 2026-11-13 the terms-of-use review found that RBI's
+Disclaimer page says: *"Except as set forth below, caching and links to, and the framing of this
+Web Site or any of the contents are prohibited"*, and that hyper-linking to an internal page needs
+*"a specific request for, and secure permission from RBI"*. InForce needs a permanent local store
+and source links, so we switched to sources whose terms allow both (ADR-011). What we learned about
+the RBI annex is kept in git history (`shift-01`).
 
-## 2. The annex (withdrawn circulars)
+## 1. Licence and access terms
 
-* **Page:** `https://www.rbi.org.in/Scripts/NotificationUserWithdrawnCircular.aspx` (HTML, about
-  3.6 MB).
-* It holds **three tables**:
-  1. "Circulars withdrawn as per recommendations of RRA 2.0": a separate, earlier exercise (about
-     714 rows; columns: date, subject, department).
-  2. **"Circulars Withdrawn by the Department of Regulation"**: columns `S No.`, `Circular Number`,
-     `Circular Name/Title`, `Date`. **Currently 9,458 rows.**
-  3. "Circulars Withdrawn by the Department of Supervision": about 628 rows.
-* **The page is cumulative, not a frozen snapshot.** The DoR table now starts with 9 rows dated
-  **13 February 2026** (amendment directions of 2026). It also includes 2025 Master Directions
-  issued on 28 November 2025 that were withdrawn later (for example the four "Prudential Norms on
-  Declaration of Dividends" directions). 9,458 − 9 − 4 = 9,445 matches the notice's count, but that
-  reconstruction is *unverified*.
-  → **Ground truth must come from an archived 28 Nov 2025 snapshot** (Wayback Machine, or the PDF
-  annex if RBI published one), checked to total exactly 9,445. We record the snapshot URL, timestamp
-  and sha256. *Shift 02.*
-* **Deferred repeals.** 16 DoR rows are marked "@", with the note "@-circulars shall be repealed
-  with effect from January 01, 2026". None are KYC circulars. We use them as an effective-date test
-  on metadata only.
-* The annex does **not** say which Master Direction absorbs each circular. Successor mapping must
-  come from each Master Direction's own list of repealed circulars, where it has one (*to verify*,
-  Shift 02).
-* About 3,000 annex rows link to the circular's page, which helps reference resolution.
+* **Public domain.** The Code of Federal Regulations and the Federal Register are works of the
+  United States Government, which are not subject to copyright (17 U.S.C. §105). We may store,
+  index, quote and link them. We still attribute the source on every citation.
+* **APIs only.** Both sites answer scripted requests to their HTML pages with a CAPTCHA page that
+  says: *"Due to aggressive automated scraping of FederalRegister.gov and eCFR.gov, programmatic
+  access to these sites is limited to access to our extensive developer APIs."* InForce therefore
+  fetches **only** API endpoints (and the full-text XML URLs that the Federal Register API itself
+  returns). It never fetches HTML pages.
+* **robots.txt (ecfr.gov)** disallows, among others, `/api/versioner/v1/full/`, under the comment
+  "Don't index developer tool links". We read this as aimed at search-engine indexing, not at API
+  clients, because the same site directs programmatic users to these APIs. We are not an indexer:
+  we fetch a fixed, enumerated set (about 1,000 requests in total), slowly, once, and cache it.
+* **Politeness.** At most one request per 1.5 s per host, conditional GETs, exponential backoff on
+  429 and 5xx, an honest `User-Agent` with the project URL, no re-fetch unless asked.
+* **Reliability (observed 2026-11-13).** eCFR connections sometimes fail for about half a minute
+  (`ConnectError`, about 1.8 s connect time when it works; DNS returns NAT64 IPv6 addresses on our
+  network). The fetcher retries up to 8 times with backoff capped at 60 s, and the ingest records a
+  text that still fails, carries on, and retries it on the next run.
+* *To verify:* published rate limits for either API (none found yet). The full ingest (about 500
+  requests at one per 1.5 s) completed without a single 429.
 
-## 3. The KYC corpus
+## 2. eCFR (the regulation text, point in time)
 
-* A title keyword filter (KYC, Know Your Customer, AML, money laundering, PMLA, CFT, terrorism) on
-  the DoR table finds **167 rows**, dated 2001–2025. Most are from 2009–2015. Final curation, by file
-  code `14.01.001` plus manual review, happens in Shift 02.
-* Spine of the corpus (all present in the annex):
-  * *Master Direction – Know Your Customer (KYC) Direction, 2016*, DBR.AML.BC.No.81/14.01.001/2015-16,
-    with republished versions listed as "Updated as on 09-08-2019" and "Updated as on 06-11-2024".
-  * Amendments, for example DBR.AML.BC.No.1/14.01.001/2016-17 (8 Jul 2016, CKYCR and FPIs),
-    DOR.AML.BC.No.66/14.01.001/2019-20 (20 Apr 2020, internal ML/TF risk assessment),
-    DOR.AML.REC.13/14.01.001/2023-24 (4 May 2023, wire transfers),
-    DOR.AML.REC.49/14.01.001/2024-25 (6 Nov 2024).
-  * 2025: DOR.AML.REC.30/14.01.001/2025-26 (12 Jun 2025, *KYC (Amendment) Directions, 2025*),
-    DOR.AML.REC.31/14.01.001/2025-26 (12 Jun 2025, *Updation / Periodic Updation of KYC – Revised
-    Instructions*), DOR.AML.REC.46/14.01.001/2025-26 (14 Aug 2025, *KYC (2nd Amendment) Directions,
-    2025*).
-* Successors: the November 2025 KYC Master Directions, issued entity-wise (*exact titles and count to
-  verify*, Shift 02).
+* **Corpus: 31 CFR Chapter X**, the Bank Secrecy Act regulations administered by FinCEN (Financial
+  Crimes Enforcement Network). Parts, with the labels returned by the structure endpoint:
 
-## 4. Crawling policy and terms
+  | Part | Label |
+  |---|---|
+  | 1010 | General Provisions |
+  | 1020 | Rules for Banks |
+  | 1021 | Rules for Casinos and Card Clubs |
+  | 1022 | Rules for Money Services Businesses |
+  | 1023 | Rules for Brokers or Dealers in Securities |
+  | 1024 | Rules for Mutual Funds |
+  | 1025 | Rules for Insurance Companies |
+  | 1026 | Rules for Futures Commission Merchants and Introducing Brokers in Commodities |
+  | 1027 | Rules for Dealers in Precious Metals, Precious Stones, or Jewels |
+  | 1028 | Rules for Operators of Credit Card Systems |
+  | 1029 | Rules for Loan or Finance Companies |
+  | 1030 | Rules for Housing Government Sponsored Enterprises |
+  | 1031 | Rules for Persons Involved in Real Estate Closings and Settlements |
+  | 1032 | "XXX" (a placeholder: no versions yet, see §2.3) |
+  | 1060 | Provisions Relating to the Comprehensive Iran Sanctions, Accountability, and Divestment Act |
 
-* `https://www.rbi.org.in/robots.txt` answers **HTTP 418** with an "Unauthorised Access" HTML page,
-  whatever the user agent. `website.rbi.org.in/*` redirects to the home page. Notification and annex
-  pages on `www.rbi.org.in/Scripts/…` return HTTP 200.
-* RFC 9309 treats a 4xx on robots.txt as "no restrictions", but because the response looks like bot
-  protection we act conservatively. We use a fixed, enumerated corpus (about 250 URLs), at most 1
-  request per 3 s, conditional GETs, a permanent cache, no re-crawl unless asked, and a
-  manual-download fallback into the same content-addressed store.
-* **Terms of use:** *to review and record here before the first bulk fetch* (Shift 02). We
-  reproduce RBI text only to cite it, always with the source link, and the product says it is not
-  legal advice.
+* **Size (2026-11-13; eCFR title 31 up to date as of 2026-11-10):** **294 section entries** (280
+  sections and 14 reserved ranges such as `1022.610-1022.670`) with **404 versions** in total,
+  changed on **45 distinct amendment dates**, and **357 distinct (section, date) pairs** (the rest
+  are re-issues of the same date, mostly non-substantive). The earliest version date is 2016-12-23.
+  One section was removed (§ 1010.655, on 2020-08-10). Part 1010 is the most active, with 55
+  substantive versions after 2017-01-03.
 
-## 5. Other references
+### 2.1 Endpoints
 
-* *Reserve Bank of India (Regulation of Payment Aggregators) Directions, 2025*, 15 Sep 2025 (DPSS).
-  Out of the primary scope, but relevant to the payment-aggregator profile (*to verify* how it
-  points to the KYC directions).
+| Endpoint | Returns | Notes |
+|---|---|---|
+| `/api/versioner/v1/titles.json` | per-title `latest_amended_on`, `up_to_date_as_of` | freshness check |
+| `/api/versioner/v1/versions/title-31.json?part=P` | every version of every section in part P: `date`, `amendment_date`, `issue_date`, `identifier`, `substantive`, `removed` | the ground-truth index |
+| `/api/versioner/v1/structure/{date}/title-31.json` | the hierarchy (chapters, parts, subparts, sections) on a date | about 1.8 MB for title 31 |
+| `/api/versioner/v1/full/{date}/title-31.xml?part=P&section=S` | the XML text of a section as it stood on `date` | **requires `Accept-Encoding` permitting compression** (otherwise HTTP 406) |
+
+* **Pitfall: `chapter=X` is silently ignored** by the versions endpoint. It returns all of title 31
+  (10,325 versions, paginated 1,000 per page). The adapter queries part by part and checks that
+  every returned row belongs to the requested part.
+
+### 2.2 The XML
+
+A section is a `<DIV8 N="1010.230" TYPE="SECTION">` with a `<HEAD>` and a flat run of `<P>`
+elements. Paragraph markers are inline at the start of each `<P>`: `(a)`, `(1)`, `(i)`, `(A)`, and
+italic `(<I>1</I>)`. The nesting is not in the markup, so the parser infers it (DESIGN §7), and the
+`(i)` letter-or-roman ambiguity is real.
+
+### 2.3 Placeholders: known, not yet in force
+
+Before a new section takes effect, eCFR shows a placeholder. On 2023-06-01, § 1010.380 was:
+
+```xml
+<HEAD>1010.380 xxx</HEAD>
+<XREF ID="20220930" REFID="25">Link to an amendment published at 87 FR 59591, Sept. 30, 2022.</XREF>
+```
+
+The real text appears on 2024-01-01, the rule's effective date. So an eCFR version dated D whose
+section is a placeholder means "known on D, not in force". The ground-truth builder must treat it
+that way (it is exactly the valid-time vs. knowledge-time split of ADR-002).
+
+### 2.4 Version fields (observed meaning, *to verify against the API documentation*)
+
+* `date` / `amendment_date`: the day the version takes effect in eCFR (valid time).
+* `issue_date`: the day eCFR published that version (knowledge time). § 1010.100 has two versions
+  dated 2016-12-23, issued 2016-12-30 and 2023-04-10. The second is non-substantive
+  (`substantive: false`), an editorial correction recorded years later.
+* `removed: true`: the section was removed on that date.
+* **Reserved ranges.** Runs of reserved sections are one entry whose identifier is a range
+  (`1022.610-1022.670`, name "§§ 1022.610-1022.670 [Reserved]"). All 14 are dated 2016-12-23. They
+  hold no text, so the corpus fetches none for them (the full-text endpoint takes one section).
+* `date` always equals `amendment_date`, and `issue_date` is never before `date` (checked on every
+  parse; a violation stops the pipeline).
+
+## 3. Federal Register (the amending documents)
+
+* `/api/v1/documents.json` with `conditions[agencies][]=financial-crimes-enforcement-network`.
+  Counts on 2026-11-13: **78 rules** (`RULE`, of which 54 published since 2016-01-01), **68
+  proposed rules** (`PRORULE`), **178 notices**.
+* Useful fields: `document_number`, `citation` (e.g. `90 FR 13688`), `publication_date`,
+  `effective_on`, `action` ("Final rule.", "Interim final rule; request for comments.", "Order."),
+  `cfr_references` (title and part), `full_text_xml_url`, `correction_of`.
+* **Full-text XML** (URL returned by the API, e.g.
+  `https://www.federalregister.gov/documents/full_text/xml/2025/03/26/2025-05199.xml`) holds the
+  amendatory instructions: `<REGTEXT TITLE="31" PART="1010">` blocks of `<AMDPAR>` paragraphs such
+  as *"2. Section 1010.380 is amended by: a. Revising paragraph (a)(1)(i) and (ii); b. Removing
+  paragraph (a)(1)(iii); c. Redesignating paragraph (a)(1)(iv) as (a)(1)(iii); d. Adding paragraph
+  (a)(2)(vi)"*, and a `<DATES>`/`<EFFDATE>` statement ("This rule is effective March 26, 2025.").
+* Titles are sometimes missing a separator where the printed title had a line break or dash
+  ("Bank Secrecy Act RegulationsSpecial Currency ..."). We keep the API's text unchanged.
+* Six documents from 1997–1999 have no full-text XML in the API (`full_text_xml_url` is null).
+  They predate eCFR's history window, so they are listed in the manifest without text.
+* "Rules" include orders (special measures, geographic targeting orders) with their own effective
+  periods. Proposed rules are never in force: they are the decoys a plain retriever will cite.
+
+## 4. A worked example: beneficial ownership reporting, § 1010.380
+
+eCFR versions of § 1010.380 (date, substantive): 2022-09-30 (placeholder), 2023-11-08, 2023-11-30,
+2024-01-01 (text in force), 2024-01-01 (non-substantive, issued 2024-01-03), 2024-08-06,
+2024-09-04, 2024-10-18, 2025-03-26, 2026-08-14.
+
+Federal Register rules titled "beneficial ownership information reporting" (publication date,
+effective date, citation):
+
+| Published | Effective | Citation | Title (shortened) |
+|---|---|---|---|
+| 2022-09-30 | 2024-01-01 | 87 FR 59498 | Beneficial Ownership Information Reporting Requirements |
+| 2023-11-08 | 2024-01-01 | 88 FR 76995 | Use of FinCEN Identifiers for Reporting Beneficial Ownership Information |
+| 2023-11-30 | 2024-01-01 | 88 FR 83499 | Beneficial Ownership Information Reporting Deadline Extension |
+| 2024-10-18 | (none given) | 89 FR 83782 | Update to the Public Utility Exemption |
+| 2025-03-26 | 2025-03-26 | 90 FR 13688 | BOI Reporting Requirement Revision and Deadline Extension (interim final rule) |
+| 2026-08-14 | 2026-08-14 | 91 FR 52508 | Beneficial Ownership Information Reporting Requirement Revision (final rule) |
+
+Ten versions in four years, effective dates that differ from publication dates, an interim rule
+later replaced by a final rule: this one section already contains most of what the validity graph
+has to get right.
+
+Another case: a final rule published 2026-01-02, "Delaying the Effective Date of the Anti-Money
+Laundering/Countering the Financing of Terrorism ..." (CFR parts 1010 and 1032), has
+`effective_on` 2028-01-01, and Part 1032 is still the "XXX" placeholder. That is a real
+"not yet effective" case.

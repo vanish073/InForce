@@ -6,8 +6,8 @@ fitting for this project).
 
 ---
 
-### ADR-001: Subject area is KYC / AML / CFT
-*Status: accepted (Shift 01)*
+### ADR-001: Subject area is KYC / AML / CFT (RBI)
+*Status: superseded by ADR-011 (Shift 02). The subject area stays KYC/AML; the source changed.*
 
 **Context.** M1 needs one subject area with about 200 documents, and the replay benchmark needs
 free ground truth from the 28 Nov 2025 annex. The annex covers instructions administered by the
@@ -20,10 +20,10 @@ good test of "who it affects", but it needs care.
 ### ADR-002: Validity is a half-open date interval with bitemporal knowledge time
 *Status: accepted (Shift 01)*
 
-**Decision.** `[valid_from, valid_until)` on IST calendar dates. "With immediate effect" means the
-issue date. Every edge and clause version also carries `recorded_at`. Reads take
+**Decision.** `[valid_from, valid_until)` on calendar dates. A rule "effective on D" opens its
+text at D. Every edge and clause version also carries `recorded_at`. Reads take
 `(as_of, known_at)`.
-**Why.** Half-open intervals make "withdrawn on D, successor from D" exact, with no gap and no
+**Why.** Half-open intervals make "replaced on D, new text from D" exact, with no gap and no
 overlap. Knowledge time makes replay leak-free and allows audits of "what did we know then?".
 **Cost.** Every read takes two dates. The API defaults `known_at` to now. Tools require `as_of`
 explicitly.
@@ -99,3 +99,34 @@ behaviour could have changed.
 edges. Approval needs an authenticated reviewer request, and the publish gate re-checks citation
 validity against the current graph.
 **Why.** Injection resistance by construction rather than by prompt.
+
+### ADR-011: Source is US FinCEN rules (31 CFR Chapter X) via eCFR and the Federal Register
+*Status: accepted (Shift 02)*
+
+**Context.** RBI's terms of use prohibit caching and deep links without written permission
+(SOURCES.md §0). InForce needs a permanent local store, quotes and source links.
+**Decision.** Use the Bank Secrecy Act regulations, 31 CFR Chapter X (294 section entries), with eCFR's
+point-in-time text as the regulation and the Federal Register's FinCEN rules and proposed rules as
+the amending documents. Both are US Government works in the public domain.
+**Why.** The terms are clean, both are official APIs, and the data is a better fit for the problem:
+eCFR gives daily point-in-time text since late 2016, which is an **external** ground truth for
+as-of validity at section level, independent of our graph (I5). Federal Register amendatory
+instructions ("Revising paragraph (a)(1)(i)", "Redesignating ... as ...") are structured enough
+for a deterministic grammar, with a residue for the LLM. Effective dates often differ from
+publication dates, and proposed rules make natural decoys. The KYC/AML subject is unchanged, and
+"who does this affect" maps onto parts by institution type (1020 banks, 1022 money services
+businesses, and so on).
+**Cost.** eCFR is an editorial compilation, so its lag and corrections are label noise to audit.
+History starts at 2016-12-23. Part-level filtering is needed because the `chapter` filter is
+ignored (SOURCES.md §2.1).
+
+### ADR-012: API-only, enumerated fetching
+*Status: accepted (Shift 02)*
+
+**Decision.** The fetcher has a hard allow-list of API URL patterns (eCFR versioner, Federal
+Register `api/v1` and its full-text XML URLs). HTML pages are never fetched. The corpus is an
+enumerated set derived from API listings, fetched once into the content-addressed store, at most one
+request per 1.5 s per host, with conditional GETs and backoff.
+**Why.** Both sites state that programmatic access is limited to their developer APIs. A fixed set
+keeps the load small and the corpus reproducible.
+
