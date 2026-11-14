@@ -13,7 +13,7 @@ follows the same routine:
 |---|---|---|---|
 | 01 | — | Design, repository foundations, domain core | ✅ done |
 | 02 | M1 | API-only ingest + eCFR / Federal Register adapters + frozen ground truth | ✅ done |
-| 03 | M1 | XML extraction + paragraph-marker lexer + clause-tree parser | ☐ |
+| 03 | M1 | XML extraction + paragraph-marker lexer + clause-tree parser | ✅ done |
 | 04 | M1 | Parser hardening + MongoDB schema + load the full corpus | ☐ |
 | 05 | M1 | Read API + workbench scaffold + virtualized clause viewer | ☐ |
 | 06 | M2 | Reference resolver + relation extraction + validity graph | ☐ |

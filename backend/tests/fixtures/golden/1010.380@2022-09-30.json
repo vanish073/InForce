@@ -1,0 +1,29 @@
+{
+ "anomalies": [],
+ "identifier": "1010.380",
+ "placeholder": true,
+ "root": {
+  "children": [
+   {
+    "attrs": {
+     "id": "20220930"
+    },
+    "kind": "amendment_link",
+    "path": "amendment_link-1",
+    "span": [
+     13,
+     75
+    ],
+    "text": "Link to an amendment published at 87 FR 59591, Sept. 30, 2022."
+   }
+  ],
+  "kind": "section",
+  "path": "",
+  "span": [
+   0,
+   12
+  ],
+  "text": "1010.380 xxx"
+ },
+ "title": "1010.380 xxx"
+}

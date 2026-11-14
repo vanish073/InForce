@@ -56,8 +56,8 @@ suspicious activity reporting, recordkeeping, special measures. Why this corpus 
 ADR-011):
 
 * **Clean terms.** US Government works are public domain, and both sources are official APIs.
-* **Real versioning, with external ground truth.** 294 section entries, 404 versions on 45 amendment dates
-  since 2016-12-23. eCFR serves any section's text as it stood on any day, so validity can be
+* **Real versioning, with external ground truth.** 294 section entries, 404 versions on 45 amendment
+  dates since 2016-12-23. eCFR serves any section's text as it stood on any day, so validity can be
   scored without trusting our own graph.
 * **Structured amendments.** Federal Register rules state their changes as amendatory instructions
   ("Revising paragraph (a)(1)(i)", "Redesignating paragraph (a)(1)(iv) as (a)(1)(iii)"), with
@@ -218,23 +218,43 @@ level6      = "(" , italic roman_lower , ")" ;    (* (<I>i</I>) ...             
 ### 7.2 Rules that make it work on real documents
 
 1. **Markers count only at the start of a paragraph.** "as described in paragraph (b)(1) of this
-   section" never opens a clause.
-2. **Nesting by level, checked by continuity.** The expected order is the one above, but drafting is
-   not perfect, so a marker must be the successor of the previous sibling at its level, or the
-   first value (`(a)`, `(1)`, `(i)`). Otherwise it is either text or an anomaly, and anomalies are
-   recorded, not hidden.
-3. **Ambiguity resolution.** `(i)` could be the letter after `(h)` or roman numeral one. The lexer
-   emits both readings, and the parser picks the one that continues an open sequence. The same
-   applies to `(v)`, `(x)`, `(l)`, `(c)`, `(d)`, `(m)`.
-4. **Error recovery.** If no reading fits, the paragraph attaches as continuation text of the
-   current clause with an `anomaly` record. Parsing never fails a whole section.
-5. **Tables, notes and appendices** become their own node kinds (`GPOTABLE`, editorial notes,
-   appendix forms such as the beneficial ownership certification).
-6. **Placeholders** (`<HEAD>1010.380 xxx</HEAD>` with an amendment link) parse to an empty section
-   marked `placeholder: true` (SOURCES.md §2.3).
-7. **Federal Register documents** parse into preamble (commentary, never regulatory text) and
+   section" never opens a clause. A marker must be followed by whitespace, another marker or the
+   end of the text.
+2. **Several clauses can open in one paragraph.** `(b)(1) Text`, `(D) (1) Text`, and markers
+   separated by a heading or lead-in, in the three styles found in the corpus:
+   `(h) *Exemptions.* (1) …` (period), `(2) *Check casher*—(i) …` (em dash),
+   `(a) *Customer Identification Program …* - (1) …` (spaced hyphen), and a short lead-in ending in
+   a colon or em dash before a first value (`(e) *Covered financial institution* means: (1) …`).
+   Each opened clause owns the text up to the next opened marker, so `(h)` gets the heading and
+   `(1)` gets the rest.
+3. **Ambiguity is resolved by search, not by local guessing.** The lexer returns every reading
+   (`(i)`: letter nine or roman one; `(ii)`: the doubled letter after `(hh)` or roman two). The
+   parser's state is the stack of open `(level, ordinal)` pairs, and each paragraph may continue it
+   as the next sibling or the first child (free), or, at a cost, as a gap (2), a duplicate (3), an
+   unclosed marker (+1), or plain text when nothing fits (4). Hypotheses that reach the same stack
+   are merged, which loses nothing because the future depends only on the stack: an exact dynamic
+   program over the whole section (Viterbi), so later paragraphs settle earlier ambiguities. Ties
+   are broken towards the deeper reading. On the corpus no parse depends on that tie-break (tested
+   by parsing every section with the tie-break reversed).
+4. **Error recovery.** Anomalies (`sequence_gap`, `duplicate_or_backwards`,
+   `child_does_not_start_at_first`, `unclosed_marker`, `skipped_level`, `marker_read_as_text`) are
+   recorded with the clause path and never stop a parse. A duplicate gets a unique path (`a/1~2`).
+5. **No text lost or moved.** Every character of the section is in exactly one clause, and the
+   clauses read in pre-order follow document order exactly (checked on every parse in the tests and
+   on all 342 section versions of the corpus). To keep the order, a block inside the section (a
+   footnote after the paragraph that cites it, a note) attaches to the clause open at that point;
+   blocks after the last paragraph (source citation, OMB approval, form images) attach to the
+   section.
+6. **Clause identity.** Paths join the markers' labels: `b/1`, `ff/4/iii/D/1/i`. Other blocks get
+   `kind-n` names under their parent (`d/3/note-1`, `citation-1`). Clause text keeps the source
+   characters exactly (only whitespace is collapsed); `text_sha` normalises further for hashing.
+   Each clause has a span into the section's laid-out text (one line per clause, in order).
+7. **Tables, notes and appendices** become their own node kinds; table rows keep their cells.
+8. **Placeholders** (`<HEAD>1010.380 xxx</HEAD>` with an amendment link) parse to a section marked
+   `placeholder: true` (SOURCES.md §2.3).
+9. **Federal Register documents** parse into preamble (commentary, never regulatory text) and
    `REGTEXT` blocks. Each `AMDPAR` becomes an amendatory instruction for §8, and the regulatory text
-   that follows it is parsed with the same paragraph grammar.
+   that follows it is parsed with the same paragraph grammar (Shift 04).
 
 ### 7.3 Parse quality report
 
@@ -333,8 +353,8 @@ section in force.
 * **Fusion.** Reciprocal Rank Fusion, `score = Σ 1 / (60 + rank)`, recording each ranker's
   contribution so the trace can show why a hit ranked where it did.
 * **Diagnostics for empty or weak results** (§11.3): how many matches exist *outside* the as-of
-  window, their successors (ids only, never text), and whether a referenced section or rule exists in the
-  corpus at all.
+  window, their successors (ids only, never text), and whether a referenced section or rule exists
+  in the corpus at all.
 
 ## 10. Clause diff after renumbering
 
@@ -488,8 +508,9 @@ claim and the text of the clauses that claim cites.
 
 1. **Gate A, citation validity (deterministic).** Every cited clause exists and is in force on the
    answer's `as_of`. If not: `STALE_CITATION`, which is a hard failure.
-2. **Gate B, numbers and dates (deterministic).** Amounts ($10,000, "$3,000 or more"), percentages ("25 percent"), periods ("within
-   30 days") and dates in the claim must appear in a cited clause after normalisation.
+2. **Gate B, numbers and dates (deterministic).** Amounts ($10,000, "$3,000 or more"), percentages
+   ("25 percent"), periods ("within 30 days") and dates in the claim must appear in a cited clause
+   after normalisation.
 3. **Gate C, support (LLM, small model).** Each claim is labelled SUPPORTED, PARTIAL, UNSUPPORTED or
    CONTRADICTED, and the verifier must return the **supporting quote**. The quote must be an exact
    substring of the clause (after whitespace normalisation), or the label is downgraded to

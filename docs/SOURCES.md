@@ -86,6 +86,21 @@ elements. Paragraph markers are inline at the start of each `<P>`: `(a)`, `(1)`,
 italic `(<I>1</I>)`. The nesting is not in the markup, so the parser infers it (DESIGN §7), and the
 `(i)` letter-or-roman ambiguity is real.
 
+**Parsing the whole corpus (2026-11-13, Shift 03).** All 342 section versions with text parse;
+8 are placeholders. No text is lost or moved in any of them. Exactly 9 anomalies remain, all
+genuine errors in eCFR's own text, all in § 1010.380:
+
+* `(<I>2</I> The reorganization, …` and `(<I>3</I> As a grantor …`: the closing parenthesis is
+  missing (8 occurrences across the 2024-01-01 to 2026-08-14 versions). The parser accepts the
+  marker, keeps its place in the tree, and reports `unclosed_marker`.
+* In the 2024-01-01 version, paragraph (a)(1) has two paragraphs labelled `(ii)`: `(ii)(A) …
+  (B) …`, then `(ii) Any entity that becomes a foreign reporting company …` (reported as
+  `duplicate_or_backwards`, path `a/1/ii~2`).
+
+Heading separators between an italic heading and the next marker, counted over the corpus: a
+space after a period or colon, an em dash (126), and a spaced hyphen ` - ` (14). One lead-in style
+(`… means: (1)`, `…—(1)` without italics) occurs in exactly two paragraphs.
+
 ### 2.3 Placeholders: known, not yet in force
 
 Before a new section takes effect, eCFR shows a placeholder. On 2023-06-01, § 1010.380 was:

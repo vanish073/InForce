@@ -11,6 +11,10 @@
     "url": "https://www.ecfr.gov/api/versioner/v1/full/2017-09-28/title-31.xml?part=1010&section=1010.230",
     "sha256": "50346530d206ef42a0ce83c7fd2d99c103a427d9301c26840f4b8dcedc1ad15b"
   },
+  "ecfr/full/1010.330@2016-12-23.xml": {
+    "url": "https://www.ecfr.gov/api/versioner/v1/full/2016-12-23/title-31.xml?part=1010&section=1010.330",
+    "sha256": "bb4df3a9023a10ec1a863e7b0ca89bca5de395d84970157a85a9f75bfc36e68d"
+  },
   "ecfr/full/1010.380@2022-09-30.xml": {
     "url": "https://www.ecfr.gov/api/versioner/v1/full/2022-09-30/title-31.xml?part=1010&section=1010.380",
     "sha256": "b65461d14dbe05167f62685f7bdc997431de31a806e81c1144acdda4aeedc061"
@@ -22,6 +26,18 @@
   "ecfr/full/1010.380@2025-03-26.xml": {
     "url": "https://www.ecfr.gov/api/versioner/v1/full/2025-03-26/title-31.xml?part=1010&section=1010.380",
     "sha256": "b5e6fb247c619c2e3b40ea667bb2336547c96a1ba260f4f88a4b959e9a396e9b"
+  },
+  "ecfr/full/1010.410@2016-12-23.xml": {
+    "url": "https://www.ecfr.gov/api/versioner/v1/full/2016-12-23/title-31.xml?part=1010&section=1010.410",
+    "sha256": "c047cef12d910be558ef9fc872c8370e8d565ef333eaf0d9aa47cdead056ae7d"
+  },
+  "ecfr/full/1010.715@2016-12-23.xml": {
+    "url": "https://www.ecfr.gov/api/versioner/v1/full/2016-12-23/title-31.xml?part=1010&section=1010.715",
+    "sha256": "fe6fa283c104058f9c67db17958a0f1c4c1cc0e1bec34da6c1212229452ea0fe"
+  },
+  "ecfr/full/1010.821@2016-12-23.xml": {
+    "url": "https://www.ecfr.gov/api/versioner/v1/full/2016-12-23/title-31.xml?part=1010&section=1010.821",
+    "sha256": "57c4a755877564e76ab246b3fa1cf293ef7d5832461917a9e35448e1ea0d98b7"
   },
   "ecfr/full/1020.220@2016-12-23.xml": {
     "url": "https://www.ecfr.gov/api/versioner/v1/full/2016-12-23/title-31.xml?part=1020&section=1020.220",

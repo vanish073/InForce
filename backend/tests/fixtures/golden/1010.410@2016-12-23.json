@@ -1,0 +1,970 @@
+{
+ "anomalies": [],
+ "identifier": "1010.410",
+ "placeholder": false,
+ "root": {
+  "children": [
+   {
+    "kind": "text",
+    "path": "text-1",
+    "span": [
+     70,
+     181
+    ],
+    "text": "Each financial institution shall retain either the original or a copy or reproduction of each of the following:"
+   },
+   {
+    "kind": "paragraph",
+    "level": 1,
+    "marker": "(a)",
+    "ordinal": 1,
+    "path": "a",
+    "span": [
+     182,
+     504
+    ],
+    "text": "A record of each extension of credit in an amount in excess of $10,000, except an extension of credit secured by an interest in real property, which record shall contain the name and address of the person to whom the extension of credit is made, the amount thereof, the nature or purpose thereof, and the date thereof;"
+   },
+   {
+    "kind": "paragraph",
+    "level": 1,
+    "marker": "(b)",
+    "ordinal": 2,
+    "path": "b",
+    "span": [
+     505,
+     885
+    ],
+    "text": "A record of each advice, request, or instruction received or given regarding any transaction resulting (or intended to result and later canceled if such a record is normally made) in the transfer of currency or other monetary instruments, funds, checks, investment securities, or credit, of more than $10,000 to or from any person, account, or place outside the United States."
+   },
+   {
+    "kind": "paragraph",
+    "level": 1,
+    "marker": "(c)",
+    "ordinal": 3,
+    "path": "c",
+    "span": [
+     886,
+     1271
+    ],
+    "text": "A record of each advice, request, or instruction given to another financial institution or other person located within or without the United States, regarding a transaction intended to result in the transfer of funds, or of currency, other monetary instruments, checks, investment securities, or credit, of more than $10,000 to a person, account or place outside the United States."
+   },
+   {
+    "kind": "paragraph",
+    "level": 1,
+    "marker": "(d)",
+    "ordinal": 4,
+    "path": "d",
+    "span": [
+     1272,
+     1423
+    ],
+    "text": "A record of such information for such period of time as the Secretary may require in an order issued under § 1010.370(a), not to exceed five years."
+   },
+   {
+    "children": [
+     {
+      "children": [
+       {
+        "children": [
+         {
+          "kind": "paragraph",
+          "level": 4,
+          "marker": "(A)",
+          "ordinal": 1,
+          "path": "e/1/i/A",
+          "span": [
+           2003,
+           2047
+          ],
+          "text": "The name and address of the transmittor;"
+         },
+         {
+          "kind": "paragraph",
+          "level": 4,
+          "marker": "(B)",
+          "ordinal": 2,
+          "path": "e/1/i/B",
+          "span": [
+           2048,
+           2088
+          ],
+          "text": "The amount of the transmittal order;"
+         },
+         {
+          "kind": "paragraph",
+          "level": 4,
+          "marker": "(C)",
+          "ordinal": 3,
+          "path": "e/1/i/C",
+          "span": [
+           2089,
+           2137
+          ],
+          "text": "The execution date of the transmittal order;"
+         },
+         {
+          "kind": "paragraph",
+          "level": 4,
+          "marker": "(D)",
+          "ordinal": 4,
+          "path": "e/1/i/D",
+          "span": [
+           2138,
+           2224
+          ],
+          "text": "Any payment instructions received from the transmittor with the transmittal order;"
+         },
+         {
+          "kind": "paragraph",
+          "level": 4,
+          "marker": "(E)",
+          "ordinal": 5,
+          "path": "e/1/i/E",
+          "span": [
+           2225,
+           2283
+          ],
+          "text": "The identity of the recipient's financial institution;"
+         },
+         {
+          "children": [
+           {
+            "kind": "footnote",
+            "path": "e/1/i/F/footnote-1",
+            "span": [
+             2365,
+             2740
+            ],
+            "text": "1 For transmittals of funds effected through the Federal Reserve's Fedwire funds transfer system by a domestic broker or dealers in securities, only one of the items is required to be retained, if received with the transmittal order, until such time as the bank that sends the order to the Federal Reserve Bank completes its conversion to the expanded Fedwire message format."
+           },
+           {
+            "kind": "paragraph",
+            "level": 5,
+            "marker": "(1)",
+            "ordinal": 1,
+            "path": "e/1/i/F/1",
+            "span": [
+             2741,
+             2783
+            ],
+            "text": "The name and address of the recipient;"
+           },
+           {
+            "kind": "paragraph",
+            "level": 5,
+            "marker": "(2)",
+            "ordinal": 2,
+            "path": "e/1/i/F/2",
+            "span": [
+             2784,
+             2828
+            ],
+            "text": "The account number of the recipient; and"
+           },
+           {
+            "kind": "paragraph",
+            "level": 5,
+            "marker": "(3)",
+            "ordinal": 3,
+            "path": "e/1/i/F/3",
+            "span": [
+             2829,
+             2884
+            ],
+            "text": "Any other specific identifier of the recipient; and"
+           }
+          ],
+          "kind": "paragraph",
+          "level": 4,
+          "marker": "(F)",
+          "ordinal": 6,
+          "path": "e/1/i/F",
+          "span": [
+           2284,
+           2364
+          ],
+          "text": "As many of the following items as are received with the transmittal order: 1"
+         },
+         {
+          "kind": "paragraph",
+          "level": 4,
+          "marker": "(G)",
+          "ordinal": 7,
+          "path": "e/1/i/G",
+          "span": [
+           2885,
+           3007
+          ],
+          "text": "Any form relating to the transmittal of funds that is completed or signed by the person placing the transmittal order."
+         }
+        ],
+        "kind": "paragraph",
+        "level": 3,
+        "marker": "(i)",
+        "ordinal": 1,
+        "path": "e/1/i",
+        "span": [
+         1733,
+         2002
+        ],
+        "text": "For each transmittal order that it accepts as a transmittor's financial institution, a financial institution shall obtain and retain either the original or a microfilm, other copy, or electronic record of the following information relating to the transmittal order:"
+       },
+       {
+        "kind": "paragraph",
+        "level": 3,
+        "marker": "(ii)",
+        "ordinal": 2,
+        "path": "e/1/ii",
+        "span": [
+         3008,
+         3229
+        ],
+        "text": "For each transmittal order that it accepts as an intermediary financial institution, a financial institution shall retain either the original or a microfilm, other copy, or electronic record of the transmittal order."
+       },
+       {
+        "kind": "paragraph",
+        "level": 3,
+        "marker": "(iii)",
+        "ordinal": 3,
+        "path": "e/1/iii",
+        "span": [
+         3230,
+         3450
+        ],
+        "text": "For each transmittal order that it accepts as a recipient's financial institution, a financial institution shall retain either the original or a microfilm, other copy, or electronic record of the transmittal order."
+       }
+      ],
+      "heading": "Recordkeeping requirements",
+      "kind": "paragraph",
+      "level": 2,
+      "marker": "(1)",
+      "ordinal": 1,
+      "path": "e/1",
+      "span": [
+       1701,
+       1732
+      ],
+      "text": "Recordkeeping requirements."
+     },
+     {
+      "children": [
+       {
+        "kind": "paragraph",
+        "level": 3,
+        "marker": "(i)",
+        "ordinal": 1,
+        "path": "e/2/i",
+        "span": [
+         3697,
+         4864
+        ],
+        "text": "If the transmittal order is made in person, prior to acceptance the transmittor's financial institution shall verify the identity of the person placing the transmittal order. If it accepts the transmittal order, the transmittor's financial institution shall obtain and retain a record of the name and address, the type of identification reviewed, and the number of the identification document (e.g., driver's license), as well as a record of the person's taxpayer identification number (e.g., social security or employer identification number) or, if none, alien identification number or passport number and country of issuance, or a notation in the record of the lack thereof. If the transmittor's financial institution has knowledge that the person placing the transmittal order is not the transmittor, the transmittor's financial institution shall obtain and retain a record of the transmittor's taxpayer identification number (e.g., social security or employer identification number) or, if none, alien identification number or passport number and country of issuance, if known by the person placing the order, or a notation in the record of the lack thereof."
+       },
+       {
+        "kind": "paragraph",
+        "level": 3,
+        "marker": "(ii)",
+        "ordinal": 2,
+        "path": "e/2/ii",
+        "span": [
+         4865,
+         5961
+        ],
+        "text": "If the transmittal order accepted by the transmittor's financial institution is not made in person, the transmittor's financial institution shall obtain and retain a record of the name and address of the person placing the transmittal order, as well as the person's taxpayer identification number (e.g., social security or employer identification number) or, if none, alien identification number or passport number and country of issuance, or a notation in the record of the lack thereof, and a copy or record of the method of payment (e.g., check or credit card transaction) for the transmittal of funds. If the transmittor's financial institution has knowledge that the person placing the transmittal order is not the transmittor, the transmittor's financial institution shall obtain and retain a record of the transmittor's taxpayer identification number (e.g., social security or employer identification number) or, if none, alien identification number or passport number and country of issuance, if known by the person placing the order, or a notation in the record of the lack thereof."
+       }
+      ],
+      "heading": "Transmittors other than established customers",
+      "kind": "paragraph",
+      "level": 2,
+      "marker": "(2)",
+      "ordinal": 2,
+      "path": "e/2",
+      "span": [
+       3451,
+       3696
+      ],
+      "text": "Transmittors other than established customers. In the case of a transmittal order from a transmittor that is not an established customer, in addition to obtaining and retaining the information required in paragraph (e)(1)(i) of this section:"
+     },
+     {
+      "children": [
+       {
+        "kind": "paragraph",
+        "level": 3,
+        "marker": "(i)",
+        "ordinal": 1,
+        "path": "e/3/i",
+        "span": [
+         6252,
+         7396
+        ],
+        "text": "If the proceeds are delivered in person to the recipient or its representative or agent, the recipient's financial institution shall verify the identity of the person receiving the proceeds and shall obtain and retain a record of the name and address, the type of identification reviewed, and the number of the identification document (e.g., driver's license), as well as a record of the person's taxpayer identification number (e.g., social security or employer identification number) or, if none, alien identification number or passport number and country of issuance, or a notation in the record of the lack thereof. If the recipient's financial institution has knowledge that the person receiving the proceeds is not the recipient, the recipient's financial institution shall obtain and retain a record of the recipient's name and address, as well as the recipient's taxpayer identification number (e.g., social security or employer identification number) or, if none, alien identification number or passport number and country of issuance, if known by the person receiving the proceeds, or a notation in the record of the lack thereof."
+       },
+       {
+        "kind": "paragraph",
+        "level": 3,
+        "marker": "(ii)",
+        "ordinal": 2,
+        "path": "e/3/ii",
+        "span": [
+         7397,
+         7674
+        ],
+        "text": "If the proceeds are delivered other than in person, the recipient's financial institution shall retain a copy of the check or other instrument used to effect payment, or the information contained thereon, as well as the name and address of the person to which it was sent."
+       }
+      ],
+      "heading": "Recipients other than established customers",
+      "kind": "paragraph",
+      "level": 2,
+      "marker": "(3)",
+      "ordinal": 3,
+      "path": "e/3",
+      "span": [
+       5962,
+       6251
+      ],
+      "text": "Recipients other than established customers. For each transmittal order that it accepts as a recipient's financial institution for a recipient that is not an established customer, in addition to obtaining and retaining the information required in paragraph (e)(1)(iii) of this section:"
+     },
+     {
+      "heading": "Retrievability",
+      "kind": "paragraph",
+      "level": 2,
+      "marker": "(4)",
+      "ordinal": 4,
+      "path": "e/4",
+      "span": [
+       7675,
+       8872
+      ],
+      "text": "Retrievability. The information that a transmittor's financial institution must retain under paragraphs (e)(1)(i) and (e)(2) of this section shall be retrievable by the transmittor's financial institution by reference to the name of the transmittor. If the transmittor is an established customer of the transmittor's financial institution and has an account used for transmittals of funds, then the information also shall be retrievable by account number. The information that a recipient's financial institution must retain under paragraphs (e)(1)(iii) and (e)(3) of this section shall be retrievable by the recipient's financial institution by reference to the name of the recipient. If the recipient is an established customer of the recipient's financial institution and has an account used for transmittals of funds, then the information also shall be retrievable by account number. This information need not be retained in any particular manner, so long as the financial institution is able to retrieve the information required by this paragraph, either by accessing transmittal of funds records directly or through reference to some other record maintained by the financial institution."
+     },
+     {
+      "heading": "Verification",
+      "kind": "paragraph",
+      "level": 2,
+      "marker": "(5)",
+      "ordinal": 5,
+      "path": "e/5",
+      "span": [
+       8873,
+       9633
+      ],
+      "text": "Verification. Where verification is required under paragraphs (e)(2) and (e)(3) of this section, a financial institution shall verify a person's identity by examination of a document (other than a customer signature card), preferably one that contains the person's name, address, and photograph, that is normally acceptable by financial institutions as a means of identification when cashing checks for persons other than established customers. Verification of the identity of an individual who indicates that he or she is an alien or is not a resident of the United States may be made by passport, alien identification card, or other official document evidencing nationality or residence (e.g., a foreign driver's license with indication of home address)."
+     },
+     {
+      "children": [
+       {
+        "children": [
+         {
+          "kind": "paragraph",
+          "level": 4,
+          "marker": "(A)",
+          "ordinal": 1,
+          "path": "e/6/i/A",
+          "span": [
+           9831,
+           9842
+          ],
+          "text": "A bank;"
+         },
+         {
+          "kind": "paragraph",
+          "level": 4,
+          "marker": "(B)",
+          "ordinal": 2,
+          "path": "e/6/i/B",
+          "span": [
+           9843,
+           9923
+          ],
+          "text": "A wholly-owned domestic subsidiary of a bank chartered in the United States;"
+         },
+         {
+          "kind": "paragraph",
+          "level": 4,
+          "marker": "(C)",
+          "ordinal": 3,
+          "path": "e/6/i/C",
+          "span": [
+           9924,
+           9961
+          ],
+          "text": "A broker or dealer in securities;"
+         },
+         {
+          "kind": "paragraph",
+          "level": 4,
+          "marker": "(D)",
+          "ordinal": 4,
+          "path": "e/6/i/D",
+          "span": [
+           9962,
+           10037
+          ],
+          "text": "A wholly-owned domestic subsidiary of a broker or dealer in securities;"
+         },
+         {
+          "kind": "paragraph",
+          "level": 4,
+          "marker": "(E)",
+          "ordinal": 5,
+          "path": "e/6/i/E",
+          "span": [
+           10038,
+           10112
+          ],
+          "text": "A futures commission merchant or an introducing broker in commodities;"
+         },
+         {
+          "kind": "paragraph",
+          "level": 4,
+          "marker": "(F)",
+          "ordinal": 6,
+          "path": "e/6/i/F",
+          "span": [
+           10113,
+           10225
+          ],
+          "text": "A wholly-owned domestic subsidiary of a futures commission merchant or an introducing broker in commodities;"
+         },
+         {
+          "kind": "paragraph",
+          "level": 4,
+          "marker": "(G)",
+          "ordinal": 7,
+          "path": "e/6/i/G",
+          "span": [
+           10226,
+           10248
+          ],
+          "text": "The United States;"
+         },
+         {
+          "kind": "paragraph",
+          "level": 4,
+          "marker": "(H)",
+          "ordinal": 8,
+          "path": "e/6/i/H",
+          "span": [
+           10249,
+           10284
+          ],
+          "text": "A state or local government; or"
+         },
+         {
+          "kind": "paragraph",
+          "level": 4,
+          "marker": "(I)",
+          "ordinal": 9,
+          "path": "e/6/i/I",
+          "span": [
+           10285,
+           10355
+          ],
+          "text": "A Federal, State or local government agency or instrumentality; or"
+         },
+         {
+          "kind": "paragraph",
+          "level": 4,
+          "marker": "(J)",
+          "ordinal": 10,
+          "path": "e/6/i/J",
+          "span": [
+           10356,
+           10378
+          ],
+          "text": "A mutual fund; and"
+         }
+        ],
+        "kind": "paragraph",
+        "level": 3,
+        "marker": "(i)",
+        "ordinal": 1,
+        "path": "e/6/i",
+        "span": [
+         9739,
+         9830
+        ],
+        "text": "Transmittals of funds where the transmittor and the recipient are any of the following:"
+       },
+       {
+        "kind": "paragraph",
+        "level": 3,
+        "marker": "(ii)",
+        "ordinal": 2,
+        "path": "e/6/ii",
+        "span": [
+         10379,
+         10601
+        ],
+        "text": "Transmittals of funds where both the transmittor and the recipient are the same person and the transmittor's financial institution and the recipient's financial institution are the same broker or dealer in securities."
+       }
+      ],
+      "heading": "Exceptions",
+      "kind": "paragraph",
+      "level": 2,
+      "marker": "(6)",
+      "ordinal": 6,
+      "path": "e/6",
+      "span": [
+       9634,
+       9738
+      ],
+      "text": "Exceptions. The following transmittals of funds are not subject to the requirements of this section:"
+     }
+    ],
+    "heading": "Nonbank financial institutions",
+    "kind": "paragraph",
+    "level": 1,
+    "marker": "(e)",
+    "ordinal": 5,
+    "path": "e",
+    "span": [
+     1424,
+     1700
+    ],
+    "text": "Nonbank financial institutions. Each agent, agency, branch, or office located within the United States of a financial institution other than a bank is subject to the requirements of this paragraph (e) with respect to a transmittal of funds in the amount of $3,000 or more:"
+   },
+   {
+    "children": [
+     {
+      "children": [
+       {
+        "kind": "paragraph",
+        "level": 3,
+        "marker": "(i)",
+        "ordinal": 1,
+        "path": "f/1/i",
+        "span": [
+         11031,
+         11130
+        ],
+        "text": "The name and, if the payment is ordered from an account, the account number of the transmittor;"
+       },
+       {
+        "kind": "paragraph",
+        "level": 3,
+        "marker": "(ii)",
+        "ordinal": 2,
+        "path": "f/1/ii",
+        "span": [
+         11131,
+         11348
+        ],
+        "text": "The address of the transmittor, except for a transmittal order through Fedwire until such time as the bank that sends the order to the Federal Reserve Bank completes its conversion to the expanded Fedwire format;"
+       },
+       {
+        "kind": "paragraph",
+        "level": 3,
+        "marker": "(iii)",
+        "ordinal": 3,
+        "path": "f/1/iii",
+        "span": [
+         11349,
+         11391
+        ],
+        "text": "The amount of the transmittal order;"
+       },
+       {
+        "kind": "paragraph",
+        "level": 3,
+        "marker": "(iv)",
+        "ordinal": 4,
+        "path": "f/1/iv",
+        "span": [
+         11392,
+         11441
+        ],
+        "text": "The execution date of the transmittal order;"
+       },
+       {
+        "kind": "paragraph",
+        "level": 3,
+        "marker": "(v)",
+        "ordinal": 5,
+        "path": "f/1/v",
+        "span": [
+         11442,
+         11500
+        ],
+        "text": "The identity of the recipient's financial institution;"
+       },
+       {
+        "children": [
+         {
+          "kind": "footnote",
+          "path": "f/1/vi/footnote-1",
+          "span": [
+           11583,
+           11973
+          ],
+          "text": "2 For transmittals of funds effected through the Federal Reserve's Fedwire funds transfer system by a financial institution, only one of the items is required to be included in the transmittal order, if received with the sender's transmittal order, until such time as the bank that sends the order to the Federal Reserve Bank completes its conversion to the expanded Fedwire message format."
+         },
+         {
+          "kind": "paragraph",
+          "level": 4,
+          "marker": "(A)",
+          "ordinal": 1,
+          "path": "f/1/vi/A",
+          "span": [
+           11974,
+           12016
+          ],
+          "text": "The name and address of the recipient;"
+         },
+         {
+          "kind": "paragraph",
+          "level": 4,
+          "marker": "(B)",
+          "ordinal": 2,
+          "path": "f/1/vi/B",
+          "span": [
+           12017,
+           12057
+          ],
+          "text": "The account number of the recipient;"
+         },
+         {
+          "kind": "paragraph",
+          "level": 4,
+          "marker": "(C)",
+          "ordinal": 3,
+          "path": "f/1/vi/C",
+          "span": [
+           12058,
+           12113
+          ],
+          "text": "Any other specific identifier of the recipient; and"
+         }
+        ],
+        "kind": "paragraph",
+        "level": 3,
+        "marker": "(vi)",
+        "ordinal": 6,
+        "path": "f/1/vi",
+        "span": [
+         11501,
+         11582
+        ],
+        "text": "As many of the following items as are received with the transmittal order: 2"
+       },
+       {
+        "kind": "paragraph",
+        "level": 3,
+        "marker": "(vii)",
+        "ordinal": 7,
+        "path": "f/1/vii",
+        "span": [
+         12114,
+         12215
+        ],
+        "text": "Either the name and address or numerical identifier of the transmittor's financial institution."
+       }
+      ],
+      "kind": "paragraph",
+      "level": 2,
+      "marker": "(1)",
+      "ordinal": 1,
+      "path": "f/1",
+      "span": [
+       10863,
+       11030
+      ],
+      "text": "A transmittor's financial institution shall include in a transmittal order, at the time it is sent to a receiving financial institution, the following information:"
+     },
+     {
+      "children": [
+       {
+        "kind": "paragraph",
+        "level": 3,
+        "marker": "(i)",
+        "ordinal": 1,
+        "path": "f/2/i",
+        "span": [
+         12516,
+         12571
+        ],
+        "text": "The name and the account number of the transmittor;"
+       },
+       {
+        "kind": "paragraph",
+        "level": 3,
+        "marker": "(ii)",
+        "ordinal": 2,
+        "path": "f/2/ii",
+        "span": [
+         12572,
+         12789
+        ],
+        "text": "The address of the transmittor, except for a transmittal order through Fedwire until such time as the bank that sends the order to the Federal Reserve Bank completes its conversion to the expanded Fedwire format;"
+       },
+       {
+        "kind": "paragraph",
+        "level": 3,
+        "marker": "(iii)",
+        "ordinal": 3,
+        "path": "f/2/iii",
+        "span": [
+         12790,
+         12832
+        ],
+        "text": "The amount of the transmittal order;"
+       },
+       {
+        "kind": "paragraph",
+        "level": 3,
+        "marker": "(iv)",
+        "ordinal": 4,
+        "path": "f/2/iv",
+        "span": [
+         12833,
+         12882
+        ],
+        "text": "The execution date of the transmittal order;"
+       },
+       {
+        "kind": "paragraph",
+        "level": 3,
+        "marker": "(v)",
+        "ordinal": 5,
+        "path": "f/2/v",
+        "span": [
+         12883,
+         12941
+        ],
+        "text": "The identity of the recipient's financial institution;"
+       },
+       {
+        "children": [
+         {
+          "kind": "footnote",
+          "path": "f/2/vi/footnote-1",
+          "span": [
+           13024,
+           13414
+          ],
+          "text": "3 For transmittals of funds effected through the Federal Reserve's Fedwire funds transfer system by a financial institution, only one of the items is required to be included in the transmittal order, if received with the sender's transmittal order, until such time as the bank that sends the order to the Federal Reserve Bank completes its conversion to the expanded Fedwire message format."
+         },
+         {
+          "kind": "paragraph",
+          "level": 4,
+          "marker": "(A)",
+          "ordinal": 1,
+          "path": "f/2/vi/A",
+          "span": [
+           13415,
+           13457
+          ],
+          "text": "The name and address of the recipient;"
+         },
+         {
+          "kind": "paragraph",
+          "level": 4,
+          "marker": "(B)",
+          "ordinal": 2,
+          "path": "f/2/vi/B",
+          "span": [
+           13458,
+           13498
+          ],
+          "text": "The account number of the recipient;"
+         },
+         {
+          "kind": "paragraph",
+          "level": 4,
+          "marker": "(C)",
+          "ordinal": 3,
+          "path": "f/2/vi/C",
+          "span": [
+           13499,
+           13554
+          ],
+          "text": "Any other specific identifier of the recipient; and"
+         }
+        ],
+        "kind": "paragraph",
+        "level": 3,
+        "marker": "(vi)",
+        "ordinal": 6,
+        "path": "f/2/vi",
+        "span": [
+         12942,
+         13023
+        ],
+        "text": "As many of the following items as are received with the transmittal order: 3"
+       },
+       {
+        "kind": "paragraph",
+        "level": 3,
+        "marker": "(vii)",
+        "ordinal": 7,
+        "path": "f/2/vii",
+        "span": [
+         13555,
+         13656
+        ],
+        "text": "Either the name and address or numerical identifier of the transmittor's financial institution."
+       }
+      ],
+      "kind": "paragraph",
+      "level": 2,
+      "marker": "(2)",
+      "ordinal": 2,
+      "path": "f/2",
+      "span": [
+       12216,
+       12515
+      ],
+      "text": "A receiving financial institution that acts as an intermediary financial institution, if it accepts a transmittal order, shall include in a corresponding transmittal order at the time it is sent to the next receiving financial institution, the following information, if received from the sender:"
+     },
+     {
+      "children": [
+       {
+        "children": [
+         {
+          "kind": "paragraph",
+          "level": 4,
+          "marker": "(A)",
+          "ordinal": 1,
+          "path": "f/3/i/A",
+          "span": [
+           14244,
+           14568
+          ],
+          "text": "Includes in the transmittal order, at the time it is sent to the receiving financial institution, the information specified in paragraphs (f)(1)(iii) through (v), and the information specified in paragraph (f)(1)(vi) of this section to the extent that such information has been received by the financial institution, and"
+         },
+         {
+          "kind": "paragraph",
+          "level": 4,
+          "marker": "(B)",
+          "ordinal": 2,
+          "path": "f/3/i/B",
+          "span": [
+           14569,
+           15197
+          ],
+          "text": "Provides the information specified in paragraphs (f)(1)(i), (ii) and (vii) of this section to a financial institution that acted as an intermediary financial institution or recipient's financial institution in connection with the transmittal order, within a reasonable time after any such financial institution makes a request therefor in connection with the requesting financial institution's receipt of a lawful request for such information from a Federal, State, or local law enforcement or financial regulatory agency, or in connection with the requesting financial institution's own Bank Secrecy Act compliance program."
+         }
+        ],
+        "heading": "Transmittor's financial institution",
+        "kind": "paragraph",
+        "level": 3,
+        "marker": "(i)",
+        "ordinal": 1,
+        "path": "f/3/i",
+        "span": [
+         14067,
+         14243
+        ],
+        "text": "Transmittor's financial institution. A transmittor's financial institution will be deemed to be in compliance with the provisions of paragraph (f)(1) of this section if it:"
+       },
+       {
+        "children": [
+         {
+          "kind": "paragraph",
+          "level": 4,
+          "marker": "(A)",
+          "ordinal": 1,
+          "path": "f/3/ii/A",
+          "span": [
+           15375,
+           15665
+          ],
+          "text": "Includes in the transmittal order, at the time it is sent to the receiving financial institution, the information specified in paragraphs (f)(2)(iii) through (f)(2)(vi) of this section, to the extent that such information has been received by the intermediary financial institution; and"
+         },
+         {
+          "kind": "paragraph",
+          "level": 4,
+          "marker": "(B)",
+          "ordinal": 2,
+          "path": "f/3/ii/B",
+          "span": [
+           15666,
+           16382
+          ],
+          "text": "Provides the information specified in paragraphs (f)(2)(i), (ii) and (vii) of this section, to the extent that such information has been received by the intermediary financial institution, to a financial institution that acted as an intermediary financial institution or recipient's financial institution in connection with the transmittal order, within a reasonable time after any such financial institution makes a request therefor in connection with the requesting financial institution's receipt of a lawful request for such information from a Federal, State, or local law enforcement or regulatory agency, or in connection with the requesting financial institution's own Bank Secrecy Act compliance program."
+         }
+        ],
+        "heading": "Intermediary financial institution",
+        "kind": "paragraph",
+        "level": 3,
+        "marker": "(ii)",
+        "ordinal": 2,
+        "path": "f/3/ii",
+        "span": [
+         15198,
+         15374
+        ],
+        "text": "Intermediary financial institution. An intermediary financial institution will be deemed to be in compliance with the provisions of paragraph (f)(2) of this section if it:"
+       },
+       {
+        "heading": "Obligation of requesting financial institution",
+        "kind": "paragraph",
+        "level": 3,
+        "marker": "(iii)",
+        "ordinal": 3,
+        "path": "f/3/iii",
+        "span": [
+         16383,
+         16674
+        ],
+        "text": "Obligation of requesting financial institution. Any information requested under paragraph (f)(3)(i)(B) or (f)(3)(ii)(B) of this section shall be treated by the requesting institution, once received, as if it had been included in the transmittal order to which such information relates."
+       }
+      ],
+      "heading": "Safe harbor for transmittals of funds prior to conversion to the expanded Fedwire message format",
+      "kind": "paragraph",
+      "level": 2,
+      "marker": "(3)",
+      "ordinal": 3,
+      "path": "f/3",
+      "span": [
+       13657,
+       14066
+      ],
+      "text": "Safe harbor for transmittals of funds prior to conversion to the expanded Fedwire message format. The following provisions apply to transmittals of funds effected through the Federal Reserve's Fedwire funds transfer system or otherwise by a financial institution before the bank that sends the order to the Federal Reserve Bank or otherwise completes its conversion to the expanded Fedwire message format."
+     },
+     {
+      "heading": "Exceptions",
+      "kind": "paragraph",
+      "level": 2,
+      "marker": "(4)",
+      "ordinal": 4,
+      "path": "f/4",
+      "span": [
+       16675,
+       16859
+      ],
+      "text": "Exceptions. The requirements of this paragraph (f) shall not apply to transmittals of funds that are listed in paragraph (e)(6) of this section or § 1020.410(a)(6) of this chapter."
+     }
+    ],
+    "kind": "paragraph",
+    "level": 1,
+    "marker": "(f)",
+    "ordinal": 6,
+    "path": "f",
+    "span": [
+     10602,
+     10862
+    ],
+    "text": "Any transmittor's financial institution or intermediary financial institution located within the United States shall include in any transmittal order for a transmittal of funds in the amount of $3,000 or more, information as required in this paragraph (f):"
+   },
+   {
+    "kind": "citation",
+    "path": "citation-1",
+    "span": [
+     16860,
+     16929
+    ],
+    "text": "[75 FR 65812, Oct. 26, 2010, as amended at 81 FR 76864, Nov. 4, 2016]"
+   }
+  ],
+  "kind": "section",
+  "path": "",
+  "span": [
+   0,
+   69
+  ],
+  "text": "§ 1010.410 Records to be made and retained by financial institutions."
+ },
+ "title": "Records to be made and retained by financial institutions."
+}

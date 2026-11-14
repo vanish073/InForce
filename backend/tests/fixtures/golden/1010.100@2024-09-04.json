@@ -1,0 +1,2469 @@
+{
+ "anomalies": [],
+ "identifier": "1010.100",
+ "placeholder": false,
+ "root": {
+  "children": [
+   {
+    "attrs": {
+     "id": "20240904"
+    },
+    "kind": "amendment_link",
+    "path": "amendment_link-1",
+    "span": [
+     32,
+     93
+    ],
+    "text": "Link to an amendment published at 89 FR 72274, Sept. 4, 2024."
+   },
+   {
+    "kind": "text",
+    "path": "text-1",
+    "span": [
+     94,
+     522
+    ],
+    "text": "When used in this chapter and in forms prescribed under this chapter, where not otherwise distinctly expressed or manifestly incompatible with the intent thereof, terms shall have the meanings ascribed in this subpart. Terms applicable to a particular type of financial institution or specific part or subpart of this chapter are located in that part or subpart. Terms may have different meanings in different parts or subparts."
+   },
+   {
+    "heading": "Accept",
+    "kind": "paragraph",
+    "level": 1,
+    "marker": "(a)",
+    "ordinal": 1,
+    "path": "a",
+    "span": [
+     523,
+     886
+    ],
+    "text": "Accept. A receiving financial institution, other than the recipient's financial institution, accepts a transmittal order by executing the transmittal order. A recipient's financial institution accepts a transmittal order by paying the recipient, by notifying the recipient of the receipt of the order or by otherwise becoming obligated to carry out the order."
+   },
+   {
+    "children": [
+     {
+      "kind": "paragraph",
+      "level": 2,
+      "marker": "(1)",
+      "ordinal": 1,
+      "path": "b/1",
+      "span": [
+       1169,
+       1242
+      ],
+      "text": "That person either alone, in conjunction with or on behalf of others;"
+     },
+     {
+      "kind": "paragraph",
+      "level": 2,
+      "marker": "(2)",
+      "ordinal": 2,
+      "path": "b/2",
+      "span": [
+       1243,
+       1426
+      ],
+      "text": "Transports, mails, ships or receives in any manner; is about to transport, mail or ship in any manner; or causes the transportation, mailing, shipment or receipt in any manner of;"
+     },
+     {
+      "kind": "paragraph",
+      "level": 2,
+      "marker": "(3)",
+      "ordinal": 3,
+      "path": "b/3",
+      "span": [
+       1427,
+       1452
+      ],
+      "text": "Monetary instruments;"
+     },
+     {
+      "kind": "paragraph",
+      "level": 2,
+      "marker": "(4)",
+      "ordinal": 4,
+      "path": "b/4",
+      "span": [
+       1453,
+       1508
+      ],
+      "text": "Into the United States or out of the United States;"
+     },
+     {
+      "kind": "paragraph",
+      "level": 2,
+      "marker": "(5)",
+      "ordinal": 5,
+      "path": "b/5",
+      "span": [
+       1509,
+       1540
+      ],
+      "text": "Totaling more than $10,000;"
+     },
+     {
+      "children": [
+       {
+        "kind": "paragraph",
+        "level": 3,
+        "marker": "(i)",
+        "ordinal": 1,
+        "path": "b/6/i",
+        "span": [
+         1545,
+         1572
+        ],
+        "text": "On one calendar day; or"
+       },
+       {
+        "kind": "paragraph",
+        "level": 3,
+        "marker": "(ii)",
+        "ordinal": 2,
+        "path": "b/6/ii",
+        "span": [
+         1573,
+         1670
+        ],
+        "text": "If for the purpose of evading the reporting requirements of § 1010.340, on one or more days."
+       }
+      ],
+      "kind": "paragraph",
+      "level": 2,
+      "marker": "(6)",
+      "ordinal": 6,
+      "path": "b/6",
+      "span": [
+       1541,
+       1544
+      ],
+      "text": ""
+     }
+    ],
+    "heading": "At one time",
+    "kind": "paragraph",
+    "level": 1,
+    "marker": "(b)",
+    "ordinal": 2,
+    "path": "b",
+    "span": [
+     887,
+     1168
+    ],
+    "text": "At one time. For purposes of § 1010.340 of this part, a person who transports, mails, ships or receives; is about to or attempts to transport, mail or ship; or causes the transportation, mailing, shipment or receipt of monetary instruments, is deemed to do so “at one time” if:"
+   },
+   {
+    "heading": "Attorney General",
+    "kind": "paragraph",
+    "level": 1,
+    "marker": "(c)",
+    "ordinal": 3,
+    "path": "c",
+    "span": [
+     1671,
+     1735
+    ],
+    "text": "Attorney General. The Attorney General of the United States."
+   },
+   {
+    "children": [
+     {
+      "kind": "paragraph",
+      "level": 2,
+      "marker": "(1)",
+      "ordinal": 1,
+      "path": "d/1",
+      "span": [
+       1884,
+       1985
+      ],
+      "text": "A commercial bank or trust company organized under the laws of any State or of the United States;"
+     },
+     {
+      "kind": "paragraph",
+      "level": 2,
+      "marker": "(2)",
+      "ordinal": 2,
+      "path": "d/2",
+      "span": [
+       1986,
+       2005
+      ],
+      "text": "A private bank;"
+     },
+     {
+      "kind": "paragraph",
+      "level": 2,
+      "marker": "(3)",
+      "ordinal": 3,
+      "path": "d/3",
+      "span": [
+       2006,
+       2138
+      ],
+      "text": "A savings and loan association or a building and loan association organized under the laws of any State or of the United States;"
+     },
+     {
+      "kind": "paragraph",
+      "level": 2,
+      "marker": "(4)",
+      "ordinal": 4,
+      "path": "d/4",
+      "span": [
+       2139,
+       2220
+      ],
+      "text": "An insured institution as defined in section 401 of the National Housing Act;"
+     },
+     {
+      "kind": "paragraph",
+      "level": 2,
+      "marker": "(5)",
+      "ordinal": 5,
+      "path": "d/5",
+      "span": [
+       2221,
+       2285
+      ],
+      "text": "A savings bank, industrial bank or other thrift institution;"
+     },
+     {
+      "kind": "paragraph",
+      "level": 2,
+      "marker": "(6)",
+      "ordinal": 6,
+      "path": "d/6",
+      "span": [
+       2286,
+       2366
+      ],
+      "text": "A credit union organized under the law of any State or of the United States;"
+     },
+     {
+      "kind": "paragraph",
+      "level": 2,
+      "marker": "(7)",
+      "ordinal": 7,
+      "path": "d/7",
+      "span": [
+       2367,
+       2553
+      ],
+      "text": "Any other organization (except a money services business) chartered under the banking laws of any state and subject to the supervision of the bank supervisory authorities of a State;"
+     },
+     {
+      "kind": "paragraph",
+      "level": 2,
+      "marker": "(8)",
+      "ordinal": 8,
+      "path": "d/8",
+      "span": [
+       2554,
+       2593
+      ],
+      "text": "A bank organized under foreign law;"
+     },
+     {
+      "kind": "paragraph",
+      "level": 2,
+      "marker": "(9)",
+      "ordinal": 9,
+      "path": "d/9",
+      "span": [
+       2594,
+       2810
+      ],
+      "text": "Any national banking association or corporation acting under the provisions of section 25(a) of the Act of Dec. 23, 1913, as added by the Act of Dec. 24, 1919, ch. 18, 41 Stat. 378, as amended (12 U.S.C. 611-32)."
+     }
+    ],
+    "heading": "Bank",
+    "kind": "paragraph",
+    "level": 1,
+    "marker": "(d)",
+    "ordinal": 4,
+    "path": "d",
+    "span": [
+     1736,
+     1883
+    ],
+    "text": "Bank. Each agent, agency, branch or office within the United States of any person doing business in one or more of the capacities listed below:"
+   },
+   {
+    "heading": "Bank Secrecy Act",
+    "kind": "paragraph",
+    "level": 1,
+    "marker": "(e)",
+    "ordinal": 5,
+    "path": "e",
+    "span": [
+     2811,
+     3195
+    ],
+    "text": "Bank Secrecy Act. The Currency and Foreign Transactions Reporting Act, its amendments, and the other statutes relating to the subject matter of that Act, have come to be referred to as the Bank Secrecy Act. These statutes are codified at 12 U.S.C. 1829b, 12 U.S.C. 1951-1959, 18 U.S.C. 1956, 18 U.S.C. 1957, 18 U.S.C. 1960, and 31 U.S.C. 5311-5314 and 5316-5332 and notes thereto."
+   },
+   {
+    "heading": "Beneficiary",
+    "kind": "paragraph",
+    "level": 1,
+    "marker": "(f)",
+    "ordinal": 6,
+    "path": "f",
+    "span": [
+     3196,
+     3261
+    ],
+    "text": "Beneficiary. The person to be paid by the beneficiary's bank."
+   },
+   {
+    "heading": "Beneficiary's bank",
+    "kind": "paragraph",
+    "level": 1,
+    "marker": "(g)",
+    "ordinal": 7,
+    "path": "g",
+    "span": [
+     3262,
+     3533
+    ],
+    "text": "Beneficiary's bank. The bank or foreign bank identified in a payment order in which an account of the beneficiary is to be credited pursuant to the order or which otherwise is to make payment to the beneficiary if the order does not provide for payment to an account."
+   },
+   {
+    "heading": "Broker or dealer in securities",
+    "kind": "paragraph",
+    "level": 1,
+    "marker": "(h)",
+    "ordinal": 8,
+    "path": "h",
+    "span": [
+     3534,
+     3828
+    ],
+    "text": "Broker or dealer in securities. A broker or dealer in securities, registered or required to be registered with the Securities and Exchange Commission under the Securities Exchange Act of 1934, except persons who register pursuant to section 15(b)(11) of the Securities Exchange Act of 1934."
+   },
+   {
+    "heading": "Business day",
+    "kind": "paragraph",
+    "level": 1,
+    "marker": "(i)",
+    "ordinal": 9,
+    "path": "i",
+    "span": [
+     3829,
+     4060
+    ],
+    "text": "Business day. As used in this chapter with respect to banks, business day means that day, as normally communicated to its depository customers, on which a bank routinely posts a particular transaction to its customer's account."
+   },
+   {
+    "heading": "Commodity",
+    "kind": "paragraph",
+    "level": 1,
+    "marker": "(j)",
+    "ordinal": 10,
+    "path": "j",
+    "span": [
+     4061,
+     4204
+    ],
+    "text": "Commodity. Any good, article, service, right, or interest described in section 1a(4) of the Commodity Exchange Act (“CEA”), 7 U.S.C. 1a(4)."
+   },
+   {
+    "heading": "Common carrier",
+    "kind": "paragraph",
+    "level": 1,
+    "marker": "(k)",
+    "ordinal": 11,
+    "path": "k",
+    "span": [
+     4205,
+     4508
+    ],
+    "text": "Common carrier. Any person engaged in the business of transporting individuals or goods for a fee who holds himself out as ready to engage in such transportation for hire and who undertakes to do so indiscriminately for all persons who are prepared to pay the fee for the particular service offered."
+   },
+   {
+    "heading": "Contract of sale",
+    "kind": "paragraph",
+    "level": 1,
+    "marker": "(l)",
+    "ordinal": 12,
+    "path": "l",
+    "span": [
+     4509,
+     4638
+    ],
+    "text": "Contract of sale. Any sale, agreement of sale, or agreement to sell as described in section 1a(7) of the CEA, 7 U.S.C. 1a(7)."
+   },
+   {
+    "heading": "Currency",
+    "kind": "paragraph",
+    "level": 1,
+    "marker": "(m)",
+    "ordinal": 13,
+    "path": "m",
+    "span": [
+     4639,
+     5084
+    ],
+    "text": "Currency. The coin and paper money of the United States or of any other country that is designated as legal tender and that circulates and is customarily used and accepted as a medium of exchange in the country of issuance. Currency includes U.S. silver certificates, U.S. notes and Federal Reserve notes. Currency also includes official foreign bank notes that are customarily used and accepted as a medium of exchange in a foreign country."
+   },
+   {
+    "heading": "Deposit account",
+    "kind": "paragraph",
+    "level": 1,
+    "marker": "(n)",
+    "ordinal": 14,
+    "path": "n",
+    "span": [
+     5085,
+     5240
+    ],
+    "text": "Deposit account. Deposit accounts include transaction accounts described in paragraph (ccc) of this section, savings accounts, and other time deposits."
+   },
+   {
+    "heading": "Domestic",
+    "kind": "paragraph",
+    "level": 1,
+    "marker": "(o)",
+    "ordinal": 15,
+    "path": "o",
+    "span": [
+     5241,
+     5484
+    ],
+    "text": "Domestic. When used herein, refers to the doing of business within the United States, and limits the applicability of the provision where it appears to the performance by such institutions or agencies of functions within the United States."
+   },
+   {
+    "heading": "Established customer",
+    "kind": "paragraph",
+    "level": 1,
+    "marker": "(p)",
+    "ordinal": 16,
+    "path": "p",
+    "span": [
+     5485,
+     6034
+    ],
+    "text": "Established customer. A person with an account with the financial institution, including a loan account or deposit or other asset account, or a person with respect to which the financial institution has obtained and maintains on file the person's name and address, as well as taxpayer identification number (e.g., social security or employer identification number) or, if none, alien identification number or passport number and country of issuance, and to which the financial institution provides financial services relying on that information."
+   },
+   {
+    "heading": "Execution date",
+    "kind": "paragraph",
+    "level": 1,
+    "marker": "(q)",
+    "ordinal": 17,
+    "path": "q",
+    "span": [
+     6035,
+     6581
+    ],
+    "text": "Execution date. The day on which the receiving financial institution may properly issue a transmittal order in execution of the sender's order. The execution date may be determined by instruction of the sender but cannot be earlier than the day the order is received, and, unless otherwise determined, is the day the order is received. If the sender's instruction states a payment date, the execution date is the payment date or an earlier date on which execution is reasonably necessary to allow payment to the recipient on the payment date."
+   },
+   {
+    "children": [
+     {
+      "kind": "paragraph",
+      "level": 2,
+      "marker": "(1)",
+      "ordinal": 1,
+      "path": "r/1",
+      "span": [
+       6616,
+       6673
+      ],
+      "text": "The Board of Governors of the Federal Reserve System;"
+     },
+     {
+      "kind": "paragraph",
+      "level": 2,
+      "marker": "(2)",
+      "ordinal": 2,
+      "path": "r/2",
+      "span": [
+       6674,
+       6724
+      ],
+      "text": "The Office of the Comptroller of the Currency;"
+     },
+     {
+      "kind": "paragraph",
+      "level": 2,
+      "marker": "(3)",
+      "ordinal": 3,
+      "path": "r/3",
+      "span": [
+       6725,
+       6797
+      ],
+      "text": "The Board of Directors of the Federal Deposit Insurance Corporation;"
+     },
+     {
+      "kind": "paragraph",
+      "level": 2,
+      "marker": "(4)",
+      "ordinal": 4,
+      "path": "r/4",
+      "span": [
+       6798,
+       6835
+      ],
+      "text": "The Office of Thrift Supervision;"
+     },
+     {
+      "kind": "paragraph",
+      "level": 2,
+      "marker": "(5)",
+      "ordinal": 5,
+      "path": "r/5",
+      "span": [
+       6836,
+       6881
+      ],
+      "text": "The National Credit Union Administration;"
+     },
+     {
+      "kind": "paragraph",
+      "level": 2,
+      "marker": "(6)",
+      "ordinal": 6,
+      "path": "r/6",
+      "span": [
+       6882,
+       6928
+      ],
+      "text": "The Securities and Exchange Commission; or"
+     },
+     {
+      "kind": "paragraph",
+      "level": 2,
+      "marker": "(7)",
+      "ordinal": 7,
+      "path": "r/7",
+      "span": [
+       6929,
+       6974
+      ],
+      "text": "The Commodity Futures Trading Commission."
+     }
+    ],
+    "heading": "Federal functional regulator",
+    "kind": "paragraph",
+    "level": 1,
+    "marker": "(r)",
+    "ordinal": 18,
+    "path": "r",
+    "span": [
+     6582,
+     6615
+    ],
+    "text": "Federal functional regulator."
+   },
+   {
+    "heading": "FinCEN",
+    "kind": "paragraph",
+    "level": 1,
+    "marker": "(s)",
+    "ordinal": 19,
+    "path": "s",
+    "span": [
+     6975,
+     7085
+    ],
+    "text": "FinCEN. FinCEN means the Financial Crimes Enforcement Network, a bureau of the Department of the Treasury."
+   },
+   {
+    "children": [
+     {
+      "kind": "paragraph",
+      "level": 2,
+      "marker": "(1)",
+      "ordinal": 1,
+      "path": "t/1",
+      "span": [
+       7324,
+       7369
+      ],
+      "text": "A bank (except bank credit card systems);"
+     },
+     {
+      "kind": "paragraph",
+      "level": 2,
+      "marker": "(2)",
+      "ordinal": 2,
+      "path": "t/2",
+      "span": [
+       7370,
+       7407
+      ],
+      "text": "A broker or dealer in securities;"
+     },
+     {
+      "kind": "paragraph",
+      "level": 2,
+      "marker": "(3)",
+      "ordinal": 3,
+      "path": "t/3",
+      "span": [
+       7408,
+       7483
+      ],
+      "text": "A money services business as defined in paragraph (ff) of this section;"
+     },
+     {
+      "kind": "paragraph",
+      "level": 2,
+      "marker": "(4)",
+      "ordinal": 4,
+      "path": "t/4",
+      "span": [
+       7484,
+       7508
+      ],
+      "text": "A telegraph company;"
+     },
+     {
+      "children": [
+       {
+        "heading": "Casino",
+        "kind": "paragraph",
+        "level": 3,
+        "marker": "(i)",
+        "ordinal": 1,
+        "path": "t/5/i",
+        "span": [
+         7513,
+         8182
+        ],
+        "text": "Casino. A casino or gambling casino that: Is duly licensed or authorized to do business as such in the United States, whether under the laws of a State or of a Territory or Insular Possession of the United States, or under the Indian Gaming Regulatory Act or other Federal, State, or tribal law or arrangement affecting Indian lands (including, without limitation, a casino operating on the assumption or under the view that no such authorization is required for casino operation on Indian lands); and has gross annual gaming revenue in excess of $1 million. The term includes the principal headquarters and every domestic branch or place of business of the casino."
+       },
+       {
+        "kind": "paragraph",
+        "level": 3,
+        "marker": "(ii)",
+        "ordinal": 2,
+        "path": "t/5/ii",
+        "span": [
+         8183,
+         8735
+        ],
+        "text": "For purposes of this paragraph (t)(5), “gross annual gaming revenue” means the gross gaming revenue received by a casino, during either the previous business year or the current business year of the casino. A casino or gambling casino which is a casino for purposes of this chapter solely because its gross annual gaming revenue exceeds $1,000,000 during its current business year, shall not be considered a casino for purposes of this chapter prior to the time in its current business year that its gross annual gaming revenue exceeds $1,000,000."
+       },
+       {
+        "kind": "paragraph",
+        "level": 3,
+        "marker": "(iii)",
+        "ordinal": 3,
+        "path": "t/5/iii",
+        "span": [
+         8736,
+         9052
+        ],
+        "text": "Any reference in this chapter, other than in this paragraph (t)(5) and in paragraph (t)(6) of this section, to a casino shall also include a reference to a card club, unless the provision in question contains specific language varying its application to card clubs or excluding card clubs from its application;"
+       }
+      ],
+      "kind": "paragraph",
+      "level": 2,
+      "marker": "(5)",
+      "ordinal": 5,
+      "path": "t/5",
+      "span": [
+       7509,
+       7512
+      ],
+      "text": ""
+     },
+     {
+      "children": [
+       {
+        "heading": "Card club",
+        "kind": "paragraph",
+        "level": 3,
+        "marker": "(i)",
+        "ordinal": 1,
+        "path": "t/6/i",
+        "span": [
+         9057,
+         10031
+        ],
+        "text": "Card club. A card club, gaming club, card room, gaming room, or similar gaming establishment that is duly licensed or authorized to do business as such in the United States, whether under the laws of a State, of a Territory or Insular Possession of the United States, or of a political subdivision of any of the foregoing, or under the Indian Gaming Regulatory Act or other Federal, State, or tribal law or arrangement affecting Indian lands (including, without limitation, an establishment operating on the assumption or under the view that no such authorization is required for operation on Indian lands for an establishment of such type), and that has gross annual gaming revenue in excess of $1,000,000. The term includes the principal headquarters and every domestic branch or place of business of the establishment. The term “casino,” as used in this chapter shall include a reference to “card club” to the extent provided in paragraph (t)(5)(iii) of this section."
+       },
+       {
+        "kind": "paragraph",
+        "level": 3,
+        "marker": "(ii)",
+        "ordinal": 2,
+        "path": "t/6/ii",
+        "span": [
+         10032,
+         10737
+        ],
+        "text": "For purposes of this paragraph (t)(6), “gross annual gaming revenue” means the gross revenue derived from or generated by customer gaming activity (whether in the form of per-game or per-table fees, however computed, rentals, or otherwise) and received by an establishment, during either the establishment's previous business year or its current business year. A card club that is a financial institution for purposes of this chapter solely because its gross annual revenue exceeds $1,000,000 during its current business year, shall not be considered a financial institution for purposes of this chapter prior to the time in its current business year when its gross annual revenue exceeds $1,000,000;"
+       }
+      ],
+      "kind": "paragraph",
+      "level": 2,
+      "marker": "(6)",
+      "ordinal": 6,
+      "path": "t/6",
+      "span": [
+       9053,
+       9056
+      ],
+      "text": ""
+     },
+     {
+      "kind": "paragraph",
+      "level": 2,
+      "marker": "(7)",
+      "ordinal": 7,
+      "path": "t/7",
+      "span": [
+       10738,
+       10825
+      ],
+      "text": "A person subject to supervision by any state or Federal bank supervisory authority;"
+     },
+     {
+      "kind": "paragraph",
+      "level": 2,
+      "marker": "(8)",
+      "ordinal": 8,
+      "path": "t/8",
+      "span": [
+       10826,
+       10860
+      ],
+      "text": "A futures commission merchant;"
+     },
+     {
+      "kind": "paragraph",
+      "level": 2,
+      "marker": "(9)",
+      "ordinal": 9,
+      "path": "t/9",
+      "span": [
+       10861,
+       10905
+      ],
+      "text": "An introducing broker in commodities; or"
+     },
+     {
+      "kind": "paragraph",
+      "level": 2,
+      "marker": "(10)",
+      "ordinal": 10,
+      "path": "t/10",
+      "span": [
+       10906,
+       10925
+      ],
+      "text": "A mutual fund."
+     }
+    ],
+    "heading": "Financial institution",
+    "kind": "paragraph",
+    "level": 1,
+    "marker": "(t)",
+    "ordinal": 20,
+    "path": "t",
+    "span": [
+     7086,
+     7323
+    ],
+    "text": "Financial institution. Each agent, agency, branch, or office within the United States of any person doing business, whether or not on a regular basis or as an organized business concern, in one or more of the capacities listed below:"
+   },
+   {
+    "heading": "Foreign bank",
+    "kind": "paragraph",
+    "level": 1,
+    "marker": "(u)",
+    "ordinal": 21,
+    "path": "u",
+    "span": [
+     10926,
+     11180
+    ],
+    "text": "Foreign bank. A bank organized under foreign law, or an agency, branch or office located outside the United States of a bank. The term does not include an agent, agency, branch or office within the United States of a bank organized under foreign law."
+   },
+   {
+    "heading": "Foreign financial agency",
+    "kind": "paragraph",
+    "level": 1,
+    "marker": "(v)",
+    "ordinal": 22,
+    "path": "v",
+    "span": [
+     11181,
+     11653
+    ],
+    "text": "Foreign financial agency. A person acting outside the United States for a person (except for a country, a monetary or financial authority acting as a monetary or financial authority, or an international financial institution of which the United States Government is a member) as a financial institution, bailee, depository trustee, or agent, or acting in a similar way related to money, credit, securities, gold, or a transaction in money, credit, securities, or gold."
+   },
+   {
+    "heading": "Funds transfer",
+    "kind": "paragraph",
+    "level": 1,
+    "marker": "(w)",
+    "ordinal": 23,
+    "path": "w",
+    "span": [
+     11654,
+     12416
+    ],
+    "text": "Funds transfer. The series of transactions, beginning with the originator's payment order, made for the purpose of making payment to the beneficiary of the order. The term includes any payment order issued by the originator's bank or an intermediary bank intended to carry out the originator's payment order. A funds transfer is completed by acceptance by the beneficiary's bank of a payment order for the benefit of the beneficiary of the originator's payment order. Electronic fund transfers as defined in section 903(7) of the Electronic Fund Transfer Act (15 U.S.C. 1693a(7)), as well as any other funds transfers that are made through an automated clearinghouse, an automated teller machine, or a point-of-sale system, are excluded from this definition."
+   },
+   {
+    "heading": "Futures commission merchant",
+    "kind": "paragraph",
+    "level": 1,
+    "marker": "(x)",
+    "ordinal": 24,
+    "path": "x",
+    "span": [
+     12417,
+     12691
+    ],
+    "text": "Futures commission merchant. Any person registered or required to be registered as a futures commission merchant with the Commodity Futures Trading Commission (“CFTC”) under the CEA, except persons who register pursuant to section 4f(a)(2) of the CEA, 7 U.S.C. 6f(a)(2)."
+   },
+   {
+    "heading": "Indian Gaming Regulatory Act",
+    "kind": "paragraph",
+    "level": 1,
+    "marker": "(y)",
+    "ordinal": 25,
+    "path": "y",
+    "span": [
+     12692,
+     12822
+    ],
+    "text": "Indian Gaming Regulatory Act. The Indian Gaming Regulatory Act of 1988, codified at 25 U.S.C. 2701-2721 and 18 U.S.C. 1166-68."
+   },
+   {
+    "heading": "Intermediary bank",
+    "kind": "paragraph",
+    "level": 1,
+    "marker": "(z)",
+    "ordinal": 26,
+    "path": "z",
+    "span": [
+     12823,
+     12922
+    ],
+    "text": "Intermediary bank. A receiving bank other than the originator's bank or the beneficiary's bank."
+   },
+   {
+    "heading": "Intermediary financial institution",
+    "kind": "paragraph",
+    "level": 1,
+    "marker": "(aa)",
+    "ordinal": 27,
+    "path": "aa",
+    "span": [
+     12923,
+     13166
+    ],
+    "text": "Intermediary financial institution. A receiving financial institution, other than the transmittor's financial institution or the recipient's financial institution. The term intermediary financial institution includes an intermediary bank."
+   },
+   {
+    "heading": "Introducing broker-commodities",
+    "kind": "paragraph",
+    "level": 1,
+    "marker": "(bb)",
+    "ordinal": 28,
+    "path": "bb",
+    "span": [
+     13167,
+     13396
+    ],
+    "text": "Introducing broker-commodities. Any person registered or required to be registered as an introducing broker with the CFTC under the CEA, except persons who register pursuant to section 4f(a)(2) of the CEA, 7 U.S.C. 6f(a)(2)."
+   },
+   {
+    "children": [
+     {
+      "kind": "paragraph",
+      "level": 2,
+      "marker": "(1)",
+      "ordinal": 1,
+      "path": "cc/1",
+      "span": [
+       13444,
+       13487
+      ],
+      "text": "Is issued in bearer or registered form;"
+     },
+     {
+      "kind": "paragraph",
+      "level": 2,
+      "marker": "(2)",
+      "ordinal": 2,
+      "path": "cc/2",
+      "span": [
+       13488,
+       13656
+      ],
+      "text": "Is of a type commonly dealt in upon securities exchanges or markets or commonly recognized in any area in which it is issued or dealt in as a medium for investment;"
+     },
+     {
+      "kind": "paragraph",
+      "level": 2,
+      "marker": "(3)",
+      "ordinal": 3,
+      "path": "cc/3",
+      "span": [
+       13657,
+       13767
+      ],
+      "text": "Is either one of a class or series or by its terms is divisible into a class or series of instruments; and"
+     },
+     {
+      "kind": "paragraph",
+      "level": 2,
+      "marker": "(4)",
+      "ordinal": 4,
+      "path": "cc/4",
+      "span": [
+       13768,
+       13896
+      ],
+      "text": "Evidences a share, participation or other interest in property or in an enterprise or evidences an obligation of the issuer."
+     }
+    ],
+    "heading": "Investment security",
+    "kind": "paragraph",
+    "level": 1,
+    "marker": "(cc)",
+    "ordinal": 29,
+    "path": "cc",
+    "span": [
+     13397,
+     13443
+    ],
+    "text": "Investment security. An instrument which:"
+   },
+   {
+    "children": [
+     {
+      "children": [
+       {
+        "kind": "paragraph",
+        "level": 3,
+        "marker": "(i)",
+        "ordinal": 1,
+        "path": "dd/1/i",
+        "span": [
+         13958,
+         13971
+        ],
+        "text": "Currency;"
+       },
+       {
+        "kind": "paragraph",
+        "level": 3,
+        "marker": "(ii)",
+        "ordinal": 2,
+        "path": "dd/1/ii",
+        "span": [
+         13972,
+         14007
+        ],
+        "text": "Traveler's checks in any form;"
+       },
+       {
+        "kind": "paragraph",
+        "level": 3,
+        "marker": "(iii)",
+        "ordinal": 3,
+        "path": "dd/1/iii",
+        "span": [
+         14008,
+         14432
+        ],
+        "text": "All negotiable instruments (including personal checks, business checks, official bank checks, cashier's checks, third-party checks, promissory notes (as that term is defined in the Uniform Commercial Code), and money orders) that are either in bearer form, endorsed without restriction, made out to a fictitious payee (for the purposes of § 1010.340), or otherwise in such form that title thereto passes upon delivery;"
+       },
+       {
+        "kind": "paragraph",
+        "level": 3,
+        "marker": "(iv)",
+        "ordinal": 4,
+        "path": "dd/1/iv",
+        "span": [
+         14433,
+         14704
+        ],
+        "text": "Incomplete instruments (including personal checks, business checks, official bank checks, cashier's checks, third-party checks, promissory notes (as that term is defined in the Uniform Commercial Code), and money orders) signed but with the payee's name omitted; and"
+       },
+       {
+        "kind": "paragraph",
+        "level": 3,
+        "marker": "(v)",
+        "ordinal": 5,
+        "path": "dd/1/v",
+        "span": [
+         14705,
+         14810
+        ],
+        "text": "Securities or stock in bearer form or otherwise in such form that title thereto passes upon delivery."
+       }
+      ],
+      "kind": "paragraph",
+      "level": 2,
+      "marker": "(1)",
+      "ordinal": 1,
+      "path": "dd/1",
+      "span": [
+       13924,
+       13957
+      ],
+      "text": "Monetary instruments include:"
+     },
+     {
+      "kind": "paragraph",
+      "level": 2,
+      "marker": "(2)",
+      "ordinal": 2,
+      "path": "dd/2",
+      "span": [
+       14811,
+       14889
+      ],
+      "text": "Monetary instruments do not include warehouse receipts or bills of lading."
+     }
+    ],
+    "heading": "Monetary instruments",
+    "kind": "paragraph",
+    "level": 1,
+    "marker": "(dd)",
+    "ordinal": 30,
+    "path": "dd",
+    "span": [
+     13897,
+     13923
+    ],
+    "text": "Monetary instruments."
+   },
+   {
+    "kind": "paragraph",
+    "level": 1,
+    "marker": "(ee)",
+    "ordinal": 31,
+    "path": "ee",
+    "span": [
+     14890,
+     14905
+    ],
+    "text": "[Reserved]"
+   },
+   {
+    "children": [
+     {
+      "heading": "Dealer in foreign exchange",
+      "kind": "paragraph",
+      "level": 2,
+      "marker": "(1)",
+      "ordinal": 1,
+      "path": "ff/1",
+      "span": [
+       15326,
+       15787
+      ],
+      "text": "Dealer in foreign exchange. A person that accepts the currency, or other monetary instruments, funds, or other instruments denominated in the currency, of one or more countries in exchange for the currency, or other monetary instruments, funds, or other instruments denominated in the currency, of one or more other countries in an amount greater than $1,000 for any other person on any day in one or more transactions, whether or not for same-day delivery."
+     },
+     {
+      "children": [
+       {
+        "heading": "In general",
+        "kind": "paragraph",
+        "level": 3,
+        "marker": "(i)",
+        "ordinal": 1,
+        "path": "ff/2/i",
+        "span": [
+         15806,
+         16172
+        ],
+        "text": "In general. A person that accepts checks (as defined in the Uniform Commercial Code), or monetary instruments (as defined at § 1010.100(dd)(1)(ii), (iii), (iv), and (v)) in return for currency or a combination of currency and other monetary instruments or other instruments, in an amount greater than $1,000 for any person on any day in one or more transactions."
+       },
+       {
+        "children": [
+         {
+          "kind": "paragraph",
+          "level": 4,
+          "marker": "(A)",
+          "ordinal": 1,
+          "path": "ff/2/ii/A",
+          "span": [
+           16363,
+           16511
+          ],
+          "text": "A person that sells prepaid access in exchange for a check (as defined in the Uniform Commercial Code), monetary instrument or other instrument;"
+         },
+         {
+          "kind": "paragraph",
+          "level": 4,
+          "marker": "(B)",
+          "ordinal": 2,
+          "path": "ff/2/ii/B",
+          "span": [
+           16512,
+           16633
+          ],
+          "text": "A person that solely accepts monetary instruments as payment for goods or services other than check cashing services;"
+         },
+         {
+          "kind": "paragraph",
+          "level": 4,
+          "marker": "(C)",
+          "ordinal": 3,
+          "path": "ff/2/ii/C",
+          "span": [
+           16634,
+           16767
+          ],
+          "text": "A person that engages in check cashing for the verified maker of the check who is a customer otherwise buying goods and services;"
+         },
+         {
+          "kind": "paragraph",
+          "level": 4,
+          "marker": "(D)",
+          "ordinal": 4,
+          "path": "ff/2/ii/D",
+          "span": [
+           16768,
+           16812
+          ],
+          "text": "A person that redeems its own checks; or"
+         },
+         {
+          "kind": "paragraph",
+          "level": 4,
+          "marker": "(E)",
+          "ordinal": 5,
+          "path": "ff/2/ii/E",
+          "span": [
+           16813,
+           16915
+          ],
+          "text": "A person that only holds a customer's check as collateral for repayment by the customer of a loan."
+         }
+        ],
+        "heading": "Facts and circumstances; Limitations",
+        "kind": "paragraph",
+        "level": 3,
+        "marker": "(ii)",
+        "ordinal": 2,
+        "path": "ff/2/ii",
+        "span": [
+         16173,
+         16362
+        ],
+        "text": "Facts and circumstances; Limitations. Whether a person is a check casher as described in this section is a matter of facts and circumstances. The term “check casher” shall not include:"
+       }
+      ],
+      "heading": "Check casher",
+      "kind": "paragraph",
+      "level": 2,
+      "marker": "(2)",
+      "ordinal": 2,
+      "path": "ff/2",
+      "span": [
+       15788,
+       15805
+      ],
+      "text": "Check casher—"
+     },
+     {
+      "children": [
+       {
+        "kind": "paragraph",
+        "level": 3,
+        "marker": "(i)",
+        "ordinal": 1,
+        "path": "ff/3/i",
+        "span": [
+         16989,
+         17137
+        ],
+        "text": "Issues traveler's checks or money orders that are sold in an amount greater than $1,000 to any person on any day in one or more transactions; or"
+       },
+       {
+        "kind": "paragraph",
+        "level": 3,
+        "marker": "(ii)",
+        "ordinal": 2,
+        "path": "ff/3/ii",
+        "span": [
+         17138,
+         17269
+        ],
+        "text": "Sells traveler's checks or money orders in an amount greater than $1,000 to any person on any day in one or more transactions."
+       }
+      ],
+      "heading": "Issuer or seller of traveler's checks or money orders",
+      "kind": "paragraph",
+      "level": 2,
+      "marker": "(3)",
+      "ordinal": 3,
+      "path": "ff/3",
+      "span": [
+       16916,
+       16988
+      ],
+      "text": "Issuer or seller of traveler's checks or money orders. A person that"
+     },
+     {
+      "children": [
+       {
+        "heading": "In general",
+        "kind": "paragraph",
+        "level": 3,
+        "marker": "(i)",
+        "ordinal": 1,
+        "path": "ff/4/i",
+        "span": [
+         17302,
+         17655
+        ],
+        "text": "In general. A provider of prepaid access is the participant within a prepaid program that agrees to serve as the principal conduit for access to information from its fellow program participants. The participants in each prepaid access program must determine a single participant within the prepaid program to serve as the provider of prepaid access."
+       },
+       {
+        "children": [
+         {
+          "kind": "paragraph",
+          "level": 4,
+          "marker": "(A)",
+          "ordinal": 1,
+          "path": "ff/4/ii/A",
+          "span": [
+           18120,
+           18155
+          ],
+          "text": "Organizing the prepaid program;"
+         },
+         {
+          "kind": "paragraph",
+          "level": 4,
+          "marker": "(B)",
+          "ordinal": 2,
+          "path": "ff/4/ii/B",
+          "span": [
+           18156,
+           18270
+          ],
+          "text": "Setting the terms and conditions of the prepaid program and determining that the terms have not been exceeded;"
+         },
+         {
+          "kind": "paragraph",
+          "level": 4,
+          "marker": "(C)",
+          "ordinal": 3,
+          "path": "ff/4/ii/C",
+          "span": [
+           18271,
+           18432
+          ],
+          "text": "Determining the other businesses that will participate in the prepaid program, which may include the issuing bank, the payment processor, or the distributor;"
+         },
+         {
+          "kind": "paragraph",
+          "level": 4,
+          "marker": "(D)",
+          "ordinal": 4,
+          "path": "ff/4/ii/D",
+          "span": [
+           18433,
+           18537
+          ],
+          "text": "Controlling or directing the appropriate party to initiate, freeze, or terminate prepaid access; and"
+         },
+         {
+          "kind": "paragraph",
+          "level": 4,
+          "marker": "(E)",
+          "ordinal": 5,
+          "path": "ff/4/ii/E",
+          "span": [
+           18538,
+           18626
+          ],
+          "text": "Engaging in activity that demonstrates oversight and control of the prepaid program."
+         }
+        ],
+        "heading": "Considerations for provider determination",
+        "kind": "paragraph",
+        "level": 3,
+        "marker": "(ii)",
+        "ordinal": 2,
+        "path": "ff/4/ii",
+        "span": [
+         17656,
+         18119
+        ],
+        "text": "Considerations for provider determination. In the absence of registration as the provider of prepaid access for a prepaid program by one of the participants in a prepaid access program, the provider of prepaid access is the person with principal oversight and control over the prepaid program. Which person exercises “principal oversight and control” is a matter of facts and circumstances. Activities that indicate “principal oversight and control” include:"
+       },
+       {
+        "children": [
+         {
+          "kind": "paragraph",
+          "level": 4,
+          "marker": "(A)",
+          "ordinal": 1,
+          "path": "ff/4/iii/A",
+          "span": [
+           18814,
+           18975
+          ],
+          "text": "It provides closed loop prepaid access to funds not to exceed $2,000 maximum value that can be associated with a prepaid access device or vehicle on any day;"
+         },
+         {
+          "kind": "paragraph",
+          "level": 4,
+          "marker": "(B)",
+          "ordinal": 2,
+          "path": "ff/4/iii/B",
+          "span": [
+           18976,
+           19122
+          ],
+          "text": "It provides prepaid access solely to funds provided by a Federal, State, local, Territory and Insular Possession, or Tribal government agency;"
+         },
+         {
+          "kind": "paragraph",
+          "level": 4,
+          "marker": "(C)",
+          "ordinal": 3,
+          "path": "ff/4/iii/C",
+          "span": [
+           19123,
+           19370
+          ],
+          "text": "It provides prepaid access solely to funds from pre-tax flexible spending arrangements for health care and dependent care expenses, or from Health Reimbursement Arrangements (as defined in 26 U.S.C. 105(b) and 125) for health care expenses; or"
+         },
+         {
+          "children": [
+           {
+            "children": [
+             {
+              "kind": "paragraph",
+              "level": 6,
+              "marker": "(i)",
+              "ordinal": 1,
+              "path": "ff/4/iii/D/1/i",
+              "span": [
+               19417,
+               19475
+              ],
+              "text": "Employment benefits, incentives, wages or salaries; or"
+             },
+             {
+              "kind": "paragraph",
+              "level": 6,
+              "marker": "(ii)",
+              "ordinal": 2,
+              "path": "ff/4/iii/D/1/ii",
+              "span": [
+               19476,
+               19674
+              ],
+              "text": "Funds not to exceed $1,000 maximum value and from which no more than $1,000 maximum value can be initially or subsequently loaded, used, or withdrawn on any day through a device or vehicle; and"
+             }
+            ],
+            "kind": "paragraph",
+            "level": 5,
+            "marker": "(1)",
+            "ordinal": 1,
+            "path": "ff/4/iii/D/1",
+            "span": [
+             19375,
+             19416
+            ],
+            "text": "It provides prepaid access solely to:"
+           },
+           {
+            "children": [
+             {
+              "kind": "paragraph",
+              "level": 6,
+              "marker": "(i)",
+              "ordinal": 1,
+              "path": "ff/4/iii/D/2/i",
+              "span": [
+               19699,
+               19752
+              ],
+              "text": "Funds or value to be transmitted internationally;"
+             },
+             {
+              "kind": "paragraph",
+              "level": 6,
+              "marker": "(ii)",
+              "ordinal": 2,
+              "path": "ff/4/iii/D/2/ii",
+              "span": [
+               19753,
+               19837
+              ],
+              "text": "Transfers between or among users of prepaid access within a prepaid program; or"
+             },
+             {
+              "kind": "paragraph",
+              "level": 6,
+              "marker": "(iii)",
+              "ordinal": 3,
+              "path": "ff/4/iii/D/2/iii",
+              "span": [
+               19838,
+               19919
+              ],
+              "text": "Loading additional funds or the value of funds from non-depository sources."
+             }
+            ],
+            "kind": "paragraph",
+            "level": 5,
+            "marker": "(2)",
+            "ordinal": 2,
+            "path": "ff/4/iii/D/2",
+            "span": [
+             19675,
+             19698
+            ],
+            "text": "It does not permit:"
+           }
+          ],
+          "kind": "paragraph",
+          "level": 4,
+          "marker": "(D)",
+          "ordinal": 4,
+          "path": "ff/4/iii/D",
+          "span": [
+           19371,
+           19374
+          ],
+          "text": ""
+         }
+        ],
+        "heading": "Prepaid program",
+        "kind": "paragraph",
+        "level": 3,
+        "marker": "(iii)",
+        "ordinal": 3,
+        "path": "ff/4/iii",
+        "span": [
+         18627,
+         18813
+        ],
+        "text": "Prepaid program. A prepaid program is an arrangement under which one or more persons acting together provide(s) prepaid access. However, an arrangement is not a prepaid program if:"
+       }
+      ],
+      "heading": "Provider of prepaid access",
+      "kind": "paragraph",
+      "level": 2,
+      "marker": "(4)",
+      "ordinal": 4,
+      "path": "ff/4",
+      "span": [
+       17270,
+       17301
+      ],
+      "text": "Provider of prepaid access—"
+     },
+     {
+      "children": [
+       {
+        "children": [
+         {
+          "kind": "paragraph",
+          "level": 4,
+          "marker": "(A)",
+          "ordinal": 1,
+          "path": "ff/5/i/A",
+          "span": [
+           19959,
+           20594
+          ],
+          "text": "A person that provides money transmission services. The term “money transmission services” means the acceptance of currency, funds, or other value that substitutes for currency from one person and the transmission of currency, funds, or other value that substitutes for currency to another location or person by any means. “Any means” includes, but is not limited to, through a financial agency or institution; a Federal Reserve Bank or other facility of one or more Federal Reserve Banks, the Board of Governors of the Federal Reserve System, or both; an electronic funds transfer network; or an informal value transfer system; or"
+         },
+         {
+          "kind": "paragraph",
+          "level": 4,
+          "marker": "(B)",
+          "ordinal": 2,
+          "path": "ff/5/i/B",
+          "span": [
+           20595,
+           20649
+          ],
+          "text": "Any other person engaged in the transfer of funds."
+         }
+        ],
+        "heading": "In general",
+        "kind": "paragraph",
+        "level": 3,
+        "marker": "(i)",
+        "ordinal": 1,
+        "path": "ff/5/i",
+        "span": [
+         19943,
+         19958
+        ],
+        "text": "In general."
+       },
+       {
+        "children": [
+         {
+          "kind": "paragraph",
+          "level": 4,
+          "marker": "(A)",
+          "ordinal": 1,
+          "path": "ff/5/ii/A",
+          "span": [
+           20869,
+           21005
+          ],
+          "text": "Provides the delivery, communication, or network access services used by a money transmitter to support money transmission services;"
+         },
+         {
+          "kind": "paragraph",
+          "level": 4,
+          "marker": "(B)",
+          "ordinal": 2,
+          "path": "ff/5/ii/B",
+          "span": [
+           21006,
+           21196
+          ],
+          "text": "Acts as a payment processor to facilitate the purchase of, or payment of a bill for, a good or service through a clearance and settlement system by agreement with the creditor or seller;"
+         },
+         {
+          "kind": "paragraph",
+          "level": 4,
+          "marker": "(C)",
+          "ordinal": 3,
+          "path": "ff/5/ii/C",
+          "span": [
+           21197,
+           21639
+          ],
+          "text": "Operates a clearance and settlement system or otherwise acts as an intermediary solely between BSA regulated institutions. This includes but is not limited to the Fedwire system, electronic funds transfer networks, certain registered clearing agencies regulated by the Securities and Exchange Commission (“SEC”), and derivatives clearing organizations, or other clearinghouse arrangements established by a financial agency or institution;"
+         },
+         {
+          "kind": "paragraph",
+          "level": 4,
+          "marker": "(D)",
+          "ordinal": 4,
+          "path": "ff/5/ii/D",
+          "span": [
+           21640,
+           22195
+          ],
+          "text": "Physically transports currency, other monetary instruments, other commercial paper, or other value that substitutes for currency as a person primarily engaged in such business, such as an armored car, from one person to the same person at another location or to an account belonging to the same person at a financial institution, provided that the person engaged in physical transportation has no more than a custodial interest in the currency, other monetary instruments, other commercial paper, or other value at any point during the transportation;"
+         },
+         {
+          "kind": "paragraph",
+          "level": 4,
+          "marker": "(E)",
+          "ordinal": 5,
+          "path": "ff/5/ii/E",
+          "span": [
+           22196,
+           22227
+          ],
+          "text": "Provides prepaid access; or"
+         },
+         {
+          "kind": "paragraph",
+          "level": 4,
+          "marker": "(F)",
+          "ordinal": 6,
+          "path": "ff/5/ii/F",
+          "span": [
+           22228,
+           22423
+          ],
+          "text": "Accepts and transmits funds only integral to the sale of goods or the provision of services, other than money transmission services, by the person who is accepting and transmitting the funds."
+         }
+        ],
+        "heading": "Facts and circumstances; Limitations",
+        "kind": "paragraph",
+        "level": 3,
+        "marker": "(ii)",
+        "ordinal": 2,
+        "path": "ff/5/ii",
+        "span": [
+         20650,
+         20868
+        ],
+        "text": "Facts and circumstances; Limitations. Whether a person is a money transmitter as described in this section is a matter of facts and circumstances. The term “money transmitter” shall not include a person that only:"
+       }
+      ],
+      "heading": "Money transmitter",
+      "kind": "paragraph",
+      "level": 2,
+      "marker": "(5)",
+      "ordinal": 5,
+      "path": "ff/5",
+      "span": [
+       19920,
+       19942
+      ],
+      "text": "Money transmitter—"
+     },
+     {
+      "heading": "U.S. Postal Service",
+      "kind": "paragraph",
+      "level": 2,
+      "marker": "(6)",
+      "ordinal": 6,
+      "path": "ff/6",
+      "span": [
+       22424,
+       22549
+      ],
+      "text": "U.S. Postal Service. The United States Postal Service, except with respect to the sale of postage or philatelic products."
+     },
+     {
+      "children": [
+       {
+        "kind": "paragraph",
+        "level": 3,
+        "marker": "(i)",
+        "ordinal": 1,
+        "path": "ff/7/i",
+        "span": [
+         22724,
+         22875
+        ],
+        "text": "Sells prepaid access offered under a prepaid program that can be used before verification of customer identification under § 1022.210(d)(1)(iv); or"
+       },
+       {
+        "kind": "paragraph",
+        "level": 3,
+        "marker": "(ii)",
+        "ordinal": 2,
+        "path": "ff/7/ii",
+        "span": [
+         22876,
+         23094
+        ],
+        "text": "Sells prepaid access (including closed loop prepaid access) to funds that exceed $10,000 to any person during any one day, and has not implemented policies and procedures reasonably adapted to prevent such a sale."
+       }
+      ],
+      "heading": "Seller of prepaid access",
+      "kind": "paragraph",
+      "level": 2,
+      "marker": "(7)",
+      "ordinal": 7,
+      "path": "ff/7",
+      "span": [
+       22550,
+       22723
+      ],
+      "text": "Seller of prepaid access. Any person that receives funds or the value of funds in exchange for an initial loading or subsequent loading of prepaid access if that person:"
+     },
+     {
+      "children": [
+       {
+        "kind": "paragraph",
+        "level": 3,
+        "marker": "(i)",
+        "ordinal": 1,
+        "path": "ff/8/i",
+        "span": [
+         23199,
+         23226
+        ],
+        "text": "A bank or foreign bank;"
+       },
+       {
+        "kind": "paragraph",
+        "level": 3,
+        "marker": "(ii)",
+        "ordinal": 2,
+        "path": "ff/8/ii",
+        "span": [
+         23227,
+         23514
+        ],
+        "text": "A person registered with, and functionally regulated or examined by, the SEC or the CFTC, or a foreign financial agency that engages in financial activities that, if conducted in the United States, would require the foreign financial agency to be registered with the SEC or CFTC; or"
+       },
+       {
+        "kind": "paragraph",
+        "level": 3,
+        "marker": "(iii)",
+        "ordinal": 3,
+        "path": "ff/8/iii",
+        "span": [
+         23515,
+         23680
+        ],
+        "text": "A natural person who engages in an activity identified in paragraphs (ff)(1) through (ff)(5) of this section on an infrequent basis and not for gain or profit."
+       }
+      ],
+      "heading": "Limitation",
+      "kind": "paragraph",
+      "level": 2,
+      "marker": "(8)",
+      "ordinal": 8,
+      "path": "ff/8",
+      "span": [
+       23095,
+       23198
+      ],
+      "text": "Limitation. For the purposes of this section, the term “money services business” shall not include:"
+     }
+    ],
+    "heading": "Money services business",
+    "kind": "paragraph",
+    "level": 1,
+    "marker": "(ff)",
+    "ordinal": 32,
+    "path": "ff",
+    "span": [
+     14906,
+     15325
+    ],
+    "text": "Money services business. A person wherever located doing business, whether or not on a regular basis or as an organized or licensed business concern, wholly or in substantial part within the United States, in one or more of the capacities listed in paragraphs (ff)(1) through (ff)(7) of this section. This includes but is not limited to maintenance of any agent, agency, branch, or office within the United States."
+   },
+   {
+    "heading": "Mutual fund",
+    "kind": "paragraph",
+    "level": 1,
+    "marker": "(gg)",
+    "ordinal": 33,
+    "path": "gg",
+    "span": [
+     23681,
+     24056
+    ],
+    "text": "Mutual fund. An “investment company” (as the term is defined in section 3 of the Investment Company Act (15 U.S.C. 80a-3)) that is an “open-end company” (as that term is defined in section 5 of the Investment Company Act (15 U.S.C. 80a-5)) that is registered or is required to register with the Commission under section 8 of the Investment Company Act (15 U.S.C. 80a-8)."
+   },
+   {
+    "heading": "Option on a commodity",
+    "kind": "paragraph",
+    "level": 1,
+    "marker": "(hh)",
+    "ordinal": 34,
+    "path": "hh",
+    "span": [
+     24057,
+     24181
+    ],
+    "text": "Option on a commodity. Any agreement, contract, or transaction described in section 1a(26) of the CEA, 7 U.S.C. 1a(26)."
+   },
+   {
+    "heading": "Originator",
+    "kind": "paragraph",
+    "level": 1,
+    "marker": "(ii)",
+    "ordinal": 35,
+    "path": "ii",
+    "span": [
+     24182,
+     24257
+    ],
+    "text": "Originator. The sender of the first payment order in a funds transfer."
+   },
+   {
+    "heading": "Originator's bank",
+    "kind": "paragraph",
+    "level": 1,
+    "marker": "(jj)",
+    "ordinal": 36,
+    "path": "jj",
+    "span": [
+     24258,
+     24467
+    ],
+    "text": "Originator's bank. The receiving bank to which the payment order of the originator is issued if the originator is not a bank or foreign bank, or the originator if the originator is a bank or foreign bank."
+   },
+   {
+    "heading": "Payment date",
+    "kind": "paragraph",
+    "level": 1,
+    "marker": "(kk)",
+    "ordinal": 37,
+    "path": "kk",
+    "span": [
+     24468,
+     24897
+    ],
+    "text": "Payment date. The day on which the amount of the transmittal order is payable to the recipient by the recipient's financial institution. The payment date may be determined by instruction of the sender, but cannot be earlier than the day the order is received by the recipient's financial institution and, unless otherwise prescribed by instruction, is the date the order is received by the recipient's financial institution."
+   },
+   {
+    "children": [
+     {
+      "kind": "paragraph",
+      "level": 2,
+      "marker": "(1)",
+      "ordinal": 1,
+      "path": "ll/1",
+      "span": [
+       25135,
+       25239
+      ],
+      "text": "The instruction does not state a condition to payment to the beneficiary other than time of payment;"
+     },
+     {
+      "kind": "paragraph",
+      "level": 2,
+      "marker": "(2)",
+      "ordinal": 2,
+      "path": "ll/2",
+      "span": [
+       25240,
+       25362
+      ],
+      "text": "The receiving bank is to be reimbursed by debiting an account of, or otherwise receiving payment from, the sender; and"
+     },
+     {
+      "kind": "paragraph",
+      "level": 2,
+      "marker": "(3)",
+      "ordinal": 3,
+      "path": "ll/3",
+      "span": [
+       25363,
+       25544
+      ],
+      "text": "The instruction is transmitted by the sender directly to the receiving bank or to an agent, funds transfer system, or communication system for transmittal to the receiving bank."
+     }
+    ],
+    "heading": "Payment order",
+    "kind": "paragraph",
+    "level": 1,
+    "marker": "(ll)",
+    "ordinal": 38,
+    "path": "ll",
+    "span": [
+     24898,
+     25134
+    ],
+    "text": "Payment order. An instruction of a sender to a receiving bank, transmitted orally, electronically, or in writing, to pay, or to cause another bank or foreign bank to pay, a fixed or determinable amount of money to a beneficiary if:"
+   },
+   {
+    "heading": "Person",
+    "kind": "paragraph",
+    "level": 1,
+    "marker": "(mm)",
+    "ordinal": 39,
+    "path": "mm",
+    "span": [
+     25545,
+     25866
+    ],
+    "text": "Person. An individual, a corporation, a partnership, a trust or estate, a joint stock company, an association, a syndicate, joint venture, or other unincorporated organization or group, an Indian Tribe (as that term is defined in the Indian Gaming Regulatory Act), and all entities cognizable as legal personalities."
+   },
+   {
+    "heading": "Receiving bank",
+    "kind": "paragraph",
+    "level": 1,
+    "marker": "(nn)",
+    "ordinal": 40,
+    "path": "nn",
+    "span": [
+     25867,
+     25960
+    ],
+    "text": "Receiving bank. The bank or foreign bank to which the sender's instruction is addressed."
+   },
+   {
+    "heading": "Receiving financial institution",
+    "kind": "paragraph",
+    "level": 1,
+    "marker": "(oo)",
+    "ordinal": 41,
+    "path": "oo",
+    "span": [
+     25961,
+     26168
+    ],
+    "text": "Receiving financial institution. The financial institution or foreign financial agency to which the sender's instruction is addressed. The term receiving financial institution includes a receiving bank."
+   },
+   {
+    "heading": "Recipient",
+    "kind": "paragraph",
+    "level": 1,
+    "marker": "(pp)",
+    "ordinal": 42,
+    "path": "pp",
+    "span": [
+     26169,
+     26388
+    ],
+    "text": "Recipient. The person to be paid by the recipient's financial institution. The term recipient includes a beneficiary, except where the recipient's financial institution is a financial institution other than a bank."
+   },
+   {
+    "heading": "Recipient's financial institution",
+    "kind": "paragraph",
+    "level": 1,
+    "marker": "(qq)",
+    "ordinal": 43,
+    "path": "qq",
+    "span": [
+     26389,
+     26860
+    ],
+    "text": "Recipient's financial institution. The financial institution or foreign financial agency identified in a transmittal order in which an account of the recipient is to be credited pursuant to the transmittal order or which otherwise is to make payment to the recipient if the order does not provide for payment to an account. The term recipient's financial institution includes a beneficiary's bank, except where the beneficiary is a recipient's financial institution."
+   },
+   {
+    "heading": "Secretary",
+    "kind": "paragraph",
+    "level": 1,
+    "marker": "(rr)",
+    "ordinal": 44,
+    "path": "rr",
+    "span": [
+     26861,
+     26988
+    ],
+    "text": "Secretary. The Secretary of the Treasury or any person duly authorized by the Secretary to perform the function mentioned."
+   },
+   {
+    "heading": "Security",
+    "kind": "paragraph",
+    "level": 1,
+    "marker": "(ss)",
+    "ordinal": 45,
+    "path": "ss",
+    "span": [
+     26989,
+     27137
+    ],
+    "text": "Security. Security means any instrument or interest described in section 3(a)(10) of the Securities Exchange Act of 1934, 15 U.S.C. 78c(a)(10)."
+   },
+   {
+    "children": [
+     {
+      "kind": "paragraph",
+      "level": 2,
+      "marker": "(1)",
+      "ordinal": 1,
+      "path": "tt/1",
+      "span": [
+       27173,
+       27303
+      ],
+      "text": "Shall have the same meaning as provided in section 3(a)(26) of the Securities Exchange Act of 1934 (15 U.S.C. 78c(a)(26)); and"
+     },
+     {
+      "kind": "paragraph",
+      "level": 2,
+      "marker": "(2)",
+      "ordinal": 2,
+      "path": "tt/2",
+      "span": [
+       27304,
+       27477
+      ],
+      "text": "Means a “registered entity” or a “registered futures association” as provided in section 1a(29) or 17, respectively, of the Commodity Exchange Act (7 U.S.C. 1a(29), 21)."
+     }
+    ],
+    "heading": "Self-regulatory organization",
+    "kind": "paragraph",
+    "level": 1,
+    "marker": "(tt)",
+    "ordinal": 46,
+    "path": "tt",
+    "span": [
+     27138,
+     27172
+    ],
+    "text": "Self-regulatory organization:"
+   },
+   {
+    "heading": "Sender",
+    "kind": "paragraph",
+    "level": 1,
+    "marker": "(uu)",
+    "ordinal": 47,
+    "path": "uu",
+    "span": [
+     27478,
+     27564
+    ],
+    "text": "Sender. The person giving the instruction to the receiving financial institution."
+   },
+   {
+    "heading": "State",
+    "kind": "paragraph",
+    "level": 1,
+    "marker": "(vv)",
+    "ordinal": 48,
+    "path": "vv",
+    "span": [
+     27565,
+     27703
+    ],
+    "text": "State. The States of the United States and, wherever necessary to carry out the provisions of this chapter, the District of Columbia."
+   },
+   {
+    "heading": "Prepaid access",
+    "kind": "paragraph",
+    "level": 1,
+    "marker": "(ww)",
+    "ordinal": 49,
+    "path": "ww",
+    "span": [
+     27704,
+     28011
+    ],
+    "text": "Prepaid access. Access to funds or the value of funds that have been paid in advance and can be retrieved or transferred at some point in the future through an electronic device or vehicle, such as a card, code, electronic serial number, mobile identification number, or personal identification number."
+   },
+   {
+    "heading": "Structure (structuring)",
+    "kind": "paragraph",
+    "level": 1,
+    "marker": "(xx)",
+    "ordinal": 50,
+    "path": "xx",
+    "span": [
+     28012,
+     28946
+    ],
+    "text": "Structure (structuring). For purposes of § 1010.314, a person structures a transaction if that person, acting alone, or in conjunction with, or on behalf of, other persons, conducts or attempts to conduct one or more transactions in currency, in any amount, at one or more financial institutions, on one or more days, in any manner, for the purpose of evading the reporting requirements under §§ 1010.311, 1010.313, 1020.315, 1021.311 and 1021.313 of this chapter. “In any manner” includes, but is not limited to, the breaking down of a single sum of currency exceeding $10,000 into smaller sums, including sums at or below $10,000, or the conduct of a transaction, or series of currency transactions at or below $10,000. The transaction or transactions need not exceed the $10,000 reporting threshold at any single financial institution on any single day in order to constitute structuring within the meaning of this definition."
+   },
+   {
+    "heading": "Taxpayer Identification Number",
+    "kind": "paragraph",
+    "level": 1,
+    "marker": "(yy)",
+    "ordinal": 51,
+    "path": "yy",
+    "span": [
+     28947,
+     29240
+    ],
+    "text": "Taxpayer Identification Number. Taxpayer Identification Number (“TIN”) is defined by section 6109 of the Internal Revenue Code of 1986 (26 U.S.C. 6109) and the Internal Revenue Service regulations implementing that section (e.g., social security number or employer identification number)."
+   },
+   {
+    "heading": "Territories and Insular Possessions",
+    "kind": "paragraph",
+    "level": 1,
+    "marker": "(zz)",
+    "ordinal": 52,
+    "path": "zz",
+    "span": [
+     29241,
+     29526
+    ],
+    "text": "Territories and Insular Possessions. The Commonwealth of Puerto Rico, the United States Virgin Islands, Guam, the Commonwealth of the Northern Mariana Islands, and all other territories and possessions of the United States other than the Indian lands and the District of Columbia."
+   },
+   {
+    "kind": "paragraph",
+    "level": 1,
+    "marker": "(aaa)",
+    "ordinal": 53,
+    "path": "aaa",
+    "span": [
+     29527,
+     29543
+    ],
+    "text": "[Reserved]"
+   },
+   {
+    "children": [
+     {
+      "kind": "paragraph",
+      "level": 2,
+      "marker": "(1)",
+      "ordinal": 1,
+      "path": "bbb/1",
+      "span": [
+       29563,
+       30410
+      ],
+      "text": "Except as provided in paragraph (bbb)(2) of this section, transaction means a purchase, sale, loan, pledge, gift, transfer, delivery, or other disposition, and with respect to a financial institution includes a deposit, withdrawal, transfer between accounts, exchange of currency, loan, extension of credit, purchase or sale of any stock, bond, certificate of deposit, or other monetary instrument, security, contract of sale of a commodity for future delivery, option on any contract of sale of a commodity for future delivery, option on a commodity, purchase or redemption of any money order, payment or order for any money remittance or transfer, purchase or redemption of casino chips or tokens, or other gaming instruments or any other payment, transfer, or delivery by, through, or to a financial institution, by whatever means effected."
+     },
+     {
+      "kind": "paragraph",
+      "level": 2,
+      "marker": "(2)",
+      "ordinal": 2,
+      "path": "bbb/2",
+      "span": [
+       30411,
+       30941
+      ],
+      "text": "For purposes of §§ 1010.311, 1010.313, 1020.315, 1021.311, 1021.313, and other provisions of this chapter relating solely to the report required by those sections, the term “transaction in currency” shall mean a transaction involving the physical transfer of currency from one person to another. A transaction which is a transfer of funds by means of bank check, bank draft, wire transfer, or other written order, and which does not include the physical transfer of currency, is not a transaction in currency for this purpose."
+     }
+    ],
+    "heading": "Transaction",
+    "kind": "paragraph",
+    "level": 1,
+    "marker": "(bbb)",
+    "ordinal": 54,
+    "path": "bbb",
+    "span": [
+     29544,
+     29562
+    ],
+    "text": "Transaction."
+   },
+   {
+    "heading": "Transaction account",
+    "kind": "paragraph",
+    "level": 1,
+    "marker": "(ccc)",
+    "ordinal": 55,
+    "path": "ccc",
+    "span": [
+     30942,
+     31177
+    ],
+    "text": "Transaction account. Transaction accounts include those accounts described in 12 U.S.C. 461(b)(1)(C), money market accounts and similar accounts that take deposits and are subject to withdrawal by check or other negotiable order."
+   },
+   {
+    "heading": "Transmittal of funds",
+    "kind": "paragraph",
+    "level": 1,
+    "marker": "(ddd)",
+    "ordinal": 56,
+    "path": "ddd",
+    "span": [
+     31178,
+     32077
+    ],
+    "text": "Transmittal of funds. A series of transactions beginning with the transmittor's transmittal order, made for the purpose of making payment to the recipient of the order. The term includes any transmittal order issued by the transmittor's financial institution or an intermediary financial institution intended to carry out the transmittor's transmittal order. The term transmittal of funds includes a funds transfer. A transmittal of funds is completed by acceptance by the recipient's financial institution of a transmittal order for the benefit of the recipient of the transmittor's transmittal order. Electronic fund transfers as defined in section 903(7) of the Electronic Fund Transfer Act (15 U.S.C. 1693a(7)), as well as any other funds transfers that are made through an automated clearinghouse, an automated teller machine, or a point-of-sale system, are excluded from this definition."
+   },
+   {
+    "children": [
+     {
+      "kind": "paragraph",
+      "level": 2,
+      "marker": "(1)",
+      "ordinal": 1,
+      "path": "eee/1",
+      "span": [
+       32420,
+       32522
+      ],
+      "text": "The instruction does not state a condition to payment to the recipient other than time of payment;"
+     },
+     {
+      "kind": "paragraph",
+      "level": 2,
+      "marker": "(2)",
+      "ordinal": 2,
+      "path": "eee/2",
+      "span": [
+       32523,
+       32662
+      ],
+      "text": "The receiving financial institution is to be reimbursed by debiting an account of, or otherwise receiving payment from, the sender; and"
+     },
+     {
+      "kind": "paragraph",
+      "level": 2,
+      "marker": "(3)",
+      "ordinal": 3,
+      "path": "eee/3",
+      "span": [
+       32663,
+       32854
+      ],
+      "text": "The instruction is transmitted by the sender directly to the receiving financial institution or to an agent or communication system for transmittal to the receiving financial institution."
+     }
+    ],
+    "heading": "Transmittal order",
+    "kind": "paragraph",
+    "level": 1,
+    "marker": "(eee)",
+    "ordinal": 57,
+    "path": "eee",
+    "span": [
+     32078,
+     32419
+    ],
+    "text": "Transmittal order. The term transmittal order includes a payment order and is an instruction of a sender to a receiving financial institution, transmitted orally, electronically, or in writing, to pay, or cause another financial institution or foreign financial agency to pay, a fixed or determinable amount of money to a recipient if:"
+   },
+   {
+    "heading": "Transmittor",
+    "kind": "paragraph",
+    "level": 1,
+    "marker": "(fff)",
+    "ordinal": 58,
+    "path": "fff",
+    "span": [
+     32855,
+     33130
+    ],
+    "text": "Transmittor. The sender of the first transmittal order in a transmittal of funds. The term transmittor includes an originator, except where the transmittor's financial institution is a financial institution or foreign financial agency other than a bank or foreign bank."
+   },
+   {
+    "heading": "Transmittor's financial institution",
+    "kind": "paragraph",
+    "level": 1,
+    "marker": "(ggg)",
+    "ordinal": 59,
+    "path": "ggg",
+    "span": [
+     33131,
+     33622
+    ],
+    "text": "Transmittor's financial institution. The receiving financial institution to which the transmittal order of the transmittor is issued if the transmittor is not a financial institution or foreign financial agency, or the transmittor if the transmittor is a financial institution or foreign financial agency. The term transmittor's financial institution includes an originator's bank, except where the originator is a transmittor's financial institution other than a bank or foreign bank."
+   },
+   {
+    "heading": "United States",
+    "kind": "paragraph",
+    "level": 1,
+    "marker": "(hhh)",
+    "ordinal": 60,
+    "path": "hhh",
+    "span": [
+     33623,
+     33848
+    ],
+    "text": "United States. The States of the United States, the District of Columbia, the Indian lands (as that term is defined in the Indian Gaming Regulatory Act), and the Territories and Insular Possessions of the United States."
+   },
+   {
+    "children": [
+     {
+      "kind": "paragraph",
+      "level": 2,
+      "marker": "(1)",
+      "ordinal": 1,
+      "path": "iii/1",
+      "span": [
+       33868,
+       34123
+      ],
+      "text": "A United States citizen; or (2) A person other than an individual (such as a corporation, partnership or trust), that is established or organized under the laws of a State or the United States. Non-U.S. person means a person that is not a U.S. person."
+     }
+    ],
+    "heading": "U.S. person",
+    "kind": "paragraph",
+    "level": 1,
+    "marker": "(iii)",
+    "ordinal": 61,
+    "path": "iii",
+    "span": [
+     33849,
+     33867
+    ],
+    "text": "U.S. person."
+   },
+   {
+    "heading": "U.S. Postal Service",
+    "kind": "paragraph",
+    "level": 1,
+    "marker": "(jjj)",
+    "ordinal": 62,
+    "path": "jjj",
+    "span": [
+     34124,
+     34251
+    ],
+    "text": "U.S. Postal Service. The United States Postal Service, except with respect to the sale of postage or philatelic products."
+   },
+   {
+    "heading": "Closed loop prepaid access",
+    "kind": "paragraph",
+    "level": 1,
+    "marker": "(kkk)",
+    "ordinal": 63,
+    "path": "kkk",
+    "span": [
+     34252,
+     34538
+    ],
+    "text": "Closed loop prepaid access. Prepaid access to funds or the value of funds that can be used only for goods or services in transactions involving a defined merchant or location (or set of locations), such as a specific retailer or retail chain, a college campus, or a subway system."
+   },
+   {
+    "children": [
+     {
+      "children": [
+       {
+        "heading": "Residential mortgage lender",
+        "kind": "paragraph",
+        "level": 3,
+        "marker": "(i)",
+        "ordinal": 1,
+        "path": "lll/1/i",
+        "span": [
+         35771,
+         36229
+        ],
+        "text": "Residential mortgage lender. The person to whom the debt arising from a residential mortgage loan is initially payable on the face of the evidence of indebtedness or, if there is no such evidence of indebtedness, by agreement, or to whom the obligation is initially assigned at or immediately after settlement. The term “residential mortgage lender” shall not include an individual who finances the sale of the individual's own dwelling or real property."
+       },
+       {
+        "heading": "Residential mortgage originator",
+        "kind": "paragraph",
+        "level": 3,
+        "marker": "(ii)",
+        "ordinal": 2,
+        "path": "lll/1/ii",
+        "span": [
+         36230,
+         36390
+        ],
+        "text": "Residential mortgage originator. A person who accepts a residential mortgage loan application or offers or negotiates terms of a residential mortgage loan."
+       },
+       {
+        "children": [
+         {
+          "kind": "paragraph",
+          "level": 4,
+          "marker": "(A)",
+          "ordinal": 1,
+          "path": "lll/1/iii/A",
+          "span": [
+           36530,
+           36702
+          ],
+          "text": "A residential structure that contains one to four units, including, if used as a residence, an individual condominium unit, cooperative unit, mobile home or trailer; or"
+         },
+         {
+          "kind": "paragraph",
+          "level": 4,
+          "marker": "(B)",
+          "ordinal": 2,
+          "path": "lll/1/iii/B",
+          "span": [
+           36703,
+           36804
+          ],
+          "text": "Residential real estate upon which such a structure is constructed or intended to be constructed."
+         }
+        ],
+        "heading": "Residential mortgage loan",
+        "kind": "paragraph",
+        "level": 3,
+        "marker": "(iii)",
+        "ordinal": 3,
+        "path": "lll/1/iii",
+        "span": [
+         36391,
+         36529
+        ],
+        "text": "Residential mortgage loan. A loan that is secured by a mortgage, deed of trust, or other equivalent consensual security interest on:"
+       }
+      ],
+      "heading": "Residential mortgage lender or originator",
+      "kind": "paragraph",
+      "level": 2,
+      "marker": "(1)",
+      "ordinal": 1,
+      "path": "lll/1",
+      "span": [
+       35670,
+       35770
+      ],
+      "text": "Residential mortgage lender or originator. A residential mortgage lender or originator includes:"
+     },
+     {
+      "kind": "paragraph",
+      "level": 2,
+      "marker": "(2)",
+      "ordinal": 2,
+      "path": "lll/2",
+      "span": [
+       36805,
+       36819
+      ],
+      "text": "[Reserved]"
+     }
+    ],
+    "heading": "Loan or finance company",
+    "kind": "paragraph",
+    "level": 1,
+    "marker": "(lll)",
+    "ordinal": 64,
+    "path": "lll",
+    "span": [
+     34539,
+     35669
+    ],
+    "text": "Loan or finance company. A person engaged in activities that take place wholly or in substantial part within the United States in one or more of the capacities listed below, whether or not on a regular basis or as an organized business concern. This includes but is not limited to maintenance of any agent, agency, branch, or office within the United States. For the purposes of this paragraph (lll), the term “loan or finance company” shall include a sole proprietor acting as a loan or finance company, and shall not include: A bank, a person registered with and functionally regulated or examined by the Securities and Exchange Commission or the Commodity Futures Trading Commission, any government sponsored enterprise regulated by the Federal Housing Finance Agency, any Federal or state agency or authority administering mortgage or housing assistance, fraud prevention or foreclosure prevention programs, or an individual employed by a loan or finance company or financial institution under this part. A loan or finance company is not a financial institution as defined in the regulations in this part at 1010.100(t)."
+   },
+   {
+    "children": [
+     {
+      "children": [
+       {
+        "kind": "paragraph",
+        "level": 3,
+        "marker": "(i)",
+        "ordinal": 1,
+        "path": "mmm/1/i",
+        "span": [
+         37081,
+         37127
+        ],
+        "text": "The Federal National Mortgage Association;"
+       },
+       {
+        "kind": "paragraph",
+        "level": 3,
+        "marker": "(ii)",
+        "ordinal": 2,
+        "path": "mmm/1/ii",
+        "span": [
+         37128,
+         37179
+        ],
+        "text": "The Federal Home Loan Mortgage Corporation; or"
+       },
+       {
+        "kind": "paragraph",
+        "level": 3,
+        "marker": "(iii)",
+        "ordinal": 3,
+        "path": "mmm/1/iii",
+        "span": [
+         37180,
+         37214
+        ],
+        "text": "Each Federal Home Loan Bank."
+       }
+      ],
+      "kind": "paragraph",
+      "level": 2,
+      "marker": "(1)",
+      "ordinal": 1,
+      "path": "mmm/1",
+      "span": [
+       36867,
+       37080
+      ],
+      "text": "A “housing government sponsored enterprise” is one of the following “Regulated Entities” under 12 U.S.C. 4502(20) subject to the general supervision and regulation of the Federal Housing Finance Agency (FHFA):"
+     },
+     {
+      "kind": "paragraph",
+      "level": 2,
+      "marker": "(2)",
+      "ordinal": 2,
+      "path": "mmm/2",
+      "span": [
+       37215,
+       37351
+      ],
+      "text": "The term “housing government sponsored enterprise” does not include any “Entity-Affiliated Party,” as defined in 12 U.S.C. 4502(11)."
+     }
+    ],
+    "heading": "Housing government sponsored enterprise",
+    "kind": "paragraph",
+    "level": 1,
+    "marker": "(mmm)",
+    "ordinal": 65,
+    "path": "mmm",
+    "span": [
+     36820,
+     36866
+    ],
+    "text": "Housing government sponsored enterprise."
+   },
+   {
+    "kind": "citation",
+    "path": "citation-1",
+    "span": [
+     37352,
+     37532
+    ],
+    "text": "[75 FR 65812, Oct. 26, 2010, as amended at 76 FR 43596, July 21, 2011; 76 FR 45419, July 29, 2011; 77 FR 8157, Feb. 14, 2012; 78 FR 72817, Dec. 4, 2013; 79 FR 10375, Feb. 25, 2014]"
+   }
+  ],
+  "kind": "section",
+  "path": "",
+  "span": [
+   0,
+   31
+  ],
+  "text": "§ 1010.100 General definitions."
+ },
+ "title": "General definitions."
+}

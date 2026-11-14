@@ -17,8 +17,10 @@ from inforce.ingest.store import Catalog, RawStore
 
 FIXTURES = Path(__file__).resolve().parent.parent / "tests" / "fixtures" / "api"
 # Real section texts kept as fixtures: (section, version date). Chosen for parser coverage:
-# CDD beneficial ownership (two versions), the BOI placeholder and two of its later versions,
-# the bank CIP rule, and the general definitions.
+# CDD beneficial ownership (note, form image; two versions), the BOI placeholder and later versions
+# (italic levels 5-6, an unclosed-marker typo), the bank CIP rule (extract), the definitions
+# (doubled letters up to (mmm), the (ii) ambiguity), an example, footnotes, an OMB approval and
+# a table.
 SECTION_TEXTS = (
     ("1010.230", "2016-12-23"),
     ("1010.230", "2017-09-28"),
@@ -27,6 +29,10 @@ SECTION_TEXTS = (
     ("1010.380", "2025-03-26"),
     ("1020.220", "2016-12-23"),
     ("1010.100", "2024-09-04"),
+    ("1010.330", "2016-12-23"),
+    ("1010.410", "2016-12-23"),
+    ("1010.715", "2016-12-23"),
+    ("1010.821", "2016-12-23"),
 )
 FR_TEXTS = ("2025-05199", "2026-16576")
 

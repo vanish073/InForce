@@ -1,0 +1,39 @@
+"""Regenerate the parser's golden files from the section fixtures.
+
+Usage: uv run python scripts/update_goldens.py
+
+Each tests/fixtures/api/ecfr/full/<section>@<date>.xml gets tests/fixtures/golden/<same>.json.
+Regenerating is a deliberate act: review the diff, because the golden files are the parser's
+specification on real data.
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from inforce.parse.tree import parse_section_xml
+
+TESTS = Path(__file__).resolve().parent.parent / "tests" / "fixtures"
+SOURCE = TESTS / "api" / "ecfr" / "full"
+GOLDEN = TESTS / "golden"
+
+
+def render(xml: Path) -> str:
+    parsed = parse_section_xml(xml.read_bytes())
+    return json.dumps(parsed.to_json(), indent=1, ensure_ascii=False, sort_keys=True) + "\n"
+
+
+def main() -> int:
+    GOLDEN.mkdir(parents=True, exist_ok=True)
+    for xml in sorted(SOURCE.glob("*.xml")):
+        target = GOLDEN / f"{xml.stem}.json"
+        content = render(xml)
+        changed = not target.exists() or target.read_text(encoding="utf-8") != content
+        target.write_text(content, encoding="utf-8")
+        print(("updated " if changed else "same    ") + target.name)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
