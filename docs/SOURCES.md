@@ -87,15 +87,24 @@ italic `(<I>1</I>)`. The nesting is not in the markup, so the parser infers it (
 `(i)` letter-or-roman ambiguity is real.
 
 **Parsing the whole corpus (2026-11-13, Shift 03).** All 342 section versions with text parse;
-8 are placeholders. No text is lost or moved in any of them. Exactly 9 anomalies remain, all
-genuine errors in eCFR's own text, all in § 1010.380:
+8 are placeholders. No text is lost or moved in any of them. Exactly 9 anomalies remain, all in
+§ 1010.380, and all are **eCFR compilation errors**: the official Federal Register text is correct.
 
-* `(<I>2</I> The reorganization, …` and `(<I>3</I> As a grantor …`: the closing parenthesis is
-  missing (8 occurrences across the 2024-01-01 to 2026-08-14 versions). The parser accepts the
-  marker, keeps its place in the tree, and reports `unclosed_marker`.
-* In the 2024-01-01 version, paragraph (a)(1) has two paragraphs labelled `(ii)`: `(ii)(A) …
-  (B) …`, then `(ii) Any entity that becomes a foreign reporting company …` (reported as
-  `duplicate_or_backwards`, path `a/1/ii~2`).
+* **Unclosed markers** (8 occurrences, versions 2024-01-01 to 2026-08-14, still present in the
+  current text): eCFR has `(<I>2</I> The reorganization, …` and `(<I>3</I> As a grantor …`. The
+  final rule (87 FR 59498, 2022-09-30) has `<E T="03">(2)</E>`, an italic run that includes both
+  parentheses; eCFR's conversion lost the closing one. The parser accepts the marker, keeps its
+  place in the tree, and reports `unclosed_marker`.
+* **A paragraph that should have been replaced** (version 2024-01-01 only): (a)(1) has
+  `(ii)(A) … (B) …` and then a second `(ii) Any entity that becomes a foreign reporting company …`.
+  The second is the 2022 text. 88 FR 83499 (2023-11-30, effective 2024-01-01) says "revise
+  paragraphs (a)(1)(i) and (ii)", which replaces it, but eCFR kept both until its 2024-08-06
+  version. Reported as `duplicate_or_backwards` (path `a/1/ii~2`). For the replay benchmark this
+  is a documented eCFR label error: a system that follows the Federal Register correctly will
+  disagree with eCFR on § 1010.380(a)(1)(ii) from 2024-01-01 to 2024-08-05 (EVALUATION §3.2).
+
+Policy: source text is never corrected. Clause text stays exactly as eCFR serves it (the verifier
+checks quotes as exact substrings), and every anomaly is recorded with its clause path.
 
 Heading separators between an italic heading and the next marker, counted over the corpus: a
 space after a period or colon, an em dash (126), and a spaced hyphen ` - ` (14). One lead-in style
