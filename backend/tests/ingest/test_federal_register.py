@@ -40,6 +40,22 @@ def test_documents_in_sources_md_parse_as_recorded() -> None:
     assert by_number["2024-23920"].effective_on is None  # no effective date in the API
 
 
+def test_kinds_of_every_listed_document() -> None:
+    rules, proposed = page("RULE"), page("PRORULE")
+    kinds = {d.document_number: fr_kind(d) for d in (*rules.documents, *proposed.documents)}
+    corrections = sorted(n for n, k in kinds.items() if k == "correction")
+    # Linked to the document they correct (no action), "Correcting amendment(s).", and one
+    # "Final rule; correction.".
+    assert corrections == [
+        "2011-15900", "2017-20777", "2019-21156", "98-18659",
+        "C1-2019-21156", "C1-2021-01919", "C1-2023-00943",
+    ]  # fmt: skip
+    assert kinds["97-16396"] == "proposed_rule"  # "Proposed rule; correction.": never in force
+    counts = {k: list(kinds.values()).count(k) for k in set(kinds.values())}
+    assert counts == {"rule": 56, "proposed_rule": 68, "order": 13, "correction": 7,
+                      "interim_final_rule": 2}  # fmt: skip
+
+
 def test_type_check_catches_an_ignored_filter() -> None:
     with pytest.raises(ValueError, match="filter was not applied"):
         fr.parse_documents_page(fixture_bytes("fr/documents_RULE.json"), "PRORULE")

@@ -1,0 +1,15 @@
+(root)	document			0	e3b0c44298fc	7dff15d7
+preamble	preamble			0	e3b0c44298fc	
+preamble/agency_name	front_matter			26	e80da76184dc	
+preamble/subagency	front_matter			36	c2c83efd8786	
+preamble/cfr	front_matter			17	838d8329713a	
+preamble/subject	front_matter			98	d70c9c81a9ce	
+preamble/heading-1	heading			10	ca2f55c8e850	4af7d603
+preamble/heading-1/p-1	text			124	cf1f5b5a45ca	
+preamble/sec-1010.821	section			22	84b592980d52	a7a2c262
+preamble/regtext-1	regtext			0	e3b0c44298fc	f36da27f
+preamble/regtext-1/amdpar-1	amendatory_instruction			46	9f7158179c02	
+preamble/regtext-1/table-1	table			402	1658c229b5fe	783f4d70
+preamble/regtext-1/stars-1	elision			0	e3b0c44298fc	
+trailer-1	trailer			46	d5c942ab9431	
+trailer-2	trailer			22	f507e302c4fd	

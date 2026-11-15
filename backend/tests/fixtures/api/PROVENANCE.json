@@ -115,6 +115,18 @@
     "url": "https://www.federalregister.gov/api/v1/documents.json?conditions%5Bagencies%5D%5B%5D=financial-crimes-enforcement-network&conditions%5Btype%5D%5B%5D=RULE&order=oldest&per_page=100&fields%5B%5D=action&fields%5B%5D=cfr_references&fields%5B%5D=citation&fields%5B%5D=correction_of&fields%5B%5D=document_number&fields%5B%5D=effective_on&fields%5B%5D=full_text_xml_url&fields%5B%5D=publication_date&fields%5B%5D=title&fields%5B%5D=type",
     "sha256": "f8e9f528ba387988be7ef4ff8353bf277b915dcc9da6b1407efd9cbd9ddec542"
   },
+  "fr/full_text/04-27739.xml": {
+    "url": "https://www.federalregister.gov/documents/full_text/xml/2004/12/23/04-27739.xml",
+    "sha256": "69c423623f502a501f24b95dfcc7c28e867353fa36ff0059f45330476e82dfa3"
+  },
+  "fr/full_text/2016-04880.xml": {
+    "url": "https://www.federalregister.gov/documents/full_text/xml/2016/03/10/2016-04880.xml",
+    "sha256": "e7d65ef2399783e3a58614a941a77cd112c2a2ce433c512c2947a5bb31ae1fe2"
+  },
+  "fr/full_text/2022-02593.xml": {
+    "url": "https://www.federalregister.gov/documents/full_text/xml/2022/02/08/2022-02593.xml",
+    "sha256": "4ec9a9a0ab46f71846649938169f58bfa654f2862680f66c3f291674d8ccc699"
+  },
   "fr/full_text/2025-05199.xml": {
     "url": "https://www.federalregister.gov/documents/full_text/xml/2025/03/26/2025-05199.xml",
     "sha256": "42dd5e5067ead0346fcc8e8d9fde9c86bd664ba4d6c2cdda541ac51399c2456a"
@@ -122,5 +134,9 @@
   "fr/full_text/2026-16576.xml": {
     "url": "https://www.federalregister.gov/documents/full_text/xml/2026/08/14/2026-16576.xml",
     "sha256": "ce125598a271eda512a011bc9ccca84dbce795fe1cec1a6844e908964b1ea2ac"
+  },
+  "fr/full_text/C1-2019-21156.xml": {
+    "url": "https://www.federalregister.gov/documents/full_text/xml/2019/10/04/C1-2019-21156.xml",
+    "sha256": "f3728ed72719f3be27ed6556248bfceb0278f0a049281038b26cb08afe57216a"
   }
 }

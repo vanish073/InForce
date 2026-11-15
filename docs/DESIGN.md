@@ -155,9 +155,9 @@ All ids are deterministic, so a re-run produces the same ids and the pipeline st
 
 | Collection | Key fields | Notes |
 |---|---|---|
-| `fetch_log` | `url`, `sha256`, `status`, `etag`, `last_modified`, `fetched_at` | One row per fetch attempt. Raw bytes live on disk at `data/raw/ab/abcdef…` (content-addressed). |
-| `documents` | `_id` (e.g. `ecfr:31/1010.230@2016-12-23`, `fr:2025-05199`), `source_kind` (ecfr_section_version, fr_document), `citation` (`31 CFR 1010.230`, `90 FR 13688`), `title`, `kind`, `published_on`, `effective_from`, `effective_basis`, `cfr_refs`[{title, part, section?}], `source`{url, sha256, content_type}, `lineage_id`, `version_label` | `kind` ∈ section, rule, interim_final_rule, proposed_rule, order, correction, notice. `effective_basis` records *how* we know the effective date (stated in the document, or taken from eCFR). |
-| `clause_versions` | `_id` = `h(doc_id, path, text_sha)`, `doc_id`, `lineage_id`, `path` (`b/1`, `a/2/ii/A/1`, `appendix-A`), `marker`, `heading`, `text`, `text_sha`, `parent_id`, `order`, `depth`, `kind`, `span`{char_start, char_end}, `validity`[{recorded_at, valid{from, until} or null, witness[edge ids]}], `first_recorded_at` (= `validity[0].recorded_at`, kept for indexing) | One row per *version* of a clause. `lineage_id` is stable across renumbering (assigned by diff alignment). `validity` is the bitemporal timeline (I7, ADR-002, `domain.timeline`): each revision says what we believed about the interval from `recorded_at` on, and `valid: null` records "known never to have been in force". It is materialised by the derivation and can always be rebuilt from the edges. |
+| `fetch_log` | `_id` = `h(url, started_at, attempt)`, `url`, `attempt`, `started_at`, `status`, `sha256` and `bytes` (a response) or `error` (a network failure) | One row per fetch attempt, mirrored from the catalog by `inforce load`. Raw bytes live on disk at `data/raw/ab/abcdef…` (content-addressed); validators (`etag`, `last_modified`) live in the catalog's HTTP cache. |
+| `documents` | `_id` (e.g. `ecfr:31/1010.230@2016-12-23`, `fr:2025-05199`), `source_kind` (ecfr_section_version, fr_document), `citation` (`31 CFR 1010.230`, `90 FR 13688`), `title`, `kind`, `published_on`, `effective_from`, `effective_basis`, `cfr_refs`[{title, part, section?}], `source`{url, sha256, content_type}, `lineage_id`, `version_label`, `ecfr`{part, subpart, version_date, issue_dates, substantive, removed, reserved_range, heading} or `fr`{document_number, type, action, effective_on, correction_of, cfr_references, dates_statement, action_statement, rin, regtext_parts, amendatory_instructions, quoted_sections, first_page, last_page}, `parse`{status, error, placeholder, text_sha, text_preserved, quality, anomalies} | `kind` ∈ section, rule, interim_final_rule, proposed_rule, order, correction, notice (`domain.DocKind`). `effective_basis` records *how* we know the effective date: `ecfr_version_date`, `fr_effective_on` (the API field) in Shift 04; `stated` (the DATES statement) from Shift 06. `published_on` is the first eCFR issue date of a section version (knowledge time), or the Federal Register publication date. `lineage_id` groups the versions of one section (`ecfr:31/1010.230`). `parse.status` ∈ parsed, no_text (reserved ranges, a removed section, documents without XML), failed. |
+| `clause_versions` | `_id` = `h(doc_id, path, text_sha)`, `doc_id`, `lineage_id`, `path` (`b/1`, `a/2/ii/A/1`, `supplementary/regtext-2/sec-1010.380/a/1/i`; `""` is the document itself), `kind`, `marker`, `heading`, `level`, `ordinal`, `text`, `text_sha`, `parent_id`, `order`, `depth`, `span`{char_start, char_end}, `attrs` (table rows, page, `elided`, …), `validity`[{recorded_at, valid{from, until} or null, witness[edge ids]}], `first_recorded_at` (= `validity[0].recorded_at`, kept for indexing) | One row per *version* of a clause, for every node of every tree (sections and Federal Register documents alike). `lineage_id` is stable across versions: provisionally `h(document lineage, path)`, which is right for every clause that keeps its path; Shift 07's alignment diff reassigns it for renumbered or moved clauses. `validity` is the bitemporal timeline (I7, ADR-002, `domain.timeline`): each revision says what we believed about the interval from `recorded_at` on, and `valid: null` records "known never to have been in force". It is materialised by the derivation (Shift 06) and can always be rebuilt from the edges. |
 | `edges` | `_id`, `type`, `src`{doc_id, path?}, `dst`{doc_id, path?}, `effective_on`, `evidence`{clause_id, quote, char span}, `extractor` (`rule:<name>`, `llm:<model>`, `human:<id>`), `confidence`, `status`, `recorded_at`, `decided_by` | The validity graph. `status` ∈ asserted (high-precision rule), proposed (agent), approved, rejected. Only asserted and approved edges feed the derivation. |
 | `runs` | `_id`, `kind` (ask, change_run, impact_draft, replay), `input`, `config`{models, prompt_sha, tools_sha, budgets}, `status`, `totals`{steps, tool_calls, tokens, cost_usd} | |
 | `run_events` | (`run_id`, `seq`) unique, `type`, `payload`, `usage`, `cost_usd`, `ts` | Append-only. The unique index makes appends idempotent, so a replayed write is a no-op. This one log feeds resume, the trace viewer and the benchmark. |
@@ -166,6 +166,19 @@ All ids are deterministic, so a re-run produces the same ids and the pipeline st
 | `reviews` | `proposal_id`, `decision`, `reviewer`, `original`, `edited`, `edit_ops`, `edit_distance`, `decided_at` | Reviewer edits become feedback data. |
 | `embeddings` | `_id` = `h(model, text_sha)`, `vector` (float32 bytes) | Cache, so no text is ever embedded twice. |
 | `eval_results` | `suite`, `system`, `git_sha`, `task_id`, `repeat`, `metrics`, `run_id` | |
+
+**Who writes what.** The loader (`inforce load`, `store.load`) owns every field of `documents`
+and every `clause_versions` field except `validity` and `first_recorded_at`. It writes all of its
+fields on every load (absent values as `null`), so a reload can never leave a stale value behind;
+the derivation's fields are written only when a row is first inserted, so a reload never resets
+them. A document's clause set is replaced stale-rows-first, so a path whose text changed (same
+path, new id) never meets its old row on the unique `(doc_id, path)` index. A second load of the
+same data writes nothing (tested on both stores).
+
+**Indexes** (`store.schema`): `documents` on `(source_kind, kind)`, `citation`,
+`(lineage_id, effective_from)`, `published_on`, `cfr_refs.part`; `clause_versions` on
+`(doc_id, path)` unique, `(doc_id, order)` for paging, `lineage_id`, `text_sha`,
+`first_recorded_at`; `fetch_log` on `(url, started_at)` and `sha256`.
 
 Mongo runs as a **single-node replica set**, so change streams can drive live SSE and multi-document
 transactions can make approval atomic (approve the proposal, write the edge, re-derive the
@@ -241,8 +254,9 @@ level6      = "(" , italic roman_lower , ")" ;    (* (<I>i</I>) ...             
    recorded with the clause path and never stop a parse. A duplicate gets a unique path (`a/1~2`).
 5. **No text lost or moved.** Every character of the section is in exactly one clause, and the
    clauses read in pre-order follow document order exactly (checked on every parse in the tests and
-   on all 342 section versions of the corpus). To keep the order, a block inside the section (a
-   footnote after the paragraph that cites it, a note) attaches to the clause open at that point;
+   on all 342 section versions and 140 Federal Register documents of the corpus). To keep the
+   order, a block inside the section (a footnote after the paragraph that cites it, a note)
+   attaches to the clause open at that point;
    blocks after the last paragraph (source citation, OMB approval, form images) attach to the
    section.
 6. **Clause identity.** Paths join the markers' labels: `b/1`, `ff/4/iii/D/1/i`. Other blocks get
@@ -252,15 +266,38 @@ level6      = "(" , italic roman_lower , ")" ;    (* (<I>i</I>) ...             
 7. **Tables, notes and appendices** become their own node kinds; table rows keep their cells.
 8. **Placeholders** (`<HEAD>1010.380 xxx</HEAD>` with an amendment link) parse to a section marked
    `placeholder: true` (SOURCES.md §2.3).
-9. **Federal Register documents** parse into preamble (commentary, never regulatory text) and
-   `REGTEXT` blocks. Each `AMDPAR` becomes an amendatory instruction for §8, and the regulatory text
-   that follows it is parsed with the same paragraph grammar (Shift 04).
+9. **Federal Register documents** (`parse.fr_xml`) parse into a document tree with three regions:
+   the front matter and preamble (agency, action, summary, the `DATES` statement), the
+   supplementary information, whose `<HD>` headings nest the commentary, and the trailer. Commentary
+   is never regulatory text. Regulatory text is recognised by element, not by wrapper: newer
+   documents wrap it in `<REGTEXT TITLE="31" PART="1010">`, but older ones and most proposed rules
+   put `<PART>`, `<AMDPAR>` and `<SECTION>` straight into the supplementary information, so these
+   elements close every open commentary heading. Each `AMDPAR` becomes an amendatory instruction
+   node (with its number, `2.` or `a.`) for §8, and each quoted `<SECTION>` is parsed with the
+   paragraph grammar in *fragment* mode, so a revised paragraph gets the same relative path
+   (`a/1/i`) as the eCFR clause it replaces. In fragment mode the first paragraph may start
+   anywhere, and an elision (`<STARS/>`, or "* * *" in a paragraph, which also marks that
+   paragraph `elided`) makes the next gap free. The Federal Register prints italic markers with the
+   parentheses inside the run (`*(1)*`, eCFR `(*1*)`), and its drafts sometimes set a marker in
+   the wrong type (a roman `(1)` under `(A)`): such a *type slip* is accepted only for a clean move
+   (next sibling or first child one level down), at a cost, and reported. The API serves the XML
+   pretty-printed; the formatting whitespace is removed and the document's own spaces kept
+   (SOURCES.md §3.1).
 
 ### 7.3 Parse quality report
 
-For every section version we record: share of characters inside a clause node, anomaly count by
-kind, maximum depth, and count of clauses whose text is empty. These numbers are a CI artefact, so a
-grammar change that hurts coverage shows up in review.
+For every parsed text (`parse.quality`), over its non-whitespace source characters:
+
+* **coverage**: the share held by a node of a recognised kind, i.e. not `other` (an element the
+  extractor does not know, or loose text between elements). Text is never dropped, so anything not
+  covered is still in the tree, only unclassified. Target: median ≥ 98% (Shift 04).
+* **share in marked paragraphs**: the share the paragraph grammar placed in the hierarchy.
+* clause count, maximum depth, **empty clauses** (leaves with no text, apart from elision stars and
+  images, which are empty by nature), anomalies by kind, and whether the text was preserved.
+
+`inforce report` writes the report as JSON and Markdown to `eval/parse_quality/`, committed, so a
+grammar change that hurts coverage or adds anomalies shows up in review. The report is
+deterministic (sorted rows, no timestamps).
 
 ## 8. Validity graph
 

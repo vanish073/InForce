@@ -1,0 +1,244 @@
+(root)	document			0	e3b0c44298fc	7dff15d7
+preamble	preamble			0	e3b0c44298fc	
+preamble/agency_name	front_matter			26	e80da76184dc	
+preamble/subagency	front_matter			36	c2c83efd8786	
+preamble/cfr	front_matter			16	6232bbd9c800	
+preamble/rin	front_matter			13	02865de54cf2	
+preamble/subject	front_matter			86	7294aaf0af7c	
+preamble/agency	preamble_part			7	91c470ad38e7	
+preamble/agency/p-1	text			56	475cb6eaefa2	
+preamble/action	preamble_part			7	c6d9fc6039a6	
+preamble/action/p-1	text			41	a52c251bb350	
+preamble/summary	preamble_part			8	097543afd1da	
+preamble/summary/p-1	text			1353	e0b81ee0ef49	
+preamble/dates	preamble_part			6	aabd0fc79d0c	6edd0144
+preamble/dates/p-1	text			99	8667cbfd06ba	6edd0144
+preamble/addresses	preamble_part			10	90de0ea22150	6edd0144
+preamble/addresses/p-1	text			58	f1f2b175c0b7	6edd0144
+preamble/addresses/p-2	text			271	979fb13fd90e	6edd0144
+preamble/addresses/p-3	text			182	5c9069914a8c	6edd0144
+preamble/contact	preamble_part			32	6b9ffe959d80	6edd0144
+preamble/contact/p-1	text			87	f3ffd75454f0	6edd0144
+supplementary	supplementary			26	cc07f7c9b62f	6edd0144
+supplementary/heading-1	heading			13	bf325c6970dc	3b858f66
+supplementary/heading-1/p-1	text			1558	846228978442	6edd0144
+supplementary/heading-1/footnote-1	footnote			258	852142f8271b	6edd0144
+supplementary/heading-1/footnote-2	footnote			33	4a8c4cacb6be	6edd0144
+supplementary/heading-1/footnote-3	footnote			23	8a826bb56672	6edd0144
+supplementary/heading-1/p-2	text			431	5522e1abb74c	6edd0144
+supplementary/heading-1/footnote-4	footnote			610	2801db3c48b0	6edd0144
+supplementary/heading-1/p-3	text			678	90b0c0745537	6edd0144
+supplementary/heading-1/footnote-5	footnote			417	4be12fcf10e8	6edd0144
+supplementary/heading-1/footnote-6	footnote			28	86fb35ed6f1f	6edd0144
+supplementary/heading-1/footnote-7	footnote			140	a1431f31bbb3	6edd0144
+supplementary/heading-1/p-4	text			691	0c5226aaba01	6edd0144
+supplementary/heading-1/footnote-8	footnote			638	c8b128127fb9	6edd0144
+supplementary/heading-1/footnote-9	footnote			29	af73f4d8bd41	6edd0144
+supplementary/heading-1/footnote-10	footnote			166	c68d88a103dd	6edd0144
+supplementary/heading-1/p-5	text			1477	7b165af6dd5a	6edd0144
+supplementary/heading-1/footnote-11	footnote			403	e99555cde659	07ec000d
+supplementary/heading-1/footnote-12	footnote			193	c68030c470c9	07ec000d
+supplementary/heading-1/footnote-13	footnote			64	4458c50a4658	07ec000d
+supplementary/heading-1/footnote-14	footnote			102	f01fdbc8d8af	07ec000d
+supplementary/heading-1/p-6	text			834	77e8609b6c8f	07ec000d
+supplementary/heading-1/footnote-15	footnote			292	80be3ce5ea69	07ec000d
+supplementary/heading-1/footnote-16	footnote			6	f1983c04967e	07ec000d
+supplementary/heading-1/footnote-17	footnote			236	5ce222755543	07ec000d
+supplementary/heading-2	heading			26	63c9701f6d04	27185fb5
+supplementary/heading-2/heading-1	heading			19	784879e4baff	021d0838
+supplementary/heading-2/heading-1/p-1	text			773	5aea14f244f7	07ec000d
+supplementary/heading-2/heading-1/p-2	text			1091	9053a0fc561e	07ec000d
+supplementary/heading-2/heading-1/p-3	text			915	fd0f2f0145aa	07ec000d
+supplementary/heading-2/heading-1/p-4	text			1548	9e0c135fa469	07ec000d
+supplementary/heading-2/heading-1/p-5	text			446	3333954b7749	07ec000d
+supplementary/heading-2/heading-1/p-6	text			179	81a4957b17b6	07ec000d
+supplementary/heading-2/heading-2	heading			31	40b3bea6a6bf	021d0838
+supplementary/heading-2/heading-2/p-1	text			908	a6b62f03892b	07ec000d
+supplementary/heading-2/heading-2/footnote-1	footnote			36	361eab82189b	000763d5
+supplementary/heading-2/heading-2/footnote-2	footnote			31	903b2461f9c2	000763d5
+supplementary/heading-2/heading-2/p-2	text			1403	ff2c0eb28d3e	000763d5
+supplementary/heading-2/heading-2/footnote-3	footnote			107	8116123f27b9	000763d5
+supplementary/heading-2/heading-2/footnote-4	footnote			6	d6d610733558	000763d5
+supplementary/heading-2/heading-2/footnote-5	footnote			6	c3c9fc217df7	000763d5
+supplementary/heading-2/heading-2/footnote-6	footnote			16	28f1a330c36f	000763d5
+supplementary/heading-2/heading-2/footnote-7	footnote			6	f3dfbdffca42	000763d5
+supplementary/heading-2/heading-2/footnote-8	footnote			6	ea574cc1bc45	000763d5
+supplementary/heading-2/heading-2/p-3	text			858	a027d7505e6a	000763d5
+supplementary/heading-2/heading-2/p-4	text			1703	164546cc32e3	000763d5
+supplementary/heading-2/heading-2/p-5	text			1512	c12b8df55ad5	000763d5
+supplementary/heading-2/heading-2/footnote-9	footnote			107	c2fddc68dbf1	000763d5
+supplementary/heading-2/heading-2/footnote-10	footnote			149	65e701f3db37	000763d5
+supplementary/heading-2/heading-2/footnote-11	footnote			107	b377f64597a3	000763d5
+supplementary/heading-2/heading-2/p-6	text			700	0fe4441ceda9	000763d5
+supplementary/heading-2/heading-3	heading			43	ce0dcdf01aaf	e5f4ed14
+supplementary/heading-2/heading-3/p-1	text			1238	7e7e7abb2984	f464479f
+supplementary/heading-2/heading-3/p-2	text			864	e3014f4ef0c1	f464479f
+supplementary/heading-2/heading-3/footnote-1	footnote			144	0a7242eca13c	f464479f
+supplementary/heading-2/heading-3/p-3	text			237	08bee9a2c053	f464479f
+supplementary/heading-2/heading-3/footnote-2	footnote			200	147a4102bc50	f464479f
+supplementary/heading-2/heading-3/extract-1	extract			351	e5b0c1c58621	f464479f
+supplementary/heading-2/heading-3/p-4	text			220	7b45d4328948	f464479f
+supplementary/heading-2/heading-3/p-5	text			717	62ee8496b849	f464479f
+supplementary/heading-2/heading-3/footnote-3	footnote			540	3d7ea78e2b3a	f464479f
+supplementary/heading-2/heading-3/footnote-4	footnote			205	e1e5e425252d	f464479f
+supplementary/heading-2/heading-3/p-6	text			662	59549398f124	f464479f
+supplementary/heading-2/heading-3/p-7	text			574	cca41ec36416	f464479f
+supplementary/heading-2/heading-3/p-8	text			900	ef891327b4ea	f464479f
+supplementary/heading-2/heading-3/p-9	text			828	ecb88c9752c0	f464479f
+supplementary/heading-3	heading			44	a4d7f80157a2	8440bc3d
+supplementary/heading-3/p-1	text			407	505153618b38	59dd3c4b
+supplementary/heading-3/p-2	text			1704	8bcd44077059	59dd3c4b
+supplementary/heading-3/p-3	text			922	b9b956a07e42	59dd3c4b
+supplementary/heading-3/footnote-1	footnote			31	cc5e3ea1c90f	59dd3c4b
+supplementary/heading-3/p-4	text			290	6b7116cc483f	59dd3c4b
+supplementary/heading-3/p-5	text			773	753146cdf298	59dd3c4b
+supplementary/heading-3/p-6	text			503	438e9b1df36c	59dd3c4b
+supplementary/heading-4	heading			18	3a50f2bd0f04	8440bc3d
+supplementary/heading-4/p-1	text			1064	5558b30dee53	59dd3c4b
+supplementary/heading-5	heading			36	61b961bb9a78	8440bc3d
+supplementary/heading-5/heading-1	heading			35	0b62886e2b1a	bff623a3
+supplementary/heading-5/heading-1/p-1	text			687	5500b68f5e8b	59dd3c4b
+supplementary/heading-5/heading-1/p-2	text			380	3bcbba8b4769	59dd3c4b
+supplementary/heading-5/heading-1/footnote-1	footnote			21	0218f73af0b9	59dd3c4b
+supplementary/heading-5/heading-1/p-3	text			472	79b8fa32fa71	59dd3c4b
+supplementary/heading-5/heading-1/footnote-2	footnote			33	8adaf784998c	20f4188e
+supplementary/heading-5/heading-1/footnote-3	footnote			32	a79bdd32c362	20f4188e
+supplementary/heading-5/heading-1/footnote-4	footnote			468	cc0da155b8db	20f4188e
+supplementary/heading-5/heading-1/heading-1	heading			43	db8de1657081	d5be442d
+supplementary/heading-5/heading-1/heading-1/p-1	text			322	3bc92982f869	20f4188e
+supplementary/heading-5/heading-1/heading-1/footnote-1	footnote			285	50c3f65248a1	20f4188e
+supplementary/heading-5/heading-1/heading-1/footnote-2	footnote			369	2e3fe11fb358	20f4188e
+supplementary/heading-5/heading-1/heading-1/p-2	text			646	f1d2b344a898	20f4188e
+supplementary/heading-5/heading-1/heading-1/p-3	text			1086	81b78d18b91c	20f4188e
+supplementary/heading-5/heading-1/heading-1/footnote-3	footnote			181	aa3ff039e1e4	20f4188e
+supplementary/heading-5/heading-1/heading-1/footnote-4	footnote			166	c91baf49e2a3	20f4188e
+supplementary/heading-5/heading-1/heading-2	heading			40	72549f491714	d5be442d
+supplementary/heading-5/heading-1/heading-2/p-1	text			434	c3e8dfab792e	20f4188e
+supplementary/heading-5/heading-1/heading-2/p-2	text			1243	61e682daeca4	20f4188e
+supplementary/heading-5/heading-1/heading-2/footnote-1	footnote			19	751e0ec7eab9	20f4188e
+supplementary/heading-5/heading-2	heading			29	9115ff4baf68	897a0d6b
+supplementary/heading-5/heading-2/p-1	text			326	7cac95636be4	20f4188e
+supplementary/heading-5/heading-2/footnote-1	footnote			37	e982f5ffd7b1	20f4188e
+supplementary/heading-5/heading-2/p-2	text			527	879ceda71b81	20f4188e
+supplementary/heading-5/heading-2/footnote-2	footnote			211	6fae3631540a	20f4188e
+supplementary/heading-5/heading-2/footnote-3	footnote			255	bce34c6e1529	20f4188e
+supplementary/heading-5/heading-3	heading			31	93140622171e	897a0d6b
+supplementary/heading-5/heading-3/p-1	text			666	8aff3474e2e2	20f4188e
+supplementary/heading-5/heading-3/footnote-1	footnote			449	3b582da9329c	6440d52a
+supplementary/heading-5/heading-4	heading			26	1d2b0dea2e97	d51732e8
+supplementary/heading-5/heading-4/p-1	text			438	e872b616fbdb	6440d52a
+supplementary/heading-5/heading-4/footnote-1	footnote			41	5af69c3d2e17	6440d52a
+supplementary/heading-5/heading-4/p-2	text			953	82d27ad1dd49	6440d52a
+supplementary/heading-5/heading-4/p-3	text			135	d3bebf0d0ed9	6440d52a
+supplementary/heading-5/heading-4/heading-1	heading			14	69a8bec00998	6e3a67b7
+supplementary/heading-5/heading-4/heading-1/p-1	text			30	bf6126379068	6440d52a
+supplementary/heading-5/heading-4/heading-1/p-2	text			696	bfbeb644bc68	6440d52a
+supplementary/heading-5/heading-4/heading-1/footnote-1	footnote			41	5c3905e235c6	6440d52a
+supplementary/heading-5/heading-4/heading-1/p-3	text			25	ac7aafbdd187	6440d52a
+supplementary/heading-5/heading-4/heading-1/footnote-2	footnote			170	15a3d532f608	6440d52a
+supplementary/heading-5/heading-4/heading-1/p-4	text			512	40fecaef91fa	6440d52a
+supplementary/heading-5/heading-4/heading-1/p-5	text			83	62288dfb49e0	6440d52a
+supplementary/heading-5/heading-4/heading-1/footnote-3	footnote			525	475f56591a09	6440d52a
+supplementary/heading-5/heading-4/heading-1/p-6	text			2103	38fe9655d97e	6440d52a
+supplementary/heading-5/heading-4/heading-1/p-7	text			78	23ee24b4b55e	6440d52a
+supplementary/heading-5/heading-4/heading-1/p-8	text			729	6053374d097c	6440d52a
+supplementary/heading-5/heading-4/heading-1/p-9	text			72	a7cf880c2223	6440d52a
+supplementary/heading-5/heading-4/heading-1/p-10	text			373	570019b17169	6440d52a
+supplementary/heading-5/heading-4/heading-1/p-11	text			825	7b76981bfa4f	9b9c075f
+supplementary/heading-5/heading-4/heading-1/p-12	text			743	e26daf8852f7	9b9c075f
+supplementary/heading-5/heading-4/heading-1/p-13	text			216	f53c6ca95702	9b9c075f
+supplementary/heading-5/heading-4/heading-2	heading			32	7175557f5c75	7392e694
+supplementary/heading-5/heading-4/heading-2/p-1	text			30	bf6126379068	9b9c075f
+supplementary/heading-5/heading-4/heading-2/p-2	text			503	ed73379bb1c3	9b9c075f
+supplementary/heading-5/heading-4/heading-2/footnote-1	footnote			213	422f14516a28	9b9c075f
+supplementary/heading-5/heading-4/heading-2/footnote-2	footnote			53	aece24d2a260	9b9c075f
+supplementary/heading-5/heading-4/heading-2/p-3	text			23	a3e1bfdd73c8	9b9c075f
+supplementary/heading-5/heading-4/heading-2/p-4	text			228	406f1b887138	9b9c075f
+supplementary/heading-5/heading-4/heading-2/p-5	text			1006	b201e6542fd9	9b9c075f
+supplementary/heading-5/heading-4/heading-2/p-6	text			71	f67a0e2ff6c4	9b9c075f
+supplementary/heading-5/heading-4/heading-2/footnote-3	footnote			342	7aac2762fe2d	9b9c075f
+supplementary/heading-5/heading-4/heading-2/p-7	text			587	3c041116295d	9b9c075f
+supplementary/heading-5/heading-4/heading-2/p-8	text			79	f149db870863	9b9c075f
+supplementary/heading-5/heading-4/heading-2/p-9	text			71	57f2fae27c2d	9b9c075f
+supplementary/heading-5/heading-4/heading-3	heading			9	e36223cb98a4	7392e694
+supplementary/heading-5/heading-4/heading-3/p-1	text			74	6d135c7cc9bf	9b9c075f
+supplementary/heading-5/heading-4/heading-3/p-2	text			68	1ed2562560c9	9b9c075f
+supplementary/heading-5/heading-4/heading-3/p-3	text			89	fa7e81573616	9b9c075f
+supplementary/heading-5/heading-4/heading-3/p-4	text			83	f5344b01b040	9b9c075f
+supplementary/heading-5/heading-5	heading			27	784da797bae6	f642e46e
+supplementary/heading-5/heading-5/p-1	text			264	4683e0de163d	9b9c075f
+supplementary/heading-5/heading-5/footnote-1	footnote			19	ae1fe8b6a441	9b9c075f
+supplementary/heading-5/heading-5/p-2	text			790	5802d68abcf9	9b9c075f
+supplementary/heading-5/heading-5/footnote-2	footnote			22	90725a7a26c8	9b9c075f
+supplementary/heading-5/heading-5/footnote-3	footnote			19	6ab7d4ae647f	9b9c075f
+supplementary/lstsub-1	list_of_subjects			36	0cda553cc55e	9b9c075f
+supplementary/lstsub-1/p-1	text			622	f5344904dc23	9b9c075f
+supplementary/p-1	text			145	58c9e9638772	219028f9
+supplementary/part-1	part			28	ab4439e0fab1	219028f9
+supplementary/regtext-1	regtext			0	e3b0c44298fc	97cbea23
+supplementary/regtext-1/amdpar-1	amendatory_instruction			69	a363f12cb4eb	41bb9ca3
+supplementary/regtext-1/auth-1	authority			10	d5fe3a32adce	219028f9
+supplementary/regtext-1/auth-1/p-1	text			243	84c4bb016246	219028f9
+supplementary/regtext-2	regtext			0	e3b0c44298fc	97cbea23
+supplementary/regtext-2/amdpar-1	amendatory_instruction			34	a08cde4f1445	37530a3e
+supplementary/regtext-2/amdpar-2	amendatory_instruction			41	1eed03bf981e	e7829010
+supplementary/regtext-2/amdpar-3	amendatory_instruction			34	e85b3eabe893	6d671de1
+supplementary/regtext-2/amdpar-4	amendatory_instruction			53	aaa85913e43b	75c0c0ca
+supplementary/regtext-2/amdpar-5	amendatory_instruction			31	f354b6d0c4ab	df4b64e5
+supplementary/regtext-2/amdpar-6	amendatory_instruction			79	fb52e270ffbd	db2a1280
+supplementary/regtext-2/amdpar-7	amendatory_instruction			47	8476f3ef1d65	5d508f3f
+supplementary/regtext-2/amdpar-8	amendatory_instruction			34	4036e0e5365f	58216699
+supplementary/regtext-2/amdpar-9	amendatory_instruction			29	9400221fd2f0	fa5cd5b5
+supplementary/regtext-2/amdpar-10	amendatory_instruction			33	1fe845d33674	57505759
+supplementary/regtext-2/amdpar-11	amendatory_instruction			32	d87618ddb36f	ab917797
+supplementary/regtext-2/amdpar-12	amendatory_instruction			31	383b93b6b1e5	61832741
+supplementary/regtext-2/amdpar-13	amendatory_instruction			69	8bdb8ed596ba	4dbaddf2
+supplementary/regtext-2/p-1	text			45	ccc8b343b0e3	219028f9
+supplementary/regtext-2/sec-1010.380	section			55	6e74b03bb402	e43d6936
+supplementary/regtext-2/sec-1010.380/a	paragraph	(a)		5	109510644bb4	0b1b327f
+supplementary/regtext-2/sec-1010.380/a/1	paragraph	(1)		5	109510644bb4	0b1b327f
+supplementary/regtext-2/sec-1010.380/a/1/i	paragraph	(i)		420	8a414a86f0c7	219028f9
+supplementary/regtext-2/sec-1010.380/a/1/ii	paragraph	(ii)		114	59685379bb4f	219028f9
+supplementary/regtext-2/sec-1010.380/a/1/ii/elision-1	elision			0	e3b0c44298fc	219028f9
+supplementary/regtext-2/sec-1010.380/a/2	paragraph	(2)		5	109510644bb4	0b1b327f
+supplementary/regtext-2/sec-1010.380/a/2/vi	paragraph	(vi)		110	4bb1a5f7acd5	219028f9
+supplementary/regtext-2/sec-1010.380/a/3	paragraph	(3)		0	e3b0c44298fc	219028f9
+supplementary/regtext-2/sec-1010.380/a/3/i	paragraph	(i)		5	109510644bb4	0b1b327f
+supplementary/regtext-2/sec-1010.380/a/3/ii	paragraph	(ii)		97	35329b33d904	219028f9
+supplementary/regtext-2/sec-1010.380/a/3/ii/elision-1	elision			0	e3b0c44298fc	219028f9
+supplementary/regtext-2/sec-1010.380/b	paragraph	(b)		5	109510644bb4	0b1b327f
+supplementary/regtext-2/sec-1010.380/b/1	paragraph	(1)		5	109510644bb4	0b1b327f
+supplementary/regtext-2/sec-1010.380/b/1/i	paragraph	(i)		5	109510644bb4	0b1b327f
+supplementary/regtext-2/sec-1010.380/b/1/i/D	paragraph	(D)		63	a082e57116b8	219028f9
+supplementary/regtext-2/sec-1010.380/b/1/i/E	paragraph	(E)		81	a071ac611544	219028f9
+supplementary/regtext-2/sec-1010.380/b/1/i/F	paragraph	(F)		301	5423992bb183	219028f9
+supplementary/regtext-2/sec-1010.380/b/1/i/F/elision-1	elision			0	e3b0c44298fc	219028f9
+supplementary/regtext-2/sec-1010.380/b/2	paragraph	(2)		5	109510644bb4	0b1b327f
+supplementary/regtext-2/sec-1010.380/b/2/iii	paragraph	(iii)	Foreign pooled investment vehicle	833	a6cf5d98812a	219028f9
+supplementary/regtext-2/sec-1010.380/b/2/iii/elision-1	elision			0	e3b0c44298fc	219028f9
+supplementary/regtext-2/sec-1010.380/c	paragraph	(c)	Reporting company	18	ca7c3cf576fb	219028f9
+supplementary/regtext-2/sec-1010.380/c/1	paragraph	(1)	Definition of reporting company	98	2df35349cf18	219028f9
+supplementary/regtext-2/sec-1010.380/c/1/i	paragraph	(i)		10	917020704bc0	219028f9
+supplementary/regtext-2/sec-1010.380/c/1/ii	paragraph	(ii)		19	fc0c0a199211	219028f9
+supplementary/regtext-2/sec-1010.380/c/1/ii/A	paragraph	(A)		58	afe674867666	219028f9
+supplementary/regtext-2/sec-1010.380/c/1/ii/B	paragraph	(B)		46	e9ff87aad3c5	219028f9
+supplementary/regtext-2/sec-1010.380/c/1/ii/C	paragraph	(C)		182	4a76b1389ffb	219028f9
+supplementary/regtext-2/sec-1010.380/c/2	paragraph	(2)		5	109510644bb4	0b1b327f
+supplementary/regtext-2/sec-1010.380/c/2/xxiv	paragraph	(xxiv)	Domestic entity	36	696bdbca70a0	219028f9
+supplementary/regtext-2/sec-1010.380/c/2/xxiv/A	paragraph	(A)		62	7008b91bc410	219028f9
+supplementary/regtext-2/sec-1010.380/c/2/xxiv/B	paragraph	(B)		125	97dd1509c5d3	219028f9
+supplementary/regtext-2/sec-1010.380/d	paragraph	(d)		5	109510644bb4	0b1b327f
+supplementary/regtext-2/sec-1010.380/d/3	paragraph	(3)		5	109510644bb4	0b1b327f
+supplementary/regtext-2/sec-1010.380/d/3/i	paragraph	(i)		285	452350a9ab6d	219028f9
+supplementary/regtext-2/sec-1010.380/d/3/i/elision-1	elision			0	e3b0c44298fc	219028f9
+supplementary/regtext-2/sec-1010.380/d/4	paragraph	(4)	Exemptions	11	d04deb0a2816	219028f9
+supplementary/regtext-2/sec-1010.380/d/4/i	paragraph	(i)		189	aef0da767bc5	219028f9
+supplementary/regtext-2/sec-1010.380/d/4/ii	paragraph	(ii)		210	527f98962b57	219028f9
+supplementary/regtext-2/sec-1010.380/e	paragraph	(e)		5	109510644bb4	0b1b327f
+supplementary/regtext-2/sec-1010.380/e/1	paragraph	(1)		10	917020704bc0	219028f9
+supplementary/regtext-2/sec-1010.380/e/2	paragraph	(2)		147	30b7f7d1d0a3	219028f9
+supplementary/regtext-2/sec-1010.380/e/3	paragraph	(3)		155	6abf54421337	219028f9
+supplementary/regtext-2/sec-1010.380/elision-1	elision			0	e3b0c44298fc	219028f9
+supplementary/signature-1	signature			64	f7eec0cc9115	219028f9
+trailer-1	trailer			43	320f09de6cc4	219028f9
+trailer-2	trailer			22	766d70264366	219028f9

@@ -34,7 +34,11 @@ SECTION_TEXTS = (
     ("1010.715", "2016-12-23"),
     ("1010.821", "2016-12-23"),
 )
-FR_TEXTS = ("2025-05199", "2026-16576")
+# Federal Register texts, chosen for the document parser: the BOI interim final rule and final rule
+# (REGTEXT, amendatory instructions, elision stars, tables), a correction (a table and stars in a
+# tiny document), a proposed rule with no regulatory text, a 2004 rule with an appendix, and a
+# 2016 proposed rule whose amendments sit straight in the supplementary information.
+FR_TEXTS = ("2025-05199", "2026-16576", "C1-2019-21156", "2022-02593", "04-27739", "2016-04880")
 
 
 def fixture_name(url: str) -> str | None:

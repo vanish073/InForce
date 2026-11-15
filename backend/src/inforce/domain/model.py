@@ -7,20 +7,25 @@ from enum import StrEnum
 
 
 class DocKind(StrEnum):
-    CIRCULAR = "circular"
-    MASTER_DIRECTION = "master_direction"
-    MASTER_CIRCULAR = "master_circular"
-    AMENDMENT = "amendment"
-    NOTIFICATION = "notification"
-    WITHDRAWAL_NOTICE = "withdrawal_notice"
+    """What a document in the corpus is (``documents.kind``, DESIGN §5)."""
+
+    SECTION = "section"  # one eCFR section as it stood from a version date
+    RULE = "rule"  # Federal Register final rule
+    INTERIM_FINAL_RULE = "interim_final_rule"
+    PROPOSED_RULE = "proposed_rule"  # never in force: a decoy for a plain retriever
+    ORDER = "order"  # special measures, geographic targeting orders
+    CORRECTION = "correction"
+    NOTICE = "notice"
 
 
 class EffectiveBasis(StrEnum):
     """How a document's effective date was established."""
 
-    STATED = "stated"  # "shall come into force on ...", "with effect from ..."
-    IMMEDIATE = "immediate_effect"  # "with immediate effect": the issue date, stated explicitly
+    STATED = "stated"  # the document's DATES statement: "This rule is effective March 26, 2025."
+    IMMEDIATE = "immediate_effect"  # "effective immediately": the publication date, stated
     DEFAULTED = "defaulted_to_issue_date"  # nothing stated; lower confidence, flagged for review
+    ECFR_VERSION_DATE = "ecfr_version_date"  # an eCFR section version: the version's own date
+    FR_EFFECTIVE_ON = "fr_effective_on"  # the Federal Register API's ``effective_on`` field
 
 
 class EdgeType(StrEnum):
@@ -67,7 +72,10 @@ _PATH_MARK = "#"
 
 @dataclass(frozen=True, slots=True)
 class ClauseRef:
-    """A whole document (``path is None``) or one clause in it, e.g. ``rbi:X#4.1(a)``."""
+    """A whole document (``path is None``) or one clause in it.
+
+    Example: ``ecfr:31/1010.380@2024-01-01#a/1/i``.
+    """
 
     doc_id: str
     path: str | None = None

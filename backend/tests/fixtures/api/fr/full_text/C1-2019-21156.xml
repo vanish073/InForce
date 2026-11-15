@@ -1,0 +1,36 @@
+<RULE>
+            <PREAMB>
+                <AGENCY TYPE="N">DEPARTMENT OF THE TREASURY</AGENCY>
+                <SUBAGY>Financial Crimes Enforcement Network</SUBAGY>
+                <CFR>31 CFR Parts 1010</CFR>
+                <SUBJECT>Financial Crimes Enforcement Network; Inflation Adjustment of Civil Monetary Penalties; Correction</SUBJECT>
+                <HD SOURCE="HD2">Correction</HD>
+                <P>In rule document 2019-21156 beginning on page 51973 in the issue of Tuesday, October 1, 2019, make the following correction:</P>
+                <SECTION>
+                    <SECTNO>§ 1010.821 </SECTNO>
+                    <SUBJECT>[Corrected]</SUBJECT>
+                </SECTION>
+                <REGTEXT TITLE="31" PART="1010">
+                    <AMDPAR>On page 51974, Table 1 should read as follows:</AMDPAR>
+                    <GPOTABLE COLS="5" OPTS="L1,i1" CDEF="s50,r50,r50,r50,r50">
+                        <TTITLE>Table 1 of § 1010.821—Penalty Adjustment Table</TTITLE>
+                        <BOXHD>
+                            <CHED H="1">U.S. Code citation</CHED>
+                            <CHED H="1">Civil monetary penalty description</CHED>
+                            <CHED H="1">Penalties as last amended by statute</CHED>
+                            <CHED H="1">New maximum penalty amounts or range of minimum and maximum penalty amounts for penalties assessed after 1/15/2017 but before 3/19/2018</CHED>
+                            <CHED H="1">New maximum penalty amounts or range of minimum and maximum penalty amounts for penalties assessed after 3/18/2018</CHED>
+                        </BOXHD>
+                        <ROW>
+                            <ENT I="22"> </ENT>
+                        </ROW>
+                        <ROW>
+                            <ENT I="28">*         *         *         *         *         *         *</ENT>
+                        </ROW>
+                    </GPOTABLE>
+                    <STARS/>
+                </REGTEXT>
+            </PREAMB>
+            <FRDOC>[FR Doc. C1-2019-21156 Filed 10-3-19; 8:45 am]</FRDOC>
+            <BILCOD> BILLING CODE 1505-01-D</BILCOD>
+        </RULE>

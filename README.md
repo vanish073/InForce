@@ -69,7 +69,7 @@ is measured. It is generated from eval reports, never typed by hand.
 
 ## Developing
 
-Requirements: [uv](https://docs.astral.sh/uv/), Docker (for MongoDB, from Shift 04), Node 20+
+Requirements: [uv](https://docs.astral.sh/uv/), Docker (for MongoDB), Node 20+
 (for the workbench, from Shift 05).
 
 ```bash
@@ -77,7 +77,11 @@ make setup         # install the backend toolchain
 make check         # lint, strict type check, tests (what CI runs; fully offline)
 make ingest        # fetch the corpus from the eCFR and Federal Register APIs into ./data
 make ground-truth  # verify the frozen eCFR ground truth offline
-make mongo-up      # MongoDB single-node replica set on localhost:27017 (from Shift 04)
+make parse         # parse every stored text and check that no character is lost
+make report        # write the parse-quality report to eval/parse_quality/
+make mongo-up      # MongoDB single-node replica set on localhost:27017
+make load          # load documents, clause trees and the fetch log into MongoDB (idempotent)
+make test-mongo    # the test suite including the MongoDB tests
 ```
 
 ## Repository layout
@@ -85,6 +89,6 @@ make mongo-up      # MongoDB single-node replica set on localhost:27017 (from Sh
 ```
 backend/   Python package `inforce` (domain core, ingest, parser, graph, tools, agent, eval, API)
 web/       React + TypeScript workbench (from Shift 05)
-eval/      gold tasks, frozen ground truth, committed baselines
+eval/      gold tasks, frozen ground truth, parse-quality report, committed baselines
 docs/      design, evaluation, decisions, sources, roadmap
 ```

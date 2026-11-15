@@ -34,6 +34,9 @@ class BlockKind(StrEnum):
     CITATION = "citation"
     AMENDMENT_LINK = "amendment_link"
     APPROVAL = "approval"
+    ELISION = "elision"  # Federal Register <STARS/>: paragraphs left out of an amendment
+    HEADING = "heading"  # a heading inside a section (Federal Register <HD>)
+    TRAILER = "trailer"  # page furniture inside a quoted section (Federal Register <BILCOD>)
     OTHER = "other"
 
 

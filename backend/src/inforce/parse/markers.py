@@ -30,6 +30,7 @@ from enum import IntEnum
 ITALIC_OPEN = "\x02"
 ITALIC_CLOSE = "\x03"
 MAX_LEADING_MARKERS = 4
+MAX_HEADING = 300  # characters; the longest italic heading in the corpus has 210
 
 
 class Level(IntEnum):
@@ -62,24 +63,32 @@ class MarkerToken:
 
 _ROMAN = re.compile(r"m{0,3}(cm|cd|d?c{0,3})(xc|xl|l?x{0,3})(ix|iv|v?i{0,3})")
 _ROMAN_VALUES = {"i": 1, "v": 5, "x": 10, "l": 50, "c": 100, "d": 500, "m": 1000}
-# One leading marker: "(", optional italic open, label, optional italic close, ")".
-# The label is captured greedily but bounded; the closing parenthesis may be missing only when
-# the label was italic and is followed by whitespace (the observed typo, SOURCES.md §2.2).
+# One leading marker: "(", optional italic open, label, optional italic close, ")". The italic
+# run may also enclose the parentheses, as the Federal Register prints them: "*(1)*" (eCFR's
+# "(*1*)"). The label is captured greedily but bounded; the closing parenthesis may be missing
+# only when the label was italic and is followed by whitespace (the observed typo, SOURCES.md
+# §2.2).
 _MARKER = re.compile(
-    rf"\((?P<io>{ITALIC_OPEN})?(?P<label>[0-9]{{1,3}}|[a-z]{{1,7}}|[A-Z]{{1,3}})"
-    rf"(?P<ic>{ITALIC_CLOSE})?(?P<close>\))?"
+    rf"(?P<wo>{ITALIC_OPEN})?\((?P<io>{ITALIC_OPEN})?"
+    rf"(?P<label>[0-9]{{1,3}}|[a-z]{{1,7}}|[A-Z]{{1,3}})"
+    rf"(?P<ic>{ITALIC_CLOSE})?(?P<close>\))?(?P<wc>{ITALIC_CLOSE})?"
 )
+# Where a following marker may start: "(" or an italic run enclosing it.
+_NEXT_MARKER = re.compile(rf"{ITALIC_OPEN}?\(")
 
 
-# An italic heading between two markers. Three drafting styles occur in the corpus:
+# An italic heading between two markers. These drafting styles occur in the corpus:
 #   "(h) *Exemptions.* (1) Covered ..."          heading ends in "." or ":", then whitespace
 #   "(2) *Check casher*—(i) *In general.* ..."   an em dash (optionally spaced)
 #   "(a) *Customer Identification Program ...* - (1)"   a spaced hyphen
+# and two Federal Register styles, the em dash or the period outside or inside the italic run:
+#   "(a) *Reports required; timing of reports—*(1)"     "(1) *Recordkeeping requirements*. (i)"
 # The marker after the heading must still lex, otherwise the lexer stops before the heading.
 HEADING_SEPARATOR = r"[.:]?(?:\s*\u2014\s*|\s+-\s+)"
 _HEADING_BETWEEN = re.compile(
-    rf"\s+{ITALIC_OPEN}[^{ITALIC_OPEN}{ITALIC_CLOSE}]{{1,200}}{ITALIC_CLOSE}"
-    rf"(?:(?<=[.:]{ITALIC_CLOSE})\s+|{HEADING_SEPARATOR})(?=\()"
+    rf"\s*{ITALIC_OPEN}[^{ITALIC_OPEN}{ITALIC_CLOSE}]{{1,{MAX_HEADING}}}{ITALIC_CLOSE}"
+    rf"(?:(?<=[.:]{ITALIC_CLOSE})\s+|(?<=\u2014{ITALIC_CLOSE})\s*|[.:]\s+|{HEADING_SEPARATOR})"
+    rf"(?={ITALIC_OPEN}?\()"
 )
 
 # A lead-in ending in a colon or an em dash before the first child:
@@ -89,7 +98,8 @@ _HEADING_BETWEEN = re.compile(
 # value ("1", "i", "a" or "A", optionally italic), so punctuation inside running text cannot open
 # a clause by accident. On the 2026-11-13 corpus this matches exactly two paragraphs, both real.
 _LEAD_IN = re.compile(
-    rf"\s+[^()]{{1,160}}?(?::\s+|\u2014\s*)(?=\({ITALIC_OPEN}?(?:1|i|a|A){ITALIC_CLOSE}?\))"
+    rf"\s+[^()]{{1,160}}?(?::\s+|\u2014\s*)"
+    rf"(?={ITALIC_OPEN}?\({ITALIC_OPEN}?(?:1|i|a|A){ITALIC_CLOSE}?\))"
 )
 
 
@@ -154,14 +164,28 @@ def lex_leading_markers(marked: str) -> tuple[list[MarkerToken], int]:
         if match is None:
             break
         italic_open, italic_close = bool(match.group("io")), bool(match.group("ic"))
+        wrapped_open, wrapped_close = bool(match.group("wo")), bool(match.group("wc"))
+        closed = match.group("close") is not None
         if italic_open != italic_close:
             break  # half-italic label: not a marker we understand
-        closed = match.group("close") is not None
+        if wrapped_open and (italic_open or not closed):
+            break  # "*(*1*)*" or "*(1*": not a style that occurs
+        if wrapped_close and not wrapped_open:
+            break
+        # "*(3) A* non-expired ...": an italic run that starts at the marker and runs on into the
+        # text (a typesetting slip). The marker is italic; the rest of the run stays in the text.
+        runs_on = wrapped_open and not wrapped_close
+        italic = italic_open or wrapped_open
         end = match.end()
         follower = marked[end : end + 1]
         if not closed and not (italic_open and follower.isspace()):
             break
-        if closed and follower and not (follower.isspace() or follower == "("):
+        # A closed marker is followed by whitespace, the next marker, or an italic run: the
+        # Federal Register sometimes puts the space inside the run ("(1)*_Residential ...*") or
+        # leaves it out ("(a)*Definitions.*"), and the marker still opens the paragraph.
+        if closed and follower and not (follower.isspace() or follower in ("(", ITALIC_OPEN)):
+            break
+        if runs_on and not follower.isspace():
             break
         label = match.group("label")
         plain_start = len(strip_sentinels(marked[:position]))
@@ -170,8 +194,8 @@ def lex_leading_markers(marked: str) -> tuple[list[MarkerToken], int]:
             MarkerToken(
                 raw=raw,
                 value=label,
-                italic=italic_open,
-                readings=readings_for(label, italic=italic_open),
+                italic=italic,
+                readings=readings_for(label, italic=italic),
                 unclosed=not closed,
                 start=plain_start,
                 end=plain_start + len(raw),
@@ -181,12 +205,12 @@ def lex_leading_markers(marked: str) -> tuple[list[MarkerToken], int]:
         )
         rest = end
         position = end
-        if marked.startswith(" (", position):
+        if marked.startswith(" ", position) and _NEXT_MARKER.match(marked, position + 1):
             position += 1  # one space may separate consecutive markers
         elif (heading := _HEADING_BETWEEN.match(marked, position)) is not None:
             position = heading.end()  # "(h) *Exemptions.* (1) ...": a heading between markers
         elif (lead_in := _LEAD_IN.match(marked, position)) is not None:
             position = lead_in.end()  # "(e) *Term* means: (1) ...": a lead-in to the first child
-        if not marked.startswith("(", position):
+        if not _NEXT_MARKER.match(marked, position):
             break
     return tokens, rest

@@ -6,6 +6,7 @@ requires-python = ">=3.12"
 # The domain core is standard library only (ADR-005). Later shifts add runtime dependencies here.
 dependencies = [
     "httpx>=0.28",
+    "pymongo>=4.10",
 ]
 
 [project.scripts]

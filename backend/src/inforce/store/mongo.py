@@ -1,0 +1,139 @@
+"""The MongoDB store (DESIGN §5, ADR-009), with the write semantics of ``store.base``.
+
+Rows are written with ``UpdateOne(..., upsert=True)``: ``$set`` for the fields the loader owns,
+``$setOnInsert`` for fields later stages own. MongoDB skips a ``$set`` that changes nothing, so
+``modified_count`` counts real changes and a reload reports every row unchanged.
+
+A document's clauses are replaced stale-rows-first (see ``store.base``). This is not one
+transaction: a load killed midway can leave one document's clauses half replaced, and the next
+load converges, because every write is idempotent and the clause set is recomputed from the text.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Iterable, Mapping, Sequence
+from typing import Any
+
+from pymongo import ASCENDING, DESCENDING, MongoClient, UpdateOne
+from pymongo.database import Database
+from pymongo.errors import BulkWriteError, PyMongoError
+
+from inforce.store.base import DuplicateKeyError, Record, WriteStats, snapshot_hash
+from inforce.store.schema import CLAUSE_VERSIONS, COLLECTIONS, DOCUMENTS, INDEXES
+
+DEFAULT_URI = "mongodb://localhost:27017/inforce?replicaSet=rs0&directConnection=true"
+DEFAULT_DATABASE = "inforce"
+_BATCH = 1000
+
+
+class StoreUnavailableError(RuntimeError):
+    """MongoDB could not be reached (not running, wrong URI)."""
+
+
+def connect(uri: str, *, database: str | None = None, timeout_ms: int = 5000) -> MongoStore:
+    """Connect and check the server answers; the database comes from the URI unless given."""
+    client: MongoClient[Record] = MongoClient(
+        uri, serverSelectionTimeoutMS=timeout_ms, tz_aware=True
+    )
+    try:
+        client.admin.command("ping")
+    except PyMongoError as error:
+        client.close()
+        raise StoreUnavailableError(f"cannot reach MongoDB at {uri}: {error}") from error
+    db = client[database] if database else client.get_default_database(DEFAULT_DATABASE)
+    return MongoStore(client, db)
+
+
+def _update(row: Mapping[str, Any], on_insert: Mapping[str, Any] | None) -> UpdateOne:
+    fields = {k: v for k, v in row.items() if k != "_id"}
+    update: dict[str, Any] = {"$set": fields}
+    insert_only = {k: v for k, v in (on_insert or {}).items() if k not in fields}
+    if insert_only:
+        update["$setOnInsert"] = insert_only
+    return UpdateOne({"_id": row["_id"]}, update, upsert=True)
+
+
+class MongoStore:
+    def __init__(self, client: MongoClient[Record], db: Database[Record]) -> None:
+        self.client = client
+        self.db = db
+
+    def close(self) -> None:
+        self.client.close()
+
+    def __enter__(self) -> MongoStore:
+        return self
+
+    def __exit__(self, *exc: object) -> None:
+        self.close()
+
+    def ensure_indexes(self) -> None:
+        for name in COLLECTIONS:
+            for index in INDEXES[name]:
+                keys = [(f, ASCENDING if d == 1 else DESCENDING) for f, d in index.keys]
+                self.db[name].create_index(keys, name=index.name, unique=index.unique)
+
+    def upsert(
+        self,
+        collection: str,
+        rows: Sequence[Mapping[str, Any]],
+        on_insert: Mapping[str, Any] | None = None,
+    ) -> WriteStats:
+        stats = WriteStats()
+        for start in range(0, len(rows), _BATCH):
+            batch = rows[start : start + _BATCH]
+            for row in batch:
+                if not isinstance(row.get("_id"), str) or not row["_id"]:
+                    raise ValueError("every row needs a non-empty string _id")
+            try:
+                result = self.db[collection].bulk_write([_update(r, on_insert) for r in batch])
+            except BulkWriteError as error:
+                codes = {e.get("code") for e in error.details.get("writeErrors", [])}
+                if 11000 in codes:  # duplicate key: the same error the in-memory store raises
+                    raise DuplicateKeyError(f"{collection}: {error.details}") from error
+                raise
+            stats.inserted += result.upserted_count
+            stats.updated += result.modified_count
+            stats.unchanged += result.matched_count - result.modified_count
+        return stats
+
+    def replace_clauses(
+        self, doc_id: str, rows: Sequence[Mapping[str, Any]], on_insert: Mapping[str, Any]
+    ) -> WriteStats:
+        if any(row.get("doc_id") != doc_id for row in rows):
+            raise ValueError(f"every clause row must belong to {doc_id}")
+        keep = [row["_id"] for row in rows]
+        deleted = self.db[CLAUSE_VERSIONS].delete_many({"doc_id": doc_id, "_id": {"$nin": keep}})
+        stats = self.upsert(CLAUSE_VERSIONS, rows, on_insert)
+        stats.deleted += deleted.deleted_count
+        return stats
+
+    def delete_documents(self, doc_ids: Iterable[str]) -> WriteStats:
+        ids = sorted(set(doc_ids))
+        stats = WriteStats()
+        if ids:
+            clauses = self.db[CLAUSE_VERSIONS].delete_many({"doc_id": {"$in": ids}})
+            documents = self.db[DOCUMENTS].delete_many({"_id": {"$in": ids}})
+            stats.deleted = clauses.deleted_count + documents.deleted_count
+        return stats
+
+    def ids(self, collection: str) -> set[str]:
+        return {str(row["_id"]) for row in self.db[collection].find({}, {"_id": 1})}
+
+    def get(self, collection: str, row_id: str) -> Record | None:
+        return self.db[collection].find_one({"_id": row_id})
+
+    def find(self, collection: str, query: Mapping[str, Any]) -> list[Record]:
+        return list(self.db[collection].find(dict(query)).sort("_id", ASCENDING))
+
+    def count(self, collection: str) -> int:
+        return self.db[collection].count_documents({})
+
+    def snapshot(self) -> dict[str, str]:
+        return {
+            name: snapshot_hash(self.db[name].find({}).sort("_id", ASCENDING))
+            for name in COLLECTIONS
+        }
+
+    def index_names(self, collection: str) -> set[str]:
+        return set(self.db[collection].index_information())

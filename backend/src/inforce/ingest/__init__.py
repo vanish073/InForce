@@ -1,1 +1,2 @@
-"""Ingest: polite fetching, the content-addressed raw store, and RBI source adapters."""
+"""Ingest: polite fetching, the content-addressed raw store, and the eCFR and Federal Register
+adapters."""

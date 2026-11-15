@@ -1,0 +1,108 @@
+"""The ``inforce parse | load | report`` commands on the offline corpus."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+
+from inforce import cli
+from inforce.store import mongo
+from inforce.store.base import MemoryStore
+from inforce.store.schema import DOCUMENTS
+
+
+def test_parse_checks_every_text(fixture_corpus: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    assert cli.main(["parse", "--data-dir", str(fixture_corpus)]) == 0
+    out = capsys.readouterr().out
+    assert "texts parsed:   482 ({'ecfr_section_version': 342, 'fr_document': 140})" in out
+    assert "without text:   21" in out
+    assert "FAILED" not in out
+    assert "TEXT LOST" not in out
+
+
+def test_parse_shows_one_tree(fixture_corpus: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    doc = "ecfr:31/1010.230@2016-12-23"
+    assert cli.main(["parse", "--data-dir", str(fixture_corpus), "--doc", doc, "--show"]) == 0
+    out = capsys.readouterr().out
+    assert f"== {doc}" in out
+    assert "  b/1 [paragraph] (1) " in out
+    assert "texts parsed:   1 " in out
+
+
+def test_parse_rejects_an_unknown_id(
+    fixture_corpus: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert cli.main(["parse", "--data-dir", str(fixture_corpus), "--doc", "fr:nope"]) == 2
+    assert "not in the catalog: fr:nope" in capsys.readouterr().err
+
+
+def test_report_writes_json_and_markdown(fixture_corpus: Path, tmp_path: Path) -> None:
+    out = tmp_path / "report"
+    assert cli.main(["report", "--data-dir", str(fixture_corpus), "--out", str(out)]) == 0
+    report = json.loads((out / "report.json").read_text(encoding="utf-8"))
+    assert report["corpus"]["manifest_records"] == 503
+    assert report["corpus"]["without_text"] == 21
+    assert report["corpus"]["ecfr_up_to_date_as_of"] == "2026-11-10"
+    assert report["summary"]["passed"] is True
+    assert report["summary"]["documents"] == 482
+    assert "# Parse quality report" in (out / "report.md").read_text(encoding="utf-8")
+    # Deterministic: a second run writes the same bytes.
+    first = (out / "report.json").read_bytes()
+    assert cli.main(["report", "--data-dir", str(fixture_corpus), "--out", str(out)]) == 0
+    assert (out / "report.json").read_bytes() == first
+
+
+def test_load_without_a_database_explains_how_to_start_one(
+    fixture_corpus: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    def unavailable(uri: str, **_: object) -> mongo.MongoStore:
+        raise mongo.StoreUnavailableError(f"cannot reach MongoDB at {uri}: refused")
+
+    monkeypatch.setattr(mongo, "connect", unavailable)
+    code = cli.main(["load", "--data-dir", str(fixture_corpus), "--mongodb-uri", "mongodb://x"])
+    assert code == 2
+    assert "make mongo-up" in capsys.readouterr().err
+
+
+class _ClosableMemoryStore(MemoryStore):
+    """A MemoryStore with the context-manager surface ``load`` uses on a MongoStore."""
+
+    class _Db:
+        name = "memory"
+
+    db = _Db()
+
+    def __enter__(self) -> _ClosableMemoryStore:
+        return self
+
+    def __exit__(self, *exc: object) -> None:
+        return None
+
+
+def test_load_reports_a_second_run_as_unchanged(
+    fixture_corpus: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    store = _ClosableMemoryStore()
+    monkeypatch.setattr(mongo, "connect", lambda uri, **_: store)
+    assert cli.main(["load", "--data-dir", str(fixture_corpus)]) == 0
+    assert "documents:      503 inserted" in capsys.readouterr().out
+    assert cli.main(["load", "--data-dir", str(fixture_corpus)]) == 0
+    out = capsys.readouterr().out
+    assert "changed rows:   0" in out
+    assert store.count(DOCUMENTS) == 503
+
+
+def test_load_into_mongodb(
+    fixture_corpus: Path,
+    mongo_store: mongo.MongoStore,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    monkeypatch.setattr(mongo, "connect", lambda uri, **_: mongo_store)
+    mongo_store.close = lambda: None  # type: ignore[method-assign]  # the fixture closes it
+    assert cli.main(["load", "--data-dir", str(fixture_corpus)]) == 0
+    assert cli.main(["load", "--data-dir", str(fixture_corpus)]) == 0
+    assert "changed rows:   0" in capsys.readouterr().out
+    assert mongo_store.count(DOCUMENTS) == 503

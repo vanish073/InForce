@@ -1,0 +1,50 @@
+"""Collection names and index definitions (DESIGN §5), as plain data.
+
+Both stores read these: ``MongoStore`` creates the indexes, ``MemoryStore`` enforces the unique
+ones, so a test against the in-memory store catches a duplicate the real database would reject.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+DOCUMENTS = "documents"
+CLAUSE_VERSIONS = "clause_versions"
+FETCH_LOG = "fetch_log"
+COLLECTIONS = (DOCUMENTS, CLAUSE_VERSIONS, FETCH_LOG)
+
+
+@dataclass(frozen=True, slots=True)
+class Index:
+    name: str
+    keys: tuple[tuple[str, int], ...]  # (field, 1 ascending | -1 descending)
+    unique: bool = False
+
+    @property
+    def fields(self) -> tuple[str, ...]:
+        return tuple(field for field, _ in self.keys)
+
+
+INDEXES: dict[str, tuple[Index, ...]] = {
+    DOCUMENTS: (
+        Index("source_kind_kind", (("source_kind", 1), ("kind", 1))),
+        Index("citation", (("citation", 1),)),
+        # The versions of one section (or one Federal Register document) in time order.
+        Index("lineage_effective", (("lineage_id", 1), ("effective_from", 1))),
+        Index("published_on", (("published_on", 1),)),
+        Index("cfr_part", (("cfr_refs.part", 1),)),
+    ),
+    CLAUSE_VERSIONS: (
+        # One row per path in a document. Paging reads a document's clauses in `order`; that
+        # index is not unique because a reload may shift orders while rows are being replaced.
+        Index("doc_path", (("doc_id", 1), ("path", 1)), unique=True),
+        Index("doc_order", (("doc_id", 1), ("order", 1))),
+        Index("lineage", (("lineage_id", 1),)),
+        Index("text_sha", (("text_sha", 1),)),
+        Index("first_recorded_at", (("first_recorded_at", 1),)),
+    ),
+    FETCH_LOG: (
+        Index("url_started", (("url", 1), ("started_at", 1))),
+        Index("sha256", (("sha256", 1),)),
+    ),
+}

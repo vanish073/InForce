@@ -23,12 +23,15 @@ up in exactly one clause, in document order (the "no text lost" property, tested
 
 from __future__ import annotations
 
+import hashlib
+import json
 import re
 from collections.abc import Iterator
 from dataclasses import dataclass, field
 from enum import StrEnum
 from typing import Any
 
+from inforce.domain.ids import text_sha
 from inforce.parse.ecfr_xml import (
     BlockKind,
     SectionXml,
@@ -38,8 +41,11 @@ from inforce.parse.ecfr_xml import (
 from inforce.parse.markers import (
     ITALIC_CLOSE,
     ITALIC_OPEN,
+    MAX_HEADING,
+    Level,
     MarkerToken,
     lex_leading_markers,
+    readings_for,
     strip_sentinels,
 )
 
@@ -51,6 +57,7 @@ W_DUPLICATE = 3
 W_GAP = 2
 W_UNCLOSED = 1
 W_INLINE = 1
+W_STYLE_SLIP = 1  # a marker set in the wrong type: roman "(1)" for italic "(1)", or the reverse
 
 
 class ClauseKind(StrEnum):
@@ -66,6 +73,25 @@ class ClauseKind(StrEnum):
     CITATION = "citation"
     AMENDMENT_LINK = "amendment_link"
     APPROVAL = "approval"
+    ELISION = "elision"
+    HEADING = "heading"
+    TRAILER = "trailer"  # page furniture: "[FR Doc. ...]", billing code
+    # Federal Register documents (parse.fr_xml)
+    DOCUMENT = "document"
+    PREAMBLE = "preamble"
+    PREAMBLE_PART = "preamble_part"  # agency, action, summary, dates, addresses, contact
+    FRONT_MATTER = "front_matter"  # agency name, CFR parts, RIN, subject
+    SUPPLEMENTARY = "supplementary"
+    LIST_OF_SUBJECTS = "list_of_subjects"
+    REGTEXT = "regtext"
+    CHAPTER = "chapter"
+    PART = "part"
+    SUBPART = "subpart"
+    AMENDATORY_INSTRUCTION = "amendatory_instruction"
+    AUTHORITY = "authority"
+    APPENDIX = "appendix"
+    SIGNATURE = "signature"
+    CONTENTS = "contents"
     OTHER = "other"
 
 
@@ -79,6 +105,9 @@ _KIND_FOR_BLOCK = {
     BlockKind.CITATION: ClauseKind.CITATION,
     BlockKind.AMENDMENT_LINK: ClauseKind.AMENDMENT_LINK,
     BlockKind.APPROVAL: ClauseKind.APPROVAL,
+    BlockKind.ELISION: ClauseKind.ELISION,
+    BlockKind.HEADING: ClauseKind.HEADING,
+    BlockKind.TRAILER: ClauseKind.TRAILER,
     BlockKind.OTHER: ClauseKind.OTHER,
 }
 
@@ -186,9 +215,35 @@ class Step:
     """What the parser decided for one marked paragraph."""
 
     move: str  # sibling | child | gap | duplicate | text
-    reading: int  # index into the first token's readings (-1 for text)
-    opened: int  # how many leading tokens became clauses (0 for text)
+    levels: tuple[tuple[int, int], ...]  # (level, ordinal) of each opened marker; () for text
     anomalies: tuple[str, ...]
+
+    @property
+    def opened(self) -> int:
+        return len(self.levels)
+
+
+def _readings(token: MarkerToken) -> list[tuple[int, int, str | None]]:
+    """``(level, ordinal, slip)`` for every way to read ``token``.
+
+    Besides the lexer's readings (``slip`` is None), a marker may have been set in the wrong type,
+    a drafting slip seen in Federal Register documents: a roman ``(1)`` under ``(A)`` where only
+    an italic ``(1)`` fits (``marker_not_italic``), or an italic ``(b)`` where a plain ``(b)`` is
+    meant (``marker_unexpectedly_italic``). Such a reading is allowed only for a clean move (the
+    next sibling of an open marker, or the first child exactly one level down), costs
+    ``W_STYLE_SLIP``, and is reported, so it repairs the slip without inventing structure.
+    """
+    found: list[tuple[int, int, str | None]] = [
+        (int(r.level), r.ordinal, None) for r in token.readings
+    ]
+    if token.italic:
+        for reading in readings_for(token.value, italic=False):
+            found.append((int(reading.level), reading.ordinal, "marker_unexpectedly_italic"))
+    else:
+        for reading in token.readings:
+            if reading.level in (Level.ARABIC, Level.ROMAN):
+                found.append((int(reading.level) + 3, reading.ordinal, "marker_not_italic"))
+    return found
 
 
 @dataclass(frozen=True, slots=True)
@@ -197,74 +252,124 @@ class _History:
     previous: _History | None
 
 
-def _first_options(stack: Stack, token: MarkerToken) -> list[tuple[Stack, Cost, Step]]:
+def _first_options(
+    stack: Stack, token: MarkerToken, *, elided: bool = False
+) -> list[tuple[Stack, Cost, Step]]:
+    """Ways the paragraph's first marker can continue ``stack``.
+
+    ``elided`` is set when paragraphs were left out just before this one (an amendment's
+    ``<STARS/>`` or a "* * *" paragraph, DESIGN §7.2): skipping values or starting a child list
+    past its first value is then expected, so it is free and not an anomaly.
+    """
+    gap_cost = ZERO if elided else _cost(W_GAP)
     options: list[tuple[Stack, Cost, Step]] = []
     top_level = stack[-1][0] if stack else 0
-    for index, reading in enumerate(token.readings):
-        level, ordinal = int(reading.level), reading.ordinal
+    for level, ordinal, slip in _readings(token):
+        opened = ((level, ordinal),)
         open_at = next((j for j, (lv, _) in enumerate(stack) if lv == level), None)
         if open_at is not None:
             previous = stack[open_at][1]
             new = (*stack[:open_at], (level, ordinal))
             if previous == ordinal - 1:
-                options.append((new, ZERO, Step("sibling", index, 1, ())))
+                cost, step = ZERO, Step("sibling", opened, ())
             elif previous < ordinal - 1:
-                options.append((new, _cost(W_GAP), Step("gap", index, 1, ("sequence_gap",))))
+                note = () if elided else ("sequence_gap",)
+                cost, step = gap_cost, Step("gap", opened, note)
             else:
-                anomaly = Step("duplicate", index, 1, ("duplicate_or_backwards",))
-                options.append((new, _cost(W_DUPLICATE), anomaly))
+                cost, step = (
+                    _cost(W_DUPLICATE),
+                    Step("duplicate", opened, ("duplicate_or_backwards",)),
+                )
         elif level > top_level:
             skipped = level - top_level - 1
             new = (*stack, (level, ordinal))
             if ordinal == 1:
                 note = ("skipped_level",) if skipped else ()
-                options.append((new, _cost(0, skipped), Step("child", index, 1, note)))
+                cost, step = _cost(0, skipped), Step("child", opened, note)
             else:
-                step = Step("gap", index, 1, ("child_does_not_start_at_first",))
-                options.append((new, _cost(W_GAP, skipped), step))
+                note = () if elided else ("child_does_not_start_at_first",)
+                cost, step = _add(gap_cost, _cost(0, skipped)), Step("gap", opened, note)
+        else:
+            continue
+        if slip is not None:
+            if step.anomalies or step.move not in ("sibling", "child"):
+                continue  # only a clean move may assume a slip in the type
+            cost, step = _add(cost, _cost(W_STYLE_SLIP)), Step(step.move, opened, (slip,))
+        options.append((new, cost, step))
     return options
 
 
 def _open_inline(
-    stack: Stack, tokens: list[MarkerToken]
-) -> tuple[Stack, Cost, int, tuple[str, ...]]:
-    """Open clauses for the 2nd..nth leading markers, each a first child of the one before."""
-    opened = 0
+    stack: Stack, tokens: list[MarkerToken], *, elided: bool = False
+) -> tuple[Stack, Cost, tuple[tuple[int, int], ...], tuple[str, ...]]:
+    """Open clauses for the 2nd..nth leading markers, each a first child of the one before.
+
+    Each marker takes the reading that skips the fewest levels, preferring a reading without a
+    type slip. After an elision (``elided``) an inline marker may also be a later child, as in an
+    amendment's ``(t)(11) An investment adviser.`` with ``(t)(1)``-``(10)`` left out. Returns the
+    new stack, the cost, the opened ``(level, ordinal)`` pairs and the anomalies.
+    """
     cost = ZERO
+    opened: list[tuple[int, int]] = []
+    notes: list[str] = []
     for token in tokens:
         top_level = stack[-1][0]
-        choice = None
-        for reading in token.readings:
-            if reading.ordinal == 1 and int(reading.level) > top_level:
-                skipped = int(reading.level) - top_level - 1
-                if choice is None or skipped < choice[1]:
-                    choice = (int(reading.level), skipped)
+        # (has slip, skipped levels, not first, level, ordinal, slip)
+        choice: tuple[bool, int, bool, int, int, str | None] | None = None
+        for level, ordinal, slip in _readings(token):
+            if level <= top_level or (ordinal != 1 and not elided):
+                continue
+            if slip is not None and (level != top_level + 1 or ordinal != 1):
+                continue  # a type slip only for the first child one level down
+            candidate = (
+                slip is not None,
+                level - top_level - 1,
+                ordinal != 1,
+                level,
+                ordinal,
+                slip,
+            )
+            if choice is None or candidate[:5] < choice[:5]:
+                choice = candidate
         if choice is None:
-            return stack, _add(cost, _cost(W_INLINE)), opened, ("inline_marker_not_a_child",)
-        stack = (*stack, (choice[0], 1))
-        cost = _add(cost, _cost(0, choice[1]))
-        opened += 1
-    return stack, cost, opened, ()
+            notes.append("inline_marker_not_a_child")
+            return stack, _add(cost, _cost(W_INLINE)), tuple(opened), tuple(notes)
+        _, skipped, _, level, ordinal, slip = choice
+        stack = (*stack, (level, ordinal))
+        cost = _add(cost, _cost(W_STYLE_SLIP if slip else 0, skipped))
+        if slip:
+            notes.append(slip)
+        opened.append((level, ordinal))
+    return stack, cost, tuple(opened), tuple(notes)
 
 
-def _search(paragraphs: list[list[MarkerToken]], *, prefer_deeper: bool = True) -> list[Step]:
+def _search(
+    paragraphs: list[list[MarkerToken]],
+    *,
+    prefer_deeper: bool = True,
+    elided: list[bool] | None = None,
+) -> list[Step]:
     """The cheapest sequence of steps for the marked paragraphs (exact DP over stacks).
 
     ``prefer_deeper=False`` reverses only the final tie-break. The corpus check uses it to show
     that no parse depends on the tie-break (every section parses identically both ways).
+    ``elided[i]`` says that paragraphs were left out just before paragraph ``i``.
     """
     frontier: dict[Stack, tuple[Cost, _History | None]] = {(): (ZERO, None)}
-    for tokens in paragraphs:
+    flags = elided if elided is not None else [False] * len(paragraphs)
+    for tokens, after_elision in zip(paragraphs, flags, strict=True):
         unclosed = _cost(W_UNCLOSED * sum(t.unclosed for t in tokens))
         unclosed_note = ("unclosed_marker",) if unclosed[0] else ()
         reached: dict[Stack, tuple[Cost, _History | None]] = {}
         for stack, (cost, history) in frontier.items():
             options: list[tuple[Stack, Cost, Step]] = []
-            for new, step_cost, step in _first_options(stack, tokens[0]):
-                new, inline_cost, opened, inline_note = _open_inline(new, tokens[1:])
-                full = Step(step.move, step.reading, 1 + opened, step.anomalies + inline_note)
+            for new, step_cost, step in _first_options(stack, tokens[0], elided=after_elision):
+                new, inline_cost, opened, inline_note = _open_inline(
+                    new, tokens[1:], elided=after_elision
+                )
+                full = Step(step.move, step.levels + opened, step.anomalies + inline_note)
                 options.append((new, _add(step_cost, inline_cost), full))
-            text_step = Step("text", -1, 0, ("marker_read_as_text",))
+            text_step = Step("text", (), ("marker_read_as_text",))
             options.append((stack, _cost(W_AS_TEXT), text_step))
             clean = [len(s) for s, c, _ in options if c[0] == 0]
             for new, step_cost, step in options:
@@ -272,7 +377,7 @@ def _search(paragraphs: list[list[MarkerToken]], *, prefer_deeper: bool = True) 
                 if step_cost[0] == 0:
                     shallow = max(clean) - len(new) if prefer_deeper else len(new) - min(clean)
                 total = _add(_add(cost, step_cost), _add(unclosed, (0, 0, max(shallow, 0))))
-                tagged = Step(step.move, step.reading, step.opened, step.anomalies + unclosed_note)
+                tagged = Step(step.move, step.levels, step.anomalies + unclosed_note)
                 best = reached.get(new)
                 if best is None or total < best[0]:
                     reached[new] = (total, _History(tagged, history))
@@ -289,15 +394,19 @@ def _search(paragraphs: list[list[MarkerToken]], *, prefer_deeper: bool = True) 
 # -- building the tree ----------------------------------------------------------------------------
 
 
-# After an italic run: an em dash or a spaced hyphen makes it a heading ("*Check casher*—").
-_AFTER_HEADING = re.compile(r"\s*[.:]?(?:\s*\u2014|\s+-(?:\s|$))")
+_STARS = re.compile(r"\*(?:\s*\*){2,}")
+
+# After an italic run: an em dash, a spaced hyphen, or a period or colon outside the run makes it a
+# heading ("*Check casher*—", "*Recordkeeping requirements*. (i)").
+_AFTER_HEADING = re.compile(r"\s*(?:[.:](?:\s|$)|[.:]?(?:\s*\u2014|\s+-(?:\s|$)))")
 
 
 def _split_heading(segment: str) -> tuple[str | None, str]:
     """The clause's heading, if its text opens with one, and the clause text (heading included).
 
-    A heading is an italic run at the very start that either ends in "." or ":"
-    ("*In general.* Covered ...") or is followed by an em dash ("*Check casher*—"). The text keeps
+    A heading is an italic run at the very start that either ends in ".", ":" or an em dash
+    ("*In general.* Covered ...", "*Reports required—*(1)", the Federal Register's style) or is
+    followed by an em dash ("*Check casher*—"). The text keeps
     the heading, so no character is lost.
     """
     text = strip_sentinels(segment)
@@ -306,10 +415,10 @@ def _split_heading(segment: str) -> tuple[str | None, str]:
         return None, text
     end = stripped.find(ITALIC_CLOSE)
     candidate = collapse_whitespace(stripped[1:end]) if end > 0 else ""
-    if not candidate or len(candidate) > 200:
+    if not candidate or len(candidate) > MAX_HEADING:
         return None, text
-    if candidate.endswith((".", ":")) or _AFTER_HEADING.match(stripped, end + 1):
-        return candidate.rstrip(".:").strip(), text
+    if candidate.endswith((".", ":", "\u2014")) or _AFTER_HEADING.match(stripped, end + 1):
+        return candidate.rstrip(".:\u2014").strip(), text
     return None, text
 
 
@@ -360,14 +469,39 @@ class _Builder:
         self.anomalies.append(Anomaly(kind, block, path, detail))
 
 
-def parse_section(section: SectionXml, *, prefer_deeper: bool = True) -> ParsedSection:
+def has_elision(text: str) -> bool:
+    """True when ``text`` contains "* * *" (three or more stars, any spacing).
+
+    In an amendment the stars stand for text left out: a whole paragraph (``(a) * * *``), the
+    rest of one after its heading (``(2) *Exempt person.* * * *``), or a part in the middle.
+    """
+    return _STARS.search(strip_sentinels(text)) is not None
+
+
+def parse_section(
+    section: SectionXml, *, prefer_deeper: bool = True, fragment: bool = False
+) -> ParsedSection:
+    """Parse a section's blocks into a clause tree.
+
+    ``fragment`` is for a section quoted in a Federal Register amendment, which shows only the
+    paragraphs it changes: the first paragraph may start anywhere, and ``<STARS/>`` or a
+    "* * *" paragraph marks text left out (DESIGN §7.2 rule 9).
+    """
     lexed: list[list[MarkerToken]] = []
+    elided: list[bool] = []
+    after_elision = fragment
     for block in section.blocks:
         tokens = lex_leading_markers(block.marked)[0] if block.kind is BlockKind.PARAGRAPH else []
-        if tokens and not tokens[0].readings:
+        if tokens and not _readings(tokens[0]):
             tokens = []  # "(abc)" fits no marker style: the paragraph is plain text
         lexed.append(tokens)
-    steps = iter(_search([tokens for tokens in lexed if tokens], prefer_deeper=prefer_deeper))
+        if block.kind is BlockKind.ELISION:
+            after_elision = True
+        elif tokens:
+            elided.append(after_elision)
+            after_elision = has_elision(block.marked[tokens[-1].marked_end :])
+    marked = [tokens for tokens in lexed if tokens]
+    steps = iter(_search(marked, prefer_deeper=prefer_deeper, elided=elided))
 
     builder = _Builder(section)
     # Blocks after the last paragraph (source citation, OMB approval, form images, trailing notes)
@@ -401,15 +535,7 @@ def parse_section(section: SectionXml, *, prefer_deeper: bool = True) -> ParsedS
                 )
             continue
         opened_tokens = tokens[: step.opened]
-        first = opened_tokens[0].readings[step.reading]
-        levels = [(int(first.level), first.ordinal)]
-        for token in opened_tokens[1:]:
-            child_level = min(
-                int(r.level)
-                for r in token.readings
-                if r.ordinal == 1 and int(r.level) > levels[-1][0]
-            )
-            levels.append((child_level, 1))
+        levels = step.levels
         # Each opened clause owns the text up to the next opened marker: "(h) *Exemptions.* (1)
         # Covered ..." gives (h) the heading "Exemptions." and (1) the rest. Markers that could not
         # be opened stay inside the last clause's text, so no character is lost.
@@ -422,11 +548,14 @@ def parse_section(section: SectionXml, *, prefer_deeper: bool = True) -> ParsedS
             heading, text = _split_heading(block.marked[token.marked_end : end])
             innermost = builder.open_paragraph(token, level, ordinal, collapse_whitespace(text))
             innermost.heading = heading
+            innermost.attrs.update(block.attrs)
+            if has_elision(innermost.text):
+                innermost.attrs["elided"] = True  # partial text: the stars stand for the rest
         assert innermost is not None
         for anomaly in step.anomalies:
             builder.note(anomaly, index, innermost.path, _describe(anomaly, tokens))
     root = builder.root
-    text = _layout(root)
+    text = layout(root)
     return ParsedSection(
         identifier=section.identifier,
         title=section.title,
@@ -446,10 +575,12 @@ def _describe(anomaly: str, tokens: list[MarkerToken]) -> str:
         "inline_marker_not_a_child": f"{raws}: a later marker is not a first child; kept as text",
         "unclosed_marker": f"{raws}: closing parenthesis missing in the source",
         "skipped_level": f"{raws}: opens a level deeper than the next one down",
+        "marker_not_italic": f"{raws}: read as an italic marker printed in roman type",
+        "marker_unexpectedly_italic": f"{raws}: read as a plain marker printed in italics",
     }.get(anomaly, raws)
 
 
-def _layout(root: Clause) -> str:
+def layout(root: Clause) -> str:
     """Join every clause's line in document order and record each clause's span."""
     lines: list[str] = []
     position = 0
@@ -464,6 +595,36 @@ def _layout(root: Clause) -> str:
         lines.append(line)
         position += len(line)
     return "\n".join(lines)
+
+
+def canonical_json(value: Any) -> str:
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+
+
+def outline(root: Clause) -> str:
+    """A compact, diff-friendly view of a tree, one line per clause in document order.
+
+    Each line holds the path, kind, marker, heading, text length, and short hashes of the text and
+    the attributes, separated by tabs. The golden files of large documents use it: any change to
+    structure, text boundaries or attributes changes a line.
+    """
+    lines = []
+    for clause in root.walk():
+        attrs = canonical_json(clause.attrs) if clause.attrs else ""
+        lines.append(
+            "\t".join(
+                (
+                    clause.path or "(root)",
+                    clause.kind.value,
+                    clause.marker or "",
+                    clause.heading or "",
+                    str(len(clause.text)),
+                    text_sha(clause.text)[:12],
+                    hashlib.sha256(attrs.encode("utf-8")).hexdigest()[:8] if attrs else "",
+                )
+            )
+        )
+    return "\n".join(lines) + "\n"
 
 
 def parse_section_xml(data: bytes) -> ParsedSection:

@@ -2,8 +2,15 @@ from __future__ import annotations
 
 import pytest
 
-from inforce.parse.ecfr_xml import read_section_xml
-from inforce.parse.tree import ClauseKind, ParsedSection, parse_section, text_preserved
+from inforce.parse.ecfr_xml import Block, BlockKind, SectionXml, read_section_xml
+from inforce.parse.markers import ITALIC_CLOSE, ITALIC_OPEN, strip_sentinels
+from inforce.parse.tree import (
+    ClauseKind,
+    ParsedSection,
+    has_elision,
+    parse_section,
+    text_preserved,
+)
 
 
 def xml(*blocks: str, head: str = "§ 1.1 Test section.") -> bytes:
@@ -194,3 +201,73 @@ def test_title_strips_the_section_number() -> None:
 def test_rejects_unexpected_xml(data: bytes) -> None:
     with pytest.raises(ValueError, match=r"DOCTYPE|expected|N attribute"):
         read_section_xml(data)
+
+
+# -- Federal Register fragments and type slips (Shift 04) ------------------------------------------
+
+
+def fragment(*marked: str | None, fragment: bool = True) -> ParsedSection:
+    """Parse paragraphs given as marked text; ``None`` stands for an elision (``<STARS/>``)."""
+    blocks = tuple(
+        Block(BlockKind.ELISION, "STARS", "")
+        if text is None
+        else Block(BlockKind.PARAGRAPH, "P", strip_sentinels(text), text)
+        for text in marked
+    )
+    section = SectionXml("1.1", "§ 1.1 Test.", blocks, "")
+    return parse_section(section, fragment=fragment)
+
+
+def levels(parsed: ParsedSection) -> list[tuple[str, int | None]]:
+    return [(c.path, c.level) for c in parsed.clauses() if c.kind is ClauseKind.PARAGRAPH]
+
+
+def test_roman_number_where_only_an_italic_one_fits_is_a_type_slip() -> None:
+    parsed = parse(
+        p("(a) A."), p("(1) One."), p("(i) Roman."), p("(A) Upper."), p("(1) Slip."),
+        p("(2) Slip two."), p("(B) Upper two."),
+    )  # fmt: skip
+    assert levels(parsed)[4:] == [("a/1/i/A/1", 5), ("a/1/i/A/2", 5), ("a/1/i/B", 4)]
+    assert [(a.kind, a.path) for a in parsed.anomalies] == [
+        ("marker_not_italic", "a/1/i/A/1"),
+        ("marker_not_italic", "a/1/i/A/2"),
+    ]
+
+
+def test_italic_letter_is_read_as_a_plain_letter_and_reported() -> None:
+    parsed = parse(p("(a) A."), p("(<I>b</I>) B."), p("(c) C."))
+    assert levels(parsed) == [("a", 1), ("b", 1), ("c", 1)]
+    assert kinds(parsed) == ["marker_unexpectedly_italic"]
+
+
+def test_fragment_may_start_anywhere_and_elisions_make_gaps_free() -> None:
+    parsed = fragment("(c) C.", None, "(t)(11) An investment adviser.", "(12) Twelve.")
+    assert levels(parsed) == [("c", 1), ("t", 1), ("t/11", 2), ("t/12", 2)]
+    assert parsed.anomalies == []
+
+
+def test_without_an_elision_the_same_gaps_are_anomalies() -> None:
+    parsed = fragment("(c) C.", "(t)(11) An investment adviser.", fragment=False)
+    assert kinds(parsed) == [
+        "child_does_not_start_at_first", "sequence_gap", "inline_marker_not_a_child",
+    ]  # fmt: skip
+
+
+def test_stars_in_a_paragraph_mark_it_partial_and_free_the_next_gap() -> None:
+    parsed = fragment("(a) * * *", "(c) C.", fragment=False)
+    assert parsed.anomalies == []
+    assert parsed.find("a").attrs == {"elided": True}
+    assert "elided" not in parsed.find("c").attrs
+    headed = fragment(f"(2) {ITALIC_OPEN}Exempt person.{ITALIC_CLOSE} * * *", "(4) Four.")
+    assert headed.find("2").heading == "Exempt person"
+    assert headed.find("2").attrs == {"elided": True}
+    assert headed.anomalies == []
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [("* * *", True), ("(a) * * *", True), ("*  *  *  *  *", True), ("**", False),
+     ("a * b * c", False), (f"{ITALIC_OPEN}*{ITALIC_CLOSE} * *", True)],
+)  # fmt: skip
+def test_has_elision(text: str, expected: bool) -> None:
+    assert has_elision(text) is expected

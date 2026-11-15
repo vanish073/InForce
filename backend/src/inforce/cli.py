@@ -1,18 +1,32 @@
-"""``inforce`` command line: ingest and ground-truth management (more commands from Shift 04)."""
+"""``inforce`` command line: ``ingest | parse | load | report`` and ground-truth management.
+
+* ``ingest``: fetch the corpus into the data dir (API only, cached).
+* ``parse``: parse every stored text and check it (no database needed); ``--show`` prints trees.
+* ``load``: parse and write documents, clauses and the fetch log to MongoDB (idempotent).
+* ``report``: write the parse-quality report (DESIGN §7.3) as JSON and Markdown.
+"""
 
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import sys
+from collections import Counter
 from collections.abc import Sequence
 from datetime import date
 from pathlib import Path
+from typing import Any
 
 from inforce.eval import ground_truth
 from inforce.ingest import corpus, ecfr
 from inforce.ingest.fetcher import PoliteFetcher
 from inforce.ingest.store import Catalog, RawStore
+from inforce.parse import quality
+from inforce.parse.document import ParsedDocument
+from inforce.parse.run import parse_catalog
+from inforce.store import mongo
+from inforce.store.load import load_corpus
 
 
 def _data_dir(value: str | None) -> Path:
@@ -85,6 +99,140 @@ def _cmd_verify(args: argparse.Namespace) -> int:
     return 0
 
 
+def _only(args: argparse.Namespace) -> set[str] | None:
+    return set(args.doc) if args.doc else None
+
+
+def _outline(document: ParsedDocument, width: int = 100) -> list[str]:
+    lines = []
+    for clause in document.clauses():
+        depth = clause.path.count("/") + 1 if clause.path else 0
+        head = f"{'  ' * depth}{clause.path or '(root)'} [{clause.kind.value}]"
+        text = clause.line().replace("\n", " ")
+        room = max(width - len(head) - 1, 10)
+        lines.append(f"{head} {text[:room]}{'…' if len(text) > room else ''}")
+    return lines
+
+
+def _cmd_parse(args: argparse.Namespace) -> int:
+    data_dir = _data_dir(args.data_dir)
+    parsed: Counter[str] = Counter()
+    anomalies: Counter[str] = Counter()
+    without_text = 0
+    failed: list[tuple[str, str]] = []
+    text_lost: list[str] = []
+    try:
+        outcomes = list(parse_catalog(data_dir, only=_only(args)))
+    except KeyError as error:
+        print(f"error: {error.args[0]}", file=sys.stderr)
+        return 2
+    for outcome in outcomes:
+        document = outcome.parsed
+        if outcome.error is not None:
+            failed.append((str(outcome.record["_id"]), outcome.error))
+        elif document is None:
+            without_text += 1
+        else:
+            parsed[document.source_kind] += 1
+            anomalies.update(a.kind for a in document.anomalies)
+            if not document.text_preserved:
+                text_lost.append(document.doc_id)
+            if args.show:
+                print("\n".join([f"== {document.doc_id}", *_outline(document)]))
+    print(f"data dir:       {data_dir}")
+    print(f"texts parsed:   {sum(parsed.values())} ({dict(sorted(parsed.items()))})")
+    print(f"without text:   {without_text}")
+    print(f"anomalies:      {sum(anomalies.values())} {dict(sorted(anomalies.items()))}")
+    for doc_id in text_lost:
+        print(f"TEXT LOST {doc_id}")
+    for doc_id, message in failed:
+        print(f"FAILED {doc_id}: {message}")
+    return 1 if failed or text_lost else 0
+
+
+def _freshness(catalog: Catalog, store: RawStore) -> str | None:
+    """eCFR's ``up_to_date_as_of`` for title 31, from the cached titles.json."""
+    for entry in catalog.http_cache:
+        if entry.get("url") == ecfr.titles_url() and entry.get("sha256") in store:
+            status = ecfr.parse_title_status(store.get(entry["sha256"]))
+            return status.up_to_date_as_of.isoformat()
+    return None
+
+
+def _cmd_report(args: argparse.Namespace) -> int:
+    data_dir = _data_dir(args.data_dir)
+    rows: list[quality.QualityRow] = []
+    anomalies: list[dict[str, Any]] = []
+    records = without_text = 0
+    failed: list[tuple[str, str]] = []
+    for outcome in parse_catalog(data_dir):
+        records += 1
+        if outcome.error is not None:
+            failed.append((str(outcome.record["_id"]), outcome.error))
+        elif outcome.parsed is None:
+            without_text += 1
+        else:
+            rows.append(quality.measure(outcome.parsed))
+            anomalies += quality.anomaly_rows(outcome.parsed)
+    corpus_info = {
+        "ecfr_up_to_date_as_of": _freshness(Catalog(data_dir), RawStore(data_dir)),
+        "manifest_records": records,
+        "without_text": without_text,
+        "failed": [{"doc_id": doc_id, "error": error} for doc_id, error in failed],
+    }
+    report = quality.build_report(rows, anomalies, corpus=corpus_info)
+    out = Path(args.out).resolve()
+    out.mkdir(parents=True, exist_ok=True)
+    text = json.dumps(report, indent=1, sort_keys=True, ensure_ascii=False) + "\n"
+    (out / "report.json").write_text(text, encoding="utf-8")
+    (out / "report.md").write_text(quality.render_markdown(report), encoding="utf-8")
+    summary = report["summary"]
+    print(f"wrote {out / 'report.json'} and {out / 'report.md'}")
+    print(
+        f"texts parsed: {summary['documents']}, text preserved: {summary['text_preserved']}, "
+        f"median coverage: {summary['median_coverage']}, min: {summary['min_coverage']}"
+    )
+    for doc_id, message in failed:
+        print(f"FAILED {doc_id}: {message}")
+    if failed or not summary["passed"]:
+        print("parse quality below target (or a text failed to parse)")
+        return 1
+    return 0
+
+
+def _cmd_load(args: argparse.Namespace) -> int:
+    data_dir = _data_dir(args.data_dir)
+    uri = args.mongodb_uri or os.environ.get("MONGODB_URI") or mongo.DEFAULT_URI
+
+    def progress(done: int, doc_id: str) -> None:
+        if done % 100 == 0:
+            print(f"  {done} documents ({doc_id})", flush=True)
+
+    try:
+        store = mongo.connect(uri)
+    except mongo.StoreUnavailableError as error:
+        print(f"error: {error}\nStart it with `make mongo-up`.", file=sys.stderr)
+        return 2
+    with store:
+        try:
+            report = load_corpus(data_dir, store, only=_only(args), progress=progress)
+        except KeyError as error:
+            print(f"error: {error.args[0]}", file=sys.stderr)
+            return 2
+    print(f"database:       {store.db.name}")
+    print(f"texts parsed:   {report.parsed}, without text: {report.without_text}")
+    print(f"documents:      {report.documents}")
+    print(f"clauses:        {report.clauses}")
+    print(f"fetch_log:      {report.fetch_log}")
+    print(f"removed:        {report.removed}")
+    print(f"changed rows:   {report.changed}")
+    for doc_id in report.text_lost:
+        print(f"TEXT LOST {doc_id}")
+    for doc_id, message in report.failed:
+        print(f"FAILED {doc_id}: {message}")
+    return 0 if report.ok else 1
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="inforce")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -94,6 +242,23 @@ def build_parser() -> argparse.ArgumentParser:
     ingest.add_argument("--no-texts", action="store_true", help="listings and manifest only")
     ingest.add_argument("--refresh-listings", action="store_true", help="conditional re-fetch")
     ingest.set_defaults(handler=_cmd_ingest)
+
+    parse = commands.add_parser("parse", help="parse every stored text and check it")
+    parse.add_argument("--data-dir", help="default: $INFORCE_DATA_DIR or ./data")
+    parse.add_argument("--doc", action="append", help="only this document id (repeatable)")
+    parse.add_argument("--show", action="store_true", help="print each parsed tree")
+    parse.set_defaults(handler=_cmd_parse)
+
+    load = commands.add_parser("load", help="parse and write the corpus to MongoDB")
+    load.add_argument("--data-dir", help="default: $INFORCE_DATA_DIR or ./data")
+    load.add_argument("--doc", action="append", help="only this document id (repeatable)")
+    load.add_argument("--mongodb-uri", help="default: $MONGODB_URI or the local replica set")
+    load.set_defaults(handler=_cmd_load)
+
+    report = commands.add_parser("report", help="write the parse-quality report")
+    report.add_argument("--data-dir", help="default: $INFORCE_DATA_DIR or ./data")
+    report.add_argument("--out", default="eval/parse_quality")
+    report.set_defaults(handler=_cmd_report)
 
     truth = commands.add_parser("ground-truth", help="freeze or verify the eCFR ground truth")
     truth_commands = truth.add_subparsers(dest="action", required=True)

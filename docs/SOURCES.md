@@ -86,7 +86,8 @@ elements. Paragraph markers are inline at the start of each `<P>`: `(a)`, `(1)`,
 italic `(<I>1</I>)`. The nesting is not in the markup, so the parser infers it (DESIGN §7), and the
 `(i)` letter-or-roman ambiguity is real.
 
-**Parsing the whole corpus (2026-11-13, Shift 03).** All 342 section versions with text parse;
+**Parsing the whole corpus (2026-11-13, Shift 03; unchanged on 2026-11-15 after the Shift 04
+parser changes).** All 342 section versions with text parse;
 8 are placeholders. No text is lost or moved in any of them. Exactly 9 anomalies remain, all in
 § 1010.380, and all are **eCFR compilation errors**: the official Federal Register text is correct.
 
@@ -156,6 +157,48 @@ that way (it is exactly the valid-time vs. knowledge-time split of ADR-002).
   They predate eCFR's history window, so they are listed in the manifest without text.
 * "Rules" include orders (special measures, geographic targeting orders) with their own effective
   periods. Proposed rules are never in force: they are the decoys a plain retriever will cite.
+* **Kinds** (`documents.kind`, from `type`, `correction_of` and `action`; 2026-11-15): 56 rules, 2
+  interim final rules, 13 orders, 7 corrections and 68 proposed rules. Corrections are the three
+  `C1-` documents (no `action`; `correction_of` links the corrected document), three "Correcting
+  amendment(s)." and one "Final rule; correction.". "Proposed rule; correction." stays a proposed
+  rule: it is never in force.
+
+### 3.1 The full-text XML (observed 2026-11-15, Shift 04, on all 140 documents with XML)
+
+* **Root and regions.** `<RULE>` or `<PRORULE>`, holding `<PREAMB>` (masthead: `<AGENCY>`,
+  `<SUBAGY>`, `<CFR>`, `<DEPDOC>`, `<RIN>`, `<SUBJECT>`; then `<AGY>`, `<ACT>`, `<SUM>`,
+  `<DATES>` or `<EFFDATE>`, `<ADD>`, `<FURINF>`), `<SUPLINF>` (commentary under
+  `<HD SOURCE="HD1|HD2|…">` headings, the list of subjects, the regulatory text, the signature),
+  and the trailer (`<FRDOC>`, `<BILCOD>`). Page breaks are `<PRTPAGE P="13689"/>`.
+* **Regulatory text has no single wrapper.** 53 documents have `<AMDPAR>` inside
+  `<REGTEXT TITLE="31" PART="…">`; 35 put `<PART>`, `<AMDPAR>` and `<SECTION>` straight into
+  `<SUPLINF>` (older rules and most proposed rules); 2 have `<REGTEXT>` holding sections without
+  any `<AMDPAR>`; 50 have no regulatory text at all (orders, notices of proposed rulemaking that
+  only ask questions, extensions). The parser therefore recognises regulatory text by element.
+* **Elisions.** 235 `<STARS/>` elements, plus "* * *" inside paragraphs (`(a) * * *`,
+  `(2) <E T="03">Exempt person.</E> * * *`): an amendment quotes only the paragraphs it changes.
+* **Italic markers** are printed with the parentheses inside the run, `<E T="03">(1)</E>` (129
+  occurrences), where eCFR prints `(<I>1</I>)`.
+* **Pretty-printed.** The API indents every element on its own line, inline elements included, so
+  `(A)(<E T="03">1</E>)` arrives as `(A)(⏎ 1⏎ )`. The indent step is 4 in 139 documents (base 12
+  in 120, 16 in 19) and 2 in one (base 6). The parser removes exactly that whitespace and keeps the
+  document's own spaces, then checks that no character was lost.
+* **Empty paragraphs.** 47 `<P>` elements hold nothing, or only an em space (`<P> </P>` under
+  "SUPPLEMENTARY INFORMATION:", `<P/>` under a contact heading). They are kept as empty text
+  clauses and counted in the quality report.
+* **Drafting slips in quoted regulatory text** (the source is never corrected; each one is
+  reported with its path in `eval/parse_quality/report.md`):
+  * a fifth-level marker set in roman type, `(1)` under `(A)` where only an italic `(1)` fits: 14
+    times, in `fr:2015-21318` (§ 1031.320) and `fr:2026-06271` (§ 1010.930). Reported as
+    `marker_not_italic`; the parser keeps them at level 5;
+  * a plain marker set in italics, `(b)` and `(ii)`: twice (`fr:2026-17871`, `fr:2026-06271`),
+    `marker_unexpectedly_italic`;
+  * `(G Date of transaction;`, missing its closing parenthesis (`fr:2023-23449`, § 1010.662): the
+    paragraph stays text inside (F), so the following (H) shows as a `sequence_gap`;
+  * `(iii)` followed by `(vi)` in § 1023.410 as quoted by `fr:E8-25550`: a `sequence_gap`;
+  * `(A)` directly under a `(1)` whose `(i)` and `(ii)` are inline in its running text (twice in
+    `fr:2026-06963`): `skipped_level`;
+  * a repeated `(i)` in § 1010.955 as quoted by `fr:2022-27031`: `duplicate_or_backwards`.
 
 ## 4. A worked example: beneficial ownership reporting, § 1010.380
 

@@ -20,8 +20,14 @@ jobs:
     defaults:
       run:
         working-directory: backend
+    env:
+      # The store and load tests run against this MongoDB as well as the in-memory store.
+      INFORCE_TEST_MONGODB_URI: mongodb://localhost:27017/?replicaSet=rs0&directConnection=true
     steps:
       - uses: actions/checkout@v5
+      - name: Start MongoDB (single-node replica set, ADR-009)
+        working-directory: .
+        run: docker compose up -d --wait mongo
       - uses: astral-sh/setup-uv@v6
         with:
           enable-cache: true

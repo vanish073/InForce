@@ -1,0 +1,27 @@
+(root)	document			0	e3b0c44298fc	b130eb4e
+preamble	preamble			0	e3b0c44298fc	
+preamble/agency_name	front_matter			26	e80da76184dc	
+preamble/subagency	front_matter			36	c2c83efd8786	
+preamble/cfr	front_matter			16	9ba71a33d172	
+preamble/rin	front_matter			13	9af04c8fbdf9	
+preamble/subject	front_matter			62	949de599bd9e	
+preamble/agency	preamble_part			7	91c470ad38e7	
+preamble/agency/p-1	text			58	f8df70e24e03	
+preamble/action	preamble_part			7	c6d9fc6039a6	
+preamble/action/p-1	text			67	28dccc3c278c	
+preamble/summary	preamble_part			8	097543afd1da	
+preamble/summary/p-1	text			346	77e341e3d32f	
+preamble/dates	preamble_part			6	aabd0fc79d0c	
+preamble/dates/p-1	text			153	d807eacb4e81	
+preamble/addresses	preamble_part			10	90de0ea22150	
+preamble/addresses/p-1	text			123	c06d85bee4b4	
+preamble/addresses/p-2	text			183	44b4e5c245fc	
+preamble/addresses/p-3	text			190	2034a13cab29	
+preamble/addresses/p-4	text			42	0175232ab50d	
+preamble/contact	preamble_part			32	6b9ffe959d80	
+preamble/contact/p-1	text			100	9122cafcc625	
+supplementary	supplementary			26	cc07f7c9b62f	
+supplementary/p-1	text			536	a832a1cf9d06	
+supplementary/signature-1	signature			69	c5643bae3058	f283a0a4
+trailer-1	trailer			42	1a66ee0eba26	f283a0a4
+trailer-2	trailer			22	766d70264366	f283a0a4

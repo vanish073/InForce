@@ -20,17 +20,19 @@ from dataclasses import dataclass
 from datetime import date
 from typing import Any
 
+from inforce.domain.model import DocKind
 from inforce.ingest import ecfr, federal_register
 from inforce.ingest.ecfr import SectionVersion, TitleStatus
 from inforce.ingest.federal_register import FrDocument
 from inforce.ingest.fetcher import FetchError, PoliteFetcher
 
-KIND_BY_ACTION_PREFIX: tuple[tuple[str, str], ...] = (
-    ("interim final rule", "interim_final_rule"),
-    ("final rule; correction", "correction"),
-    ("correction", "correction"),
-    ("final rule", "rule"),
-    ("order", "order"),
+KIND_BY_ACTION_PREFIX: tuple[tuple[str, DocKind], ...] = (
+    ("interim final rule", DocKind.INTERIM_FINAL_RULE),
+    ("final rule; correction", DocKind.CORRECTION),
+    ("correction", DocKind.CORRECTION),
+    ("correcting amendment", DocKind.CORRECTION),  # "Correcting amendment(s)."
+    ("final rule", DocKind.RULE),
+    ("order", DocKind.ORDER),
 )
 
 
@@ -64,14 +66,21 @@ def fr_doc_id(document_number: str) -> str:
     return f"fr:{document_number}"
 
 
-def fr_kind(document: FrDocument) -> str:
+def fr_kind(document: FrDocument) -> DocKind:
+    """The document's kind. A proposed rule stays a proposed rule even when it corrects another
+    one ("Proposed rule; correction."): what matters most is that it is never in force. Otherwise
+    a document the API links to the one it corrects (``correction_of``, the ``C1-`` documents,
+    which have no ``action``) is a correction, and the rest are classified by ``action``.
+    """
     if document.type == "Proposed Rule":
-        return "proposed_rule"
+        return DocKind.PROPOSED_RULE
+    if document.correction_of:
+        return DocKind.CORRECTION
     action = (document.action or "").strip().lower()
     for prefix, kind in KIND_BY_ACTION_PREFIX:
         if action.startswith(prefix):
             return kind
-    return "rule"
+    return DocKind.RULE
 
 
 def read_listing(
@@ -131,7 +140,7 @@ def manifest_records(listing: CorpusListing) -> list[dict[str, Any]]:
             {
                 "_id": section_version_doc_id(identifier, day),
                 "source_kind": "ecfr_section_version",
-                "kind": "section",
+                "kind": DocKind.SECTION.value,
                 "citation": f"{ecfr.TITLE} CFR {identifier}",
                 "title": latest.name,
                 "part": latest.part,
@@ -151,7 +160,7 @@ def manifest_records(listing: CorpusListing) -> list[dict[str, Any]]:
             {
                 "_id": fr_doc_id(document.document_number),
                 "source_kind": "fr_document",
-                "kind": fr_kind(document),
+                "kind": fr_kind(document).value,
                 **document.to_record(),
                 "url": document.full_text_xml_url,
             }

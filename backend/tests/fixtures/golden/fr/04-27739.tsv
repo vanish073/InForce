@@ -1,0 +1,56 @@
+(root)	document			0	e3b0c44298fc	7dff15d7
+preamble	preamble			0	e3b0c44298fc	
+preamble/agency_name	front_matter			26	e80da76184dc	
+preamble/subagency	front_matter			36	c2c83efd8786	
+preamble/cfr	front_matter			15	9c01fd4f9a53	
+preamble/subject	front_matter			91	c3d489473679	
+preamble/agency	preamble_part			7	91c470ad38e7	
+preamble/agency/p-1	text			76	a419f511bbb1	
+preamble/action	preamble_part			7	c6d9fc6039a6	
+preamble/action/p-1	text			33	f33eb5166ef1	
+preamble/summary	preamble_part			8	097543afd1da	
+preamble/summary/p-1	text			1061	68724e5d70e0	
+preamble/dates	preamble_part			6	aabd0fc79d0c	
+preamble/dates/p-1	text			157	21b7257b68ff	
+preamble/dates/p-2	text			130	801d574caf18	
+preamble/contact	preamble_part			32	6b9ffe959d80	
+preamble/contact/p-1	text			94	321f69840212	
+supplementary	supplementary			26	cc07f7c9b62f	
+supplementary/p-1	text			589	91893d740e44	
+supplementary/lstsub-1	list_of_subjects			35	c39f0c8e5e06	
+supplementary/lstsub-1/p-1	text			128	407baeb0164b	
+supplementary/heading-1	heading			26	267c428645ee	a302d5da
+supplementary/heading-1/heading-1	heading			15	c383e05e57e9	4af7d603
+supplementary/heading-2	heading			22	3b1a257fdccf	a302d5da
+supplementary/regtext-1	regtext			0	e3b0c44298fc	20307001
+supplementary/regtext-1/amdpar-1	amendatory_instruction			121	b0a91c2e15b1	
+supplementary/regtext-1/part-1	part			83	2d78b155a17d	
+supplementary/regtext-1/amdpar-2	amendatory_instruction			68	715ed3c84efe	14cb2f14
+supplementary/regtext-1/auth-1	authority			10	d5fe3a32adce	
+supplementary/regtext-1/auth-1/p-1	text			161	62919a94a427	
+supplementary/regtext-2	regtext			0	e3b0c44298fc	20307001
+supplementary/regtext-2/amdpar-1	amendatory_instruction			104	d5579844f63c	0d47bb15
+supplementary/regtext-2/appendix-1	appendix			41	ae397fa30b6c	
+supplementary/regtext-2/appendix-1/stars-1	elision			0	e3b0c44298fc	
+supplementary/regtext-2/appendix-1/heading-1	heading			19	cd2290343027	a302d5da
+supplementary/regtext-2/appendix-1/p-1	text			1061	68724e5d70e0	
+supplementary/regtext-2/appendix-1/heading-2	heading			10	ea2b8a878841	4af7d603
+supplementary/regtext-2/appendix-1/p-2	text			1002	99f6979bf53c	
+supplementary/regtext-2/appendix-1/footnote-1	footnote			27	41a5d5652221	
+supplementary/regtext-2/appendix-1/footnote-2	footnote			208	6ef6b374ca8c	
+supplementary/regtext-2/appendix-1/footnote-3	footnote			181	75257d3f1d36	
+supplementary/regtext-2/appendix-1/p-3	text			640	1bf496a27603	
+supplementary/regtext-2/appendix-1/footnote-4	footnote			17	d89003a383d8	
+supplementary/regtext-2/appendix-1/footnote-5	footnote			26	179f151b6a42	
+supplementary/regtext-2/appendix-1/heading-3	heading			14	22663eb83608	4af7d603
+supplementary/regtext-2/appendix-1/p-4	text			980	15e64bbbc833	
+supplementary/regtext-2/appendix-1/footnote-6	footnote			422	9ffd72e709bd	8d65f34b
+supplementary/regtext-2/appendix-1/footnote-7	footnote			22	97adcf52f512	8d65f34b
+supplementary/regtext-2/appendix-1/heading-4	heading			16	4d2a8c195f8a	b993848f
+supplementary/regtext-2/appendix-1/p-5	text			964	8001b379fa31	8d65f34b
+supplementary/regtext-2/appendix-1/p-6	text			1415	cd5b03c694ee	8d65f34b
+supplementary/regtext-2/appendix-1/p-7	text			886	7d5a7fdf4078	8d65f34b
+supplementary/regtext-2/appendix-1/footnote-8	footnote			181	07e1967bbf85	8d65f34b
+supplementary/signature-1	signature			25	a12b04c23327	8d65f34b
+trailer-1	trailer			42	f2034752700c	8d65f34b
+trailer-2	trailer			22	766d70264366	8d65f34b

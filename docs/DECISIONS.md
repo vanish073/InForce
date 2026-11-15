@@ -130,3 +130,19 @@ request per 1.5 s per host, with conditional GETs and backoff.
 **Why.** Both sites state that programmatic access is limited to their developer APIs. A fixed set
 keeps the load small and the corpus reproducible.
 
+
+### ADR-013: One store contract, two implementations; MongoDB tests always run in CI
+*Status: accepted (Shift 04)*
+
+**Context.** The loader must be idempotent against MongoDB, but the development machine cannot
+always run Docker, and the fast test suite should stay offline.
+**Decision.** The loader writes through a small store contract (`store.base.Store`: upsert with
+insert-only fields, replace a document's clauses, delete documents, snapshot). `MongoStore` is the
+real implementation; `MemoryStore` has the same semantics, including the unique indexes from
+`store.schema`. Every store and loader test is parametrised over both. The MongoDB variants run
+when `INFORCE_TEST_MONGODB_URI` is set; CI starts MongoDB from `docker-compose.yml` and sets it, so
+in CI they always run (`make test-mongo` locally).
+**Why.** The same tests check both stores, so the in-memory twin cannot drift from the real
+database unnoticed, and the idempotency claim is proven on the real thing on every push.
+**Cost.** A second implementation to maintain, kept deliberately small (no query language beyond
+field equality).
