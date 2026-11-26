@@ -103,5 +103,7 @@ make image-run                      # http://localhost:8080 against the local da
   authentication exists (ADR-010).
 * **Cold starts.** After 15 idle minutes the next visitor waits about a minute.
 * **Atlas pauses** a free cluster after 30 days with no connections; resume it in the Atlas UI.
-* **No LLM features yet.** From Shift 09 the agent needs an API key and cost limits; they will be
-  added to `render.yaml` as `sync: false` secrets.
+* **No agent features yet.** From Shift 09 the agent runs in one of three modes (ADR-016): a
+  free-tier provider (an API key from, for example, Groq or Google AI Studio), the paid Anthropic
+  API with a monthly spending limit, or recorded runs only (no key, $0). The key will be a
+  `sync: false` secret in `render.yaml`, like `MONGODB_URI`.

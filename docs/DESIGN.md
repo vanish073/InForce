@@ -529,6 +529,27 @@ fallbacks is decided in Shift 09: a fallback switches the model mid-run (and tha
 Opus 5.5's thinking blocks), so if enabled, the ledger and eval reports record the model that
 actually served each call.
 
+**Providers (ADR-016).** The model layer (`llm/`) is provider-neutral: the loop, tools, verifier
+and run log see only neutral types (messages, tool calls, usage, stop reason), and one setting
+chooses the provider per deployment, never the code:
+
+* `anthropic`: the official Anthropic SDK with every feature above (adaptive thinking, effort,
+  prompt caching, refusal handling). The planned routes are `claude-opus-5-5` and
+  `claude-haiku-5-5`.
+* `openai_compatible`: one adapter for providers that speak the OpenAI chat-completions format with
+  tool calls, by base URL: Groq, Google Gemini, OpenRouter, Mistral, Cloudflare Workers AI, NVIDIA
+  NIM. Several have free tiers. Features degrade explicitly: no thinking blocks, caching only where
+  the provider does it on its own, and a provider's content-filter stop is mapped to the refusal
+  hand-off.
+* `replay`: recorded runs only (the cassettes below). It never touches the network and costs
+  nothing; it is what CI uses, and what the public demo falls back to.
+
+Free tiers have request and token quotas, so the gateway enforces them on its side and a run that
+would exceed one ends with the hand-off reason `PROVIDER_QUOTA` instead of a failure halfway. The
+cost ledger prices every call from one table per provider and model (a free tier at $0, tokens
+still counted), and every run and eval report records the provider and model that served each call,
+so numbers from different models are never compared silently.
+
 **Caching.** The system prompt and tool list are frozen and ordered deterministically. They come
 first, with a cache breakpoint. Volatile content (dates, questions) goes in messages. Cache hit
 rate is tracked from `usage.cache_read_input_tokens` and reported.
@@ -680,6 +701,11 @@ beyond). The cost ledger keeps prices in one table, so a price change is a one-l
 | Full gold eval (100 tasks × 5 repeats) | | ≈ $50–100, so it runs nightly or weekly, not per PR |
 | PR gate | cassette replay (free) every PR; live subset only when prompts, tools or models change | ≈ $5–10 when triggered |
 
+With a free-tier provider (`openai_compatible`, ADR-016) the cost is $0, but quotas bound the
+volume: about 1,000 requests a day per model on Groq's free plan as reported in November 2026, so a
+full gold eval is spread over several days. `replay` costs nothing at all. A paid deployment caps
+spend with a monthly limit set at the provider and the per-run cost budget of §12.
+
 Cost levers, in order: prompt caching, `outline`-then-`fetch` context hygiene, segment rollover,
 the small model for verification and extraction, and effort tuning per route. Before adding a model
 cascade, we first measure Opus at lower effort, and record the measurement.
@@ -694,7 +720,7 @@ cascade, we first measure Opus at lower effort, and record the measurement.
 | Vectors | `fastembed` (ONNX) + exact NumPy index | Light enough for a 4 GB laptop; exact and deterministic; filter before ranking |
 | XML | standard library `xml.etree` (no network entity resolution) | eCFR and Federal Register XML are well formed; no third-party parser needed |
 | Diff | `rapidfuzz`, `scipy.optimize.linear_sum_assignment` | Fast similarity; Hungarian matching |
-| LLM | Anthropic Python SDK (`claude-opus-5-5`, `claude-haiku-5-5`) | Tool use, caching, adaptive thinking |
+| LLM | Provider-neutral gateway (ADR-016): Anthropic Python SDK (`claude-opus-5-5`, `claude-haiku-5-5`), an OpenAI-compatible adapter for free-tier providers, and replay | Full features on the Anthropic route; $0 options for the public demo |
 | Tests | pytest, Hypothesis | Property tests for intervals, derivation, retrieval invariants |
 | Frontend | React, TypeScript, Vite, TanStack Query, React Router | Spec |
 | Front tests | Vitest, Testing Library, MSW, Playwright, axe-core, Storybook | Spec: documented library, a11y, e2e |

@@ -115,13 +115,16 @@ closes exactly one clause lineage. § 1010.380 switches text on exactly 2024-01-
 ## Shift 07: As-of retrieval, read tools, diff (M2)
 
 **Build.** BM25 with a reference-aware tokenizer, `fastembed` embeddings with a cache, the exact
-masked vector index, and RRF. Pydantic-typed read tools (`search`, `fetch_clause`, `outline`,
+masked vector index, and RRF, within a **memory budget** that fits the free host (ADR-015: the API
+container stays under 512 MB, so corpus embeddings are computed offline and stored compactly, and
+only a small query encoder is loaded). Pydantic-typed read tools (`search`, `fetch_clause`, `outline`,
 `resolve_reference`, `history`, `diff`) with the error codes of DESIGN §11.3. The clause alignment
 diff (exact pass, MinHash blocking, Hungarian assignment, LIS move detection).
 
 **Done when.** Property test: for random `as_of` values, no read tool returns a clause outside its
 interval. Error codes tell "no match at all" apart from "matches only outside the window". Diff
-tests cover insertion with renumbering, true moves, and split or merged paragraphs.
+tests cover insertion with renumbering, true moves, and split or merged paragraphs. The
+serving process with its indexes loaded stays under the memory budget (test).
 
 ## Shift 08: Gold set and baseline (**M2 complete**)
 
@@ -135,20 +138,27 @@ README.
 
 ## Shift 09: LLM gateway and agent loop (M3)
 
-**Build.** `llm/` wrapper around the Anthropic SDK: routes (planner `claude-opus-5-5`, small
-`claude-haiku-5-5`), adaptive thinking and per-route effort, prompt caching with a frozen prefix,
-refusal handling, a cost ledger with prices in one table, and cassettes (record, replay,
-passthrough). The hand-written loop (DESIGN §12): terminal tools, budgets, protocol-slip nudge,
-parallel tool calls, evidence ledger.
+**Build.** A provider-neutral `llm/` gateway (DESIGN §12, ADR-016) with three adapters chosen by
+configuration: `anthropic` (the Anthropic SDK; routes planner `claude-opus-5-5`, small
+`claude-haiku-5-5`, adaptive thinking and per-route effort, prompt caching with a frozen prefix,
+refusal handling), `openai_compatible` (Groq, Gemini, OpenRouter, Mistral, Cloudflare, NVIDIA by
+base URL, including their free tiers) and `replay` (recorded runs only). A client-side quota
+limiter, a cost ledger with prices in one table per provider and model, and cassettes (record,
+replay, passthrough). The hand-written loop (DESIGN §12): terminal tools, budgets, protocol-slip
+nudge, parallel tool calls, evidence ledger.
 
-**Done when.** The agent answers gold as-of questions with citations under cassettes. Budget
-exhaustion leads to a clean hand-off (test). The cost per run is recorded.
+**Done when.** The agent answers gold as-of questions with citations under cassettes, recorded
+with at least one free-tier provider (the paid route is exercised as soon as a key exists).
+Switching provider is configuration only (test). Budget exhaustion and quota exhaustion lead to
+clean hand-offs (`BUDGET_EXHAUSTED`, `PROVIDER_QUOTA`) (tests). The cost per run, and the provider
+and model of every call, are recorded.
 
 ## Shift 10: Durable runs and context management (M3)
 
 **Build.** The append-only `run_events` log with an idempotent `(run_id, seq)` index, byte-exact
 history reconstruction, resume, segment rollover with ledger and summary, and the injection-canary
-documents and tests.
+documents and tests. A retention cap on run logs, so the database stays inside the free cluster's
+512 MB (ADR-015).
 
 **Done when.** A run killed with SIGKILL at a random step resumes to the same outcome, with no
 duplicate proposals (repeated test). The canary suite shows 0 instructions followed and 0
@@ -217,8 +227,10 @@ CI, and the same PR reverted passes.
 ## Shift 17: MCP, hardening, final README
 
 **Build.** A Model Context Protocol server exposing the read tools (stretch). Hardening: error
-paths, budget defaults, docs pass, security review. A final README with the measured scoreboard,
-cost per task, architecture, demo, "who would pay" and the prior-art statement. Release `v1.0.0`.
+paths, budget defaults, docs pass, security review. The public demo on the free host
+(docs/DEPLOY.md) with a selectable agent mode: a free-tier provider, a paid API with a monthly cap,
+or recorded runs only (ADR-016). A final README with the measured scoreboard, cost per task,
+architecture, demo, "who would pay" and the prior-art statement. Release `v1.0.0`.
 
 **Done when.** A coding assistant can query InForce over MCP with as-of filtering. `make check` and
 the nightly job are green. `v1.0.0` is tagged.

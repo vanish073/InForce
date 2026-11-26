@@ -177,3 +177,23 @@ Docker Spaces now need a paid plan, and other free container hosts ask for a car
 no fixed outbound IPs, so Atlas must accept connections from any address; the read-only user, a
 long random password, TLS and redacted error messages limit what that exposes. Write features
 stay undeployed until authentication exists (ADR-010).
+
+### ADR-016: A provider-neutral model layer: paid API, free-tier providers, or replay
+*Status: accepted (2026-11-26, before Shift 09)*
+
+**Context.** The agent's model calls are the only part of InForce that cannot run on a free plan
+as designed: the Anthropic API is billed per use, separately from any consumer subscription. Several
+providers offer capable models on free tiers with OpenAI-compatible APIs, and the cassettes of
+ADR-008 already make recorded runs replayable at no cost.
+**Decision.** The `llm/` gateway exposes neutral types to the rest of the system and has three
+adapters, chosen per deployment by configuration: `anthropic` (official SDK, the full feature
+set), `openai_compatible` (one adapter for every provider that speaks that format, free tiers
+included) and `replay` (recorded runs only). The choice of what the public demo runs is deferred to
+the owner; all three are built and tested.
+**Why.** The project can then be shown entirely for free (a free tier, or replay), or with a small
+capped budget on the planned models, without code changes. Measuring each provider honestly is part
+of the evaluation story: reports name the provider and model behind every number.
+**Cost.** The neutral types are the intersection of the providers: Anthropic-only features
+(thinking blocks, explicit cache breakpoints, refusal categories) are used when that adapter is
+active and degrade explicitly elsewhere. Free-tier quotas and terms change without notice, so they
+are configuration, not code, and the replay fallback keeps the demo working when a quota runs out.
