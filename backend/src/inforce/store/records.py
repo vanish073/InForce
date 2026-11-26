@@ -6,8 +6,9 @@ order, so a reload writes nothing.
 Ownership. The loader owns every field these functions return, and returns every field every
 time (``None`` when a value is absent), so a reload can ``$set`` them all without leaving stale
 values behind. Fields that later stages own are written only when a row is first inserted
-(``CLAUSE_ON_INSERT``): the validity timeline is materialised by the derivation (Shift 06), and a
-reload must not reset it.
+(``CLAUSE_ON_INSERT``), so a reload never resets them. ``validity`` stays empty on these source
+rows: the derivation writes the in-force text with its timeline to ``derived_clauses`` and
+``section_versions`` (``graph.materialize``, ADR-017).
 
 ``lineage_id`` of a clause is provisional: the document lineage plus the clause path, which is
 right for every clause that keeps its path between versions. Shift 07's alignment diff reassigns

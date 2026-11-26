@@ -96,6 +96,8 @@ class Store(Protocol):
 
     def delete_documents(self, doc_ids: Iterable[str]) -> WriteStats: ...
 
+    def delete_ids(self, collection: str, ids: Iterable[str]) -> WriteStats: ...
+
     def ids(self, collection: str) -> set[str]: ...
 
     def get(self, collection: str, row_id: str) -> Record | None: ...
@@ -240,6 +242,12 @@ class MemoryStore:
         for doc_id in sorted(set(doc_ids)):
             stats += self.replace_clauses(doc_id, [], {})
             stats.deleted += self._delete(DOCUMENTS, doc_id)
+        return stats
+
+    def delete_ids(self, collection: str, ids: Iterable[str]) -> WriteStats:
+        stats = WriteStats()
+        for row_id in sorted(set(ids)):
+            stats.deleted += self._delete(collection, row_id)
         return stats
 
     def ids(self, collection: str) -> set[str]:

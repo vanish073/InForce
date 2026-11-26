@@ -1,0 +1,1107 @@
+{
+  "baseline_date": "2016-12-23",
+  "known_at": "2026-11-19",
+  "ecfr_up_to_date_as_of": "2026-11-10",
+  "instructions": {
+    "total": 698,
+    "by_outcome": {
+      "not_applicable": 280,
+      "parsed": 400,
+      "unparsed": 18
+    },
+    "not_applicable_by_reason": {
+      "Part 103 (before the 2010 move to Chapter X)": 11,
+      "authority citation": 188,
+      "introductory": 5,
+      "outside 31 CFR Chapter X": 61,
+      "part heading": 12,
+      "under an instruction outside 31 CFR Chapter X": 3
+    },
+    "unparsed": [
+      {
+        "doc_id": "fr:2011-18309",
+        "clause_path": "supplementary/regtext-7/amdpar-1",
+        "text": "7. Section 1022.210 is amended by revising the first sentence of paragraph (d)(1)(iii) to read as follows:",
+        "reason": "revises one sentence of a paragraph",
+        "proposed_rule": false
+      },
+      {
+        "doc_id": "fr:2011-18309",
+        "clause_path": "supplementary/regtext-8/amdpar-2",
+        "text": "a. Revising the first sentence of paragraph (a)(1);",
+        "reason": "revises one sentence of a paragraph",
+        "proposed_rule": false
+      },
+      {
+        "doc_id": "fr:2011-19116",
+        "clause_path": "supplementary/regtext-5/amdpar-2",
+        "text": "a. Revising the first sentence of paragraph (a)(1) to read as follows; and",
+        "reason": "revises one sentence of a paragraph",
+        "proposed_rule": false
+      },
+      {
+        "doc_id": "fr:2011-4061",
+        "clause_path": "supplementary/regtext-10/amdpar-2",
+        "text": "a. Revising the last sentence of paragraph (c); and",
+        "reason": "revises one sentence of a paragraph",
+        "proposed_rule": false
+      },
+      {
+        "doc_id": "fr:2011-4061",
+        "clause_path": "supplementary/regtext-12/amdpar-2",
+        "text": "a. Revising the last sentence of paragraph (d);",
+        "reason": "revises one sentence of a paragraph",
+        "proposed_rule": false
+      },
+      {
+        "doc_id": "fr:2011-4061",
+        "clause_path": "supplementary/regtext-15/amdpar-1",
+        "text": "15. Section 1026.320 is amended by revising the last sentence in paragraph (d), and by revising paragraphs (e), (f), and (g) to read as follows:",
+        "reason": "revises one sentence of a paragraph",
+        "proposed_rule": false
+      },
+      {
+        "doc_id": "fr:2011-4061",
+        "clause_path": "supplementary/regtext-2/amdpar-2",
+        "text": "a. Revising the last sentence of paragraph (d); and",
+        "reason": "revises one sentence of a paragraph",
+        "proposed_rule": false
+      },
+      {
+        "doc_id": "fr:2011-4061",
+        "clause_path": "supplementary/regtext-4/amdpar-2",
+        "text": "a. Revising the last sentence of paragraph (d)",
+        "reason": "revises one sentence of a paragraph",
+        "proposed_rule": false
+      },
+      {
+        "doc_id": "fr:2011-4061",
+        "clause_path": "supplementary/regtext-6/amdpar-2",
+        "text": "a. Revising the last sentence of paragraph (c);",
+        "reason": "revises one sentence of a paragraph",
+        "proposed_rule": false
+      },
+      {
+        "doc_id": "fr:2011-4061",
+        "clause_path": "supplementary/regtext-8/amdpar-1",
+        "text": "8. Section 1023.320 is amended by revising the last sentence in paragraph (d), and by revising paragraphs (e), (f), and (g) to read as follows:",
+        "reason": "revises one sentence of a paragraph",
+        "proposed_rule": false
+      },
+      {
+        "doc_id": "fr:2013-28951",
+        "clause_path": "supplementary/regtext-2/amdpar-2",
+        "text": "a. Revising the last sentence of paragraph (w), and",
+        "reason": "revises one sentence of a paragraph",
+        "proposed_rule": false
+      },
+      {
+        "doc_id": "fr:2013-28951",
+        "clause_path": "supplementary/regtext-2/amdpar-3",
+        "text": "b. Revising the last sentence of paragraph (ddd) to read as follows:",
+        "reason": "revises one sentence of a paragraph",
+        "proposed_rule": false
+      },
+      {
+        "doc_id": "fr:2016-20219",
+        "clause_path": "supplementary/amdpar-8",
+        "text": "b. Removing paragraphs through (e)(1)(ii) through (vii); and",
+        "reason": "designation: unexpected text before the designations: 'through '",
+        "proposed_rule": true
+      },
+      {
+        "doc_id": "fr:2017-20777",
+        "clause_path": "supplementary/regtext-2/amdpar-1",
+        "text": "2. In § 1010.230, revise appendix A to read as follows:",
+        "reason": "part of a table, a form or an appendix: 'appendix A'",
+        "proposed_rule": false
+      },
+      {
+        "doc_id": "fr:2019-21156",
+        "clause_path": "supplementary/regtext-2/amdpar-1",
+        "text": "2. In § 1010.821, amend paragraph (b) by revising the column headings to table 1 to § 1010.821 to read as follows:",
+        "reason": "part of a table, a form or an appendix: 'the column headings to table 1'",
+        "proposed_rule": false
+      },
+      {
+        "doc_id": "fr:C1-2019-21156",
+        "clause_path": "preamble/regtext-1/amdpar-1",
+        "text": "On page 51974, Table 1 should read as follows:",
+        "reason": "corrects the printed text of a Federal Register document",
+        "proposed_rule": false
+      },
+      {
+        "doc_id": "fr:C1-2021-01919",
+        "clause_path": "preamble/regtext-1/amdpar-1",
+        "text": "On page 7349, in the table titled \"Table 1\", in the fourth column, the entry \"[INSERT DATE OF PUBLICATION IN THE FEDERAL REGISTER]\" should read \"January 28, 2021\".",
+        "reason": "corrects the printed text of a Federal Register document",
+        "proposed_rule": false
+      },
+      {
+        "doc_id": "fr:C1-2023-00943",
+        "clause_path": "preamble/regtext-1/amdpar-1",
+        "text": "On page 3312, the far right heading in the table named \"TABLE 1 OF § 1010.821—PENALTY ADJUSTMENT TABLE\", is corrected to read the following:",
+        "reason": "corrects the printed text of a Federal Register document",
+        "proposed_rule": false
+      }
+    ]
+  },
+  "effective_dates": {
+    "documents": 144,
+    "needs_review": [
+      {
+        "doc_id": "fr:2024-23920",
+        "effective_on": "2024-10-18",
+        "basis": "stated",
+        "flags": [
+          "statement_lacks_effective"
+        ]
+      },
+      {
+        "doc_id": "fr:C1-2019-21156",
+        "effective_on": "2019-10-04",
+        "basis": "defaulted_to_issue_date",
+        "flags": [
+          "defaulted_to_publication"
+        ]
+      },
+      {
+        "doc_id": "fr:C1-2021-01919",
+        "effective_on": "2021-02-02",
+        "basis": "defaulted_to_issue_date",
+        "flags": [
+          "defaulted_to_publication"
+        ]
+      },
+      {
+        "doc_id": "fr:C1-2023-00943",
+        "effective_on": "2023-02-03",
+        "basis": "defaulted_to_issue_date",
+        "flags": [
+          "defaulted_to_publication"
+        ]
+      }
+    ],
+    "delays": [
+      {
+        "id": "dl_c87e077083befb787cd0394be9b5d547",
+        "doc_id": "fr:2025-12973",
+        "targets": [
+          "fr:2025-11991",
+          "fr:2025-11990"
+        ],
+        "until": "2025-09-04",
+        "recorded_at": "2025-07-11"
+      },
+      {
+        "id": "dl_bcf71faa43a0eed1ef9e345ee2f87a46",
+        "doc_id": "fr:2025-16080",
+        "targets": [
+          "fr:2025-11991",
+          "fr:2025-11990"
+        ],
+        "until": "2025-10-20",
+        "recorded_at": "2025-08-22"
+      },
+      {
+        "id": "dl_09b67f660dcc19a8a3777b03f9207066",
+        "doc_id": "fr:2025-24184",
+        "targets": [
+          "fr:2024-19260"
+        ],
+        "until": "2028-01-01",
+        "recorded_at": "2026-01-02"
+      }
+    ],
+    "unresolved_delay_citations": []
+  },
+  "edges": {
+    "total": 805,
+    "by_type": {
+      "amends_delete": 24,
+      "amends_insert": 61,
+      "amends_substitute": 225,
+      "consolidates_into": 16,
+      "delays": 5,
+      "supersedes": 475,
+      "withdraws": 4
+    },
+    "applied": 113,
+    "skipped": {
+      "effective on or before the baseline date: already in the baseline": 426,
+      "never in force (a proposed rule)": 266
+    },
+    "conflicts": []
+  },
+  "derivation": {
+    "knowledge_points": 32,
+    "sections": 304,
+    "section_versions": 360,
+    "clause_versions": 3452,
+    "1010.380": [
+      {
+        "start": "2016-12-23",
+        "end": "2024-01-01",
+        "in_force": false,
+        "witnesses": 0
+      },
+      {
+        "start": "2024-01-01",
+        "end": "2024-10-18",
+        "in_force": true,
+        "witnesses": 4
+      },
+      {
+        "start": "2024-10-18",
+        "end": "2025-03-26",
+        "in_force": true,
+        "witnesses": 1
+      },
+      {
+        "start": "2025-03-26",
+        "end": "2026-08-14",
+        "in_force": true,
+        "witnesses": 18
+      },
+      {
+        "start": "2026-08-14",
+        "end": null,
+        "in_force": true,
+        "witnesses": 3
+      }
+    ]
+  },
+  "oracle": {
+    "summary": {
+      "match": 53,
+      "placeholder": 8,
+      "early": 1,
+      "ecfr_corrected_later": 3,
+      "unparsed_instruction": 3,
+      "ecfr_editorial": 4,
+      "future": 28,
+      "ecfr_late": 2,
+      "ecfr_skipped": 1,
+      "mismatch": 0
+    },
+    "ecfr_versions": {
+      "checked": 71,
+      "match": 52
+    },
+    "derived_days": {
+      "checked": 32,
+      "match": 1
+    },
+    "explained": [
+      {
+        "section": "1010.100",
+        "day": "2028-01-01",
+        "ecfr_version": "2026-01-02",
+        "verdict": "future",
+        "derived_version": "2028-01-01",
+        "detail": "after eCFR's history ends (2026-11-10)",
+        "differing_paths": [
+          "nnn",
+          "nnn/1",
+          "nnn/2",
+          "nnn/2/i",
+          "nnn/2/ii",
+          "t/10",
+          "t/11",
+          "t/9"
+        ]
+      },
+      {
+        "section": "1010.380",
+        "day": "2022-09-30",
+        "ecfr_version": "2022-09-30",
+        "verdict": "placeholder",
+        "derived_version": "2016-12-23",
+        "detail": "eCFR shows its placeholder; the section is not in force yet",
+        "differing_paths": [
+          ""
+        ]
+      },
+      {
+        "section": "1010.380",
+        "day": "2023-11-08",
+        "ecfr_version": "2023-11-08",
+        "verdict": "placeholder",
+        "derived_version": "2016-12-23",
+        "detail": "eCFR shows its placeholder; the section is not in force yet",
+        "differing_paths": [
+          ""
+        ]
+      },
+      {
+        "section": "1010.380",
+        "day": "2023-11-30",
+        "ecfr_version": "2023-11-30",
+        "verdict": "placeholder",
+        "derived_version": "2016-12-23",
+        "detail": "eCFR shows its placeholder; the section is not in force yet",
+        "differing_paths": [
+          ""
+        ]
+      },
+      {
+        "section": "1010.380",
+        "day": "2024-01-01",
+        "ecfr_version": "2024-01-01",
+        "verdict": "ecfr_corrected_later",
+        "derived_version": "2024-01-01",
+        "detail": "eCFR's version of 2024-08-06 has the derived text",
+        "differing_paths": [
+          "a/1/ii~2"
+        ]
+      },
+      {
+        "section": "1010.410",
+        "day": "2020-09-03",
+        "ecfr_version": "2020-09-03",
+        "verdict": "ecfr_corrected_later",
+        "derived_version": "2016-12-23",
+        "detail": "eCFR's version of 2020-09-15 has the derived text",
+        "differing_paths": [
+          "e/1/i/F",
+          "f/1/vi",
+          "f/2/vi"
+        ]
+      },
+      {
+        "section": "1010.410",
+        "day": "2028-01-01",
+        "ecfr_version": "2026-01-02",
+        "verdict": "future",
+        "derived_version": "2028-01-01",
+        "detail": "after eCFR's history ends (2026-11-10)",
+        "differing_paths": [
+          "e/6/i/I",
+          "e/6/i/J",
+          "e/6/i/K"
+        ]
+      },
+      {
+        "section": "1010.605",
+        "day": "2028-01-01",
+        "ecfr_version": "2026-01-02",
+        "verdict": "future",
+        "derived_version": "2028-01-01",
+        "detail": "after eCFR's history ends (2026-11-10)",
+        "differing_paths": [
+          "c/2/iii",
+          "c/2/iv",
+          "c/2/v",
+          "e/1/iii",
+          "e/1/iv",
+          "e/1/v"
+        ]
+      },
+      {
+        "section": "1010.660",
+        "day": "2017-11-08",
+        "ecfr_version": "2017-11-08",
+        "verdict": "placeholder",
+        "derived_version": "2016-12-23",
+        "detail": "eCFR shows its placeholder; the section is not in force yet",
+        "differing_paths": [
+          ""
+        ]
+      },
+      {
+        "section": "1010.661",
+        "day": "2019-11-04",
+        "ecfr_version": "2019-11-04",
+        "verdict": "placeholder",
+        "derived_version": "2016-12-23",
+        "detail": "eCFR shows its placeholder; the section is not in force yet",
+        "differing_paths": [
+          ""
+        ]
+      },
+      {
+        "section": "1010.663",
+        "day": "2024-07-03",
+        "ecfr_version": "2024-07-03",
+        "verdict": "placeholder",
+        "derived_version": "2016-12-23",
+        "detail": "eCFR shows its placeholder; the section is not in force yet",
+        "differing_paths": [
+          ""
+        ]
+      },
+      {
+        "section": "1010.664",
+        "day": "2025-10-16",
+        "ecfr_version": "2025-10-16",
+        "verdict": "placeholder",
+        "derived_version": "2016-12-23",
+        "detail": "eCFR shows its placeholder; the section is not in force yet",
+        "differing_paths": [
+          ""
+        ]
+      },
+      {
+        "section": "1010.810",
+        "day": "2028-01-01",
+        "ecfr_version": "2026-01-02",
+        "verdict": "future",
+        "derived_version": "2028-01-01",
+        "detail": "after eCFR's history ends (2026-11-10)",
+        "differing_paths": [
+          "b/6"
+        ]
+      },
+      {
+        "section": "1010.821",
+        "day": "2019-10-01",
+        "ecfr_version": "2019-10-01",
+        "verdict": "unparsed_instruction",
+        "derived_version": "2018-03-19",
+        "detail": "unparsed instructions in fr:2019-21156",
+        "differing_paths": [
+          "table-1"
+        ]
+      },
+      {
+        "section": "1010.821",
+        "day": "2019-10-04",
+        "ecfr_version": "2019-10-04",
+        "verdict": "early",
+        "derived_version": "2018-03-19",
+        "detail": "the derived text is in force from 2020-02-19",
+        "differing_paths": [
+          "table-1"
+        ]
+      },
+      {
+        "section": "1010.821",
+        "day": "2019-10-10",
+        "ecfr_version": "2019-10-04",
+        "verdict": "ecfr_skipped",
+        "derived_version": "2019-10-10",
+        "detail": "eCFR's version of 2019-10-04 already has later text",
+        "differing_paths": [
+          "table-1"
+        ]
+      },
+      {
+        "section": "1010.821",
+        "day": "2021-02-02",
+        "ecfr_version": "2021-02-02",
+        "verdict": "unparsed_instruction",
+        "derived_version": "2021-01-28",
+        "detail": "unparsed instructions in fr:C1-2021-01919",
+        "differing_paths": [
+          "table-1"
+        ]
+      },
+      {
+        "section": "1010.821",
+        "day": "2023-02-03",
+        "ecfr_version": "2023-02-03",
+        "verdict": "unparsed_instruction",
+        "derived_version": "2023-01-19",
+        "detail": "unparsed instructions in fr:C1-2023-00943",
+        "differing_paths": [
+          "table-1"
+        ]
+      },
+      {
+        "section": "1010.955",
+        "day": "2023-12-22",
+        "ecfr_version": "2023-12-22",
+        "verdict": "placeholder",
+        "derived_version": "2016-12-23",
+        "detail": "eCFR shows its placeholder; the section is not in force yet",
+        "differing_paths": [
+          ""
+        ]
+      },
+      {
+        "section": "1020.410",
+        "day": "2020-09-03",
+        "ecfr_version": "2020-09-03",
+        "verdict": "ecfr_corrected_later",
+        "derived_version": "2016-12-23",
+        "detail": "eCFR's version of 2020-09-15 has the derived text",
+        "differing_paths": [
+          "a/1/i/F"
+        ]
+      },
+      {
+        "section": "1022.320",
+        "day": "2018-06-19",
+        "ecfr_version": "2018-06-19",
+        "verdict": "ecfr_editorial",
+        "derived_version": "2016-12-23",
+        "detail": "no rule names § 1022.320 after 2016-12-23 and by this day",
+        "differing_paths": [
+          "b/3"
+        ]
+      },
+      {
+        "section": "1022.380",
+        "day": "2018-06-19",
+        "ecfr_version": "2018-06-19",
+        "verdict": "ecfr_editorial",
+        "derived_version": "2016-12-23",
+        "detail": "no rule names § 1022.380 after 2016-12-23 and by this day",
+        "differing_paths": [
+          "b/1/i"
+        ]
+      },
+      {
+        "section": "1023.320",
+        "day": "2018-06-19",
+        "ecfr_version": "2018-06-19",
+        "verdict": "ecfr_editorial",
+        "derived_version": "2016-12-23",
+        "detail": "no rule names § 1023.320 after 2016-12-23 and by this day",
+        "differing_paths": [
+          "b/1"
+        ]
+      },
+      {
+        "section": "1025.320",
+        "day": "2018-06-19",
+        "ecfr_version": "2018-06-19",
+        "verdict": "ecfr_editorial",
+        "derived_version": "2016-12-23",
+        "detail": "no rule names § 1025.320 after 2016-12-23 and by this day",
+        "differing_paths": [
+          "b/3"
+        ]
+      },
+      {
+        "section": "1031.320",
+        "day": "2025-12-01",
+        "ecfr_version": null,
+        "verdict": "ecfr_late",
+        "derived_version": "2025-12-01",
+        "detail": "eCFR shows this text from 2025-12-03",
+        "differing_paths": [
+          "",
+          "a",
+          "b",
+          "b/1",
+          "b/1/i",
+          "b/1/ii",
+          "b/1/iii",
+          "b/1/iv",
+          "b/2",
+          "b/2/i",
+          "b/2/ii",
+          "b/2/iii",
+          "b/2/iv",
+          "b/2/v",
+          "b/2/vi",
+          "b/2/vii",
+          "b/2/viii",
+          "c",
+          "c/1",
+          "c/1/i"
+        ]
+      },
+      {
+        "section": "1031.321",
+        "day": "2025-12-01",
+        "ecfr_version": null,
+        "verdict": "ecfr_late",
+        "derived_version": "2025-12-01",
+        "detail": "eCFR shows this text from 2025-12-03",
+        "differing_paths": [
+          ""
+        ]
+      },
+      {
+        "section": "1032.100",
+        "day": "2028-01-01",
+        "ecfr_version": null,
+        "verdict": "future",
+        "derived_version": "2028-01-01",
+        "detail": "after eCFR's history ends (2026-11-10)",
+        "differing_paths": [
+          "",
+          "text-1"
+        ]
+      },
+      {
+        "section": "1032.110",
+        "day": "2028-01-01",
+        "ecfr_version": null,
+        "verdict": "future",
+        "derived_version": "2028-01-01",
+        "detail": "after eCFR's history ends (2026-11-10)",
+        "differing_paths": [
+          "",
+          "text-1"
+        ]
+      },
+      {
+        "section": "1032.111",
+        "day": "2028-01-01",
+        "ecfr_version": null,
+        "verdict": "future",
+        "derived_version": "2028-01-01",
+        "detail": "after eCFR's history ends (2026-11-10)",
+        "differing_paths": [
+          "",
+          "a",
+          "a/1",
+          "a/2",
+          "a/3",
+          "a/3/i",
+          "a/3/ii",
+          "a/3/iii",
+          "b"
+        ]
+      },
+      {
+        "section": "1032.112",
+        "day": "2028-01-01",
+        "ecfr_version": null,
+        "verdict": "future",
+        "derived_version": "2028-01-01",
+        "detail": "after eCFR's history ends (2026-11-10)",
+        "differing_paths": [
+          "",
+          "text-1"
+        ]
+      },
+      {
+        "section": "1032.200",
+        "day": "2028-01-01",
+        "ecfr_version": null,
+        "verdict": "future",
+        "derived_version": "2028-01-01",
+        "detail": "after eCFR's history ends (2026-11-10)",
+        "differing_paths": [
+          "",
+          "text-1"
+        ]
+      },
+      {
+        "section": "1032.210",
+        "day": "2028-01-01",
+        "ecfr_version": null,
+        "verdict": "future",
+        "derived_version": "2028-01-01",
+        "detail": "after eCFR's history ends (2026-11-10)",
+        "differing_paths": [
+          "",
+          "a",
+          "a/1",
+          "a/1/i",
+          "a/1/ii",
+          "a/1/iii",
+          "a/2",
+          "b",
+          "b/1",
+          "b/2",
+          "b/3",
+          "b/4",
+          "b/5",
+          "b/5/i",
+          "b/5/ii",
+          "c"
+        ]
+      },
+      {
+        "section": "1032.220",
+        "day": "2028-01-01",
+        "ecfr_version": null,
+        "verdict": "future",
+        "derived_version": "2028-01-01",
+        "detail": "after eCFR's history ends (2026-11-10)",
+        "differing_paths": [
+          ""
+        ]
+      },
+      {
+        "section": "1032.300",
+        "day": "2028-01-01",
+        "ecfr_version": null,
+        "verdict": "future",
+        "derived_version": "2028-01-01",
+        "detail": "after eCFR's history ends (2026-11-10)",
+        "differing_paths": [
+          "",
+          "a"
+        ]
+      },
+      {
+        "section": "1032.310",
+        "day": "2028-01-01",
+        "ecfr_version": null,
+        "verdict": "future",
+        "derived_version": "2028-01-01",
+        "detail": "after eCFR's history ends (2026-11-10)",
+        "differing_paths": [
+          "",
+          "text-1"
+        ]
+      },
+      {
+        "section": "1032.311",
+        "day": "2028-01-01",
+        "ecfr_version": null,
+        "verdict": "future",
+        "derived_version": "2028-01-01",
+        "detail": "after eCFR's history ends (2026-11-10)",
+        "differing_paths": [
+          "",
+          "text-1"
+        ]
+      },
+      {
+        "section": "1032.312",
+        "day": "2028-01-01",
+        "ecfr_version": null,
+        "verdict": "future",
+        "derived_version": "2028-01-01",
+        "detail": "after eCFR's history ends (2026-11-10)",
+        "differing_paths": [
+          "",
+          "text-1"
+        ]
+      },
+      {
+        "section": "1032.313",
+        "day": "2028-01-01",
+        "ecfr_version": null,
+        "verdict": "future",
+        "derived_version": "2028-01-01",
+        "detail": "after eCFR's history ends (2026-11-10)",
+        "differing_paths": [
+          "",
+          "text-1"
+        ]
+      },
+      {
+        "section": "1032.314",
+        "day": "2028-01-01",
+        "ecfr_version": null,
+        "verdict": "future",
+        "derived_version": "2028-01-01",
+        "detail": "after eCFR's history ends (2026-11-10)",
+        "differing_paths": [
+          "",
+          "text-1"
+        ]
+      },
+      {
+        "section": "1032.315",
+        "day": "2028-01-01",
+        "ecfr_version": null,
+        "verdict": "future",
+        "derived_version": "2028-01-01",
+        "detail": "after eCFR's history ends (2026-11-10)",
+        "differing_paths": [
+          "",
+          "text-1"
+        ]
+      },
+      {
+        "section": "1032.320",
+        "day": "2028-01-01",
+        "ecfr_version": null,
+        "verdict": "future",
+        "derived_version": "2028-01-01",
+        "detail": "after eCFR's history ends (2026-11-10)",
+        "differing_paths": [
+          "",
+          "a",
+          "a/1",
+          "a/2",
+          "a/2/i",
+          "a/2/ii",
+          "a/2/iii",
+          "a/2/iv",
+          "a/3",
+          "b",
+          "b/1",
+          "b/2",
+          "b/3",
+          "b/4",
+          "b/5",
+          "c",
+          "d",
+          "d/1",
+          "d/1/i",
+          "d/1/ii"
+        ]
+      },
+      {
+        "section": "1032.400",
+        "day": "2028-01-01",
+        "ecfr_version": null,
+        "verdict": "future",
+        "derived_version": "2028-01-01",
+        "detail": "after eCFR's history ends (2026-11-10)",
+        "differing_paths": [
+          "",
+          "text-1"
+        ]
+      },
+      {
+        "section": "1032.410",
+        "day": "2028-01-01",
+        "ecfr_version": null,
+        "verdict": "future",
+        "derived_version": "2028-01-01",
+        "detail": "after eCFR's history ends (2026-11-10)",
+        "differing_paths": [
+          "",
+          "text-1"
+        ]
+      },
+      {
+        "section": "1032.500",
+        "day": "2028-01-01",
+        "ecfr_version": null,
+        "verdict": "future",
+        "derived_version": "2028-01-01",
+        "detail": "after eCFR's history ends (2026-11-10)",
+        "differing_paths": [
+          "",
+          "text-1"
+        ]
+      },
+      {
+        "section": "1032.520",
+        "day": "2028-01-01",
+        "ecfr_version": null,
+        "verdict": "future",
+        "derived_version": "2028-01-01",
+        "detail": "after eCFR's history ends (2026-11-10)",
+        "differing_paths": [
+          "",
+          "text-1"
+        ]
+      },
+      {
+        "section": "1032.530",
+        "day": "2028-01-01",
+        "ecfr_version": null,
+        "verdict": "future",
+        "derived_version": "2028-01-01",
+        "detail": "after eCFR's history ends (2026-11-10)",
+        "differing_paths": [
+          ""
+        ]
+      },
+      {
+        "section": "1032.540",
+        "day": "2028-01-01",
+        "ecfr_version": null,
+        "verdict": "future",
+        "derived_version": "2028-01-01",
+        "detail": "after eCFR's history ends (2026-11-10)",
+        "differing_paths": [
+          "",
+          "text-1"
+        ]
+      },
+      {
+        "section": "1032.600",
+        "day": "2028-01-01",
+        "ecfr_version": null,
+        "verdict": "future",
+        "derived_version": "2028-01-01",
+        "detail": "after eCFR's history ends (2026-11-10)",
+        "differing_paths": [
+          "",
+          "text-1"
+        ]
+      },
+      {
+        "section": "1032.610",
+        "day": "2028-01-01",
+        "ecfr_version": null,
+        "verdict": "future",
+        "derived_version": "2028-01-01",
+        "detail": "after eCFR's history ends (2026-11-10)",
+        "differing_paths": [
+          "",
+          "text-1"
+        ]
+      },
+      {
+        "section": "1032.620",
+        "day": "2028-01-01",
+        "ecfr_version": null,
+        "verdict": "future",
+        "derived_version": "2028-01-01",
+        "detail": "after eCFR's history ends (2026-11-10)",
+        "differing_paths": [
+          "",
+          "text-1"
+        ]
+      }
+    ],
+    "mismatches": []
+  },
+  "references": {
+    "as_of": "2026-11-19",
+    "by_kind": {
+      "cfr": 729,
+      "relative": 1269,
+      "statute": 3,
+      "usc": 264
+    },
+    "by_outcome": {
+      "cfr:certain": 693,
+      "cfr:none": 33,
+      "cfr:uncertain": 3,
+      "relative:certain": 1196,
+      "relative:none": 66,
+      "relative:uncertain": 7,
+      "statute:none": 3,
+      "usc:none": 264
+    },
+    "doubtful": [
+      {
+        "section": "1010.380",
+        "path": "c/2/xix/A",
+        "citation": "paragraph (c)(1)(xix)(A)",
+        "candidates": [
+          {
+            "target": "31 CFR 1010.380(c)(1)(xix)(A)",
+            "score": 0.4,
+            "reason": "a full designation; no such paragraph"
+          }
+        ]
+      },
+      {
+        "section": "1010.605",
+        "path": "c/2/ii",
+        "citation": "paragraph (e)(1)(viii) of this section",
+        "candidates": [
+          {
+            "target": "31 CFR 1010.605(e)(1)(viii)",
+            "score": 0.4,
+            "reason": "a full designation; no such paragraph"
+          }
+        ]
+      },
+      {
+        "section": "1010.605",
+        "path": "c/2/iii",
+        "citation": "paragraph (e)(1)(ix) of this section",
+        "candidates": [
+          {
+            "target": "31 CFR 1010.605(e)(1)(ix)",
+            "score": 0.4,
+            "reason": "a full designation; no such paragraph"
+          }
+        ]
+      },
+      {
+        "section": "1010.605",
+        "path": "c/2/iv",
+        "citation": "paragraph (e)(1)(x) of this section",
+        "candidates": [
+          {
+            "target": "31 CFR 1010.605(e)(1)(x)",
+            "score": 0.4,
+            "reason": "a full designation; no such paragraph"
+          }
+        ]
+      },
+      {
+        "section": "1010.605",
+        "path": "f/1/ii",
+        "citation": "paragraphs (e)(1)(viii) through (x) of this section",
+        "candidates": [
+          {
+            "target": "31 CFR 1010.605(e)(1)(ix)",
+            "score": 0.4,
+            "reason": "a full designation; no such paragraph"
+          },
+          {
+            "target": "31 CFR 1010.605(e)(1)(viii)",
+            "score": 0.4,
+            "reason": "a full designation; no such paragraph"
+          },
+          {
+            "target": "31 CFR 1010.605(e)(1)(x)",
+            "score": 0.4,
+            "reason": "a full designation; no such paragraph"
+          }
+        ]
+      },
+      {
+        "section": "1010.605",
+        "path": "f/1/iii",
+        "citation": "paragraphs (e)(1)(viii) through (x) of this section",
+        "candidates": [
+          {
+            "target": "31 CFR 1010.605(e)(1)(ix)",
+            "score": 0.4,
+            "reason": "a full designation; no such paragraph"
+          },
+          {
+            "target": "31 CFR 1010.605(e)(1)(viii)",
+            "score": 0.4,
+            "reason": "a full designation; no such paragraph"
+          },
+          {
+            "target": "31 CFR 1010.605(e)(1)(x)",
+            "score": 0.4,
+            "reason": "a full designation; no such paragraph"
+          }
+        ]
+      },
+      {
+        "section": "1010.610",
+        "path": "e/3",
+        "citation": "§ 1010.605(e)(1)(vii)",
+        "candidates": [
+          {
+            "target": "31 CFR 1010.605(e)(1)(vii)",
+            "score": 0.4,
+            "reason": "a full designation; no such paragraph"
+          }
+        ]
+      },
+      {
+        "section": "1010.610",
+        "path": "f/3",
+        "citation": "§ 1010.605(e)(1)(vii)",
+        "candidates": [
+          {
+            "target": "31 CFR 1010.605(e)(1)(vii)",
+            "score": 0.4,
+            "reason": "a full designation; no such paragraph"
+          }
+        ]
+      },
+      {
+        "section": "1010.620",
+        "path": "e/3",
+        "citation": "§ 1010.605(e)(1)(vii)",
+        "candidates": [
+          {
+            "target": "31 CFR 1010.605(e)(1)(vii)",
+            "score": 0.4,
+            "reason": "a full designation; no such paragraph"
+          }
+        ]
+      },
+      {
+        "section": "1031.320",
+        "path": "e/2/iii/F",
+        "citation": "paragraph (j)(1)(ii) of this section",
+        "candidates": [
+          {
+            "target": "31 CFR 1031.320(j)(1)(ii)",
+            "score": 0.4,
+            "reason": "a full designation; no such paragraph"
+          }
+        ]
+      }
+    ]
+  },
+  "passed": true
+}

@@ -54,6 +54,7 @@ KNOWN_SOURCE_ANOMALIES = {
         ("unclosed_marker", "d/2/ii/C/3"),
     ],
     "1010.380@2025-03-26": [("unclosed_marker", "d/1/i/C/2")],
+    "1010.380@2026-08-14": [("unclosed_marker", "d/1/i/C/2")],
 }
 
 

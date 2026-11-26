@@ -67,6 +67,17 @@ def test_empty_listing_without_results_key() -> None:
     assert empty.next_page_url is None
 
 
+def test_part_documents_url_is_allowed_and_checked() -> None:
+    url = fr.part_documents_url("PRORULE", "1031")
+    assert DEFAULT_ALLOW_LIST.allows(url)
+    assert "conditions%5Bcfr%5D%5Btitle%5D=31&conditions%5Bcfr%5D%5Bpart%5D=1031" in url
+    assert "order=oldest" in url
+    with pytest.raises(ValueError, match="unsupported"):
+        fr.part_documents_url("NOTICE", "1010")
+    with pytest.raises(ValueError, match="not a Chapter X part"):
+        fr.part_documents_url("RULE", "10")
+
+
 def test_documents_url_is_allowed_and_ordered() -> None:
     url = fr.documents_url("RULE")
     assert DEFAULT_ALLOW_LIST.allows(url)

@@ -27,6 +27,7 @@ SECTION_TEXTS = (
     ("1010.380", "2022-09-30"),
     ("1010.380", "2024-01-01"),
     ("1010.380", "2025-03-26"),
+    ("1010.380", "2026-08-14"),
     ("1020.220", "2016-12-23"),
     ("1010.100", "2024-09-04"),
     ("1010.330", "2016-12-23"),
@@ -37,8 +38,13 @@ SECTION_TEXTS = (
 # Federal Register texts, chosen for the document parser: the BOI interim final rule and final rule
 # (REGTEXT, amendatory instructions, elision stars, tables), a correction (a table and stars in a
 # tiny document), a proposed rule with no regulatory text, a 2004 rule with an appendix, and a
-# 2016 proposed rule whose amendments sit straight in the supplementary information.
-FR_TEXTS = ("2025-05199", "2026-16576", "C1-2019-21156", "2022-02593", "04-27739", "2016-04880")
+# 2016 proposed rule whose amendments sit straight in the supplementary information. With the
+# public utility rule (2024-23920) and § 1010.380 as of 2026-08-14, the validity tests derive
+# § 1010.380 from 2024-01-01 through three real rules and compare it with eCFR.
+FR_TEXTS = (
+    "2025-05199", "2026-16576", "C1-2019-21156", "2022-02593", "04-27739", "2016-04880",
+    "2024-23920",
+)  # fmt: skip
 
 
 def fixture_name(url: str) -> str | None:
@@ -49,7 +55,10 @@ def fixture_name(url: str) -> str | None:
     if "/versions/" in parts.path:
         return f"ecfr/versions_part_{query['part'][0]}.json"
     if parts.path.endswith("/api/v1/documents.json"):
-        return f"fr/documents_{query['conditions[type][]'][0]}.json"
+        doc_type = query["conditions[type][]"][0]
+        if "conditions[cfr][part]" in query:
+            return f"fr/documents_{doc_type}_part_{query['conditions[cfr][part]'][0]}.json"
+        return f"fr/documents_{doc_type}.json"
     if "/full/" in parts.path:
         day = parts.path.split("/full/")[1].split("/")[0]
         if (query["section"][0], day) in SECTION_TEXTS:

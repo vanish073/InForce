@@ -27,6 +27,10 @@
     "url": "https://www.ecfr.gov/api/versioner/v1/full/2025-03-26/title-31.xml?part=1010&section=1010.380",
     "sha256": "b5e6fb247c619c2e3b40ea667bb2336547c96a1ba260f4f88a4b959e9a396e9b"
   },
+  "ecfr/full/1010.380@2026-08-14.xml": {
+    "url": "https://www.ecfr.gov/api/versioner/v1/full/2026-08-14/title-31.xml?part=1010&section=1010.380",
+    "sha256": "78b1b4c3e8e2849462811c8961fe3964f7e99adaefb9137a73a4ab7e8046f650"
+  },
   "ecfr/full/1010.410@2016-12-23.xml": {
     "url": "https://www.ecfr.gov/api/versioner/v1/full/2016-12-23/title-31.xml?part=1010&section=1010.410",
     "sha256": "c047cef12d910be558ef9fc872c8370e8d565ef333eaf0d9aa47cdead056ae7d"
@@ -111,9 +115,129 @@
     "url": "https://www.federalregister.gov/api/v1/documents.json?conditions%5Bagencies%5D%5B%5D=financial-crimes-enforcement-network&conditions%5Btype%5D%5B%5D=PRORULE&order=oldest&per_page=100&fields%5B%5D=action&fields%5B%5D=cfr_references&fields%5B%5D=citation&fields%5B%5D=correction_of&fields%5B%5D=document_number&fields%5B%5D=effective_on&fields%5B%5D=full_text_xml_url&fields%5B%5D=publication_date&fields%5B%5D=title&fields%5B%5D=type",
     "sha256": "2cb2cc23a8b1694633d22cd38d10cc77df4d98329d0d70130e28b3c676c56388"
   },
+  "fr/documents_PRORULE_part_1010.json": {
+    "url": "https://www.federalregister.gov/api/v1/documents.json?conditions%5Bcfr%5D%5Btitle%5D=31&conditions%5Bcfr%5D%5Bpart%5D=1010&conditions%5Btype%5D%5B%5D=PRORULE&order=oldest&per_page=100&fields%5B%5D=action&fields%5B%5D=cfr_references&fields%5B%5D=citation&fields%5B%5D=correction_of&fields%5B%5D=document_number&fields%5B%5D=effective_on&fields%5B%5D=full_text_xml_url&fields%5B%5D=publication_date&fields%5B%5D=title&fields%5B%5D=type",
+    "sha256": "31344710a538e93aa9df75386d6f562944dc4c5bf47ed2ce3b049334325257b4"
+  },
+  "fr/documents_PRORULE_part_1020.json": {
+    "url": "https://www.federalregister.gov/api/v1/documents.json?conditions%5Bcfr%5D%5Btitle%5D=31&conditions%5Bcfr%5D%5Bpart%5D=1020&conditions%5Btype%5D%5B%5D=PRORULE&order=oldest&per_page=100&fields%5B%5D=action&fields%5B%5D=cfr_references&fields%5B%5D=citation&fields%5B%5D=correction_of&fields%5B%5D=document_number&fields%5B%5D=effective_on&fields%5B%5D=full_text_xml_url&fields%5B%5D=publication_date&fields%5B%5D=title&fields%5B%5D=type",
+    "sha256": "13cb719f0297869c449936e4df4dd198e1f4af0766b570991e6b32659ea8ea64"
+  },
+  "fr/documents_PRORULE_part_1021.json": {
+    "url": "https://www.federalregister.gov/api/v1/documents.json?conditions%5Bcfr%5D%5Btitle%5D=31&conditions%5Bcfr%5D%5Bpart%5D=1021&conditions%5Btype%5D%5B%5D=PRORULE&order=oldest&per_page=100&fields%5B%5D=action&fields%5B%5D=cfr_references&fields%5B%5D=citation&fields%5B%5D=correction_of&fields%5B%5D=document_number&fields%5B%5D=effective_on&fields%5B%5D=full_text_xml_url&fields%5B%5D=publication_date&fields%5B%5D=title&fields%5B%5D=type",
+    "sha256": "ecdb2fcf084c37965829295ef278ec88532e80cc564f3758d3b1be3f044f501b"
+  },
+  "fr/documents_PRORULE_part_1022.json": {
+    "url": "https://www.federalregister.gov/api/v1/documents.json?conditions%5Bcfr%5D%5Btitle%5D=31&conditions%5Bcfr%5D%5Bpart%5D=1022&conditions%5Btype%5D%5B%5D=PRORULE&order=oldest&per_page=100&fields%5B%5D=action&fields%5B%5D=cfr_references&fields%5B%5D=citation&fields%5B%5D=correction_of&fields%5B%5D=document_number&fields%5B%5D=effective_on&fields%5B%5D=full_text_xml_url&fields%5B%5D=publication_date&fields%5B%5D=title&fields%5B%5D=type",
+    "sha256": "fc56e513a861c34f144fbbe51bfeaf030436446a8f616884f38627e878d35f6b"
+  },
+  "fr/documents_PRORULE_part_1023.json": {
+    "url": "https://www.federalregister.gov/api/v1/documents.json?conditions%5Bcfr%5D%5Btitle%5D=31&conditions%5Bcfr%5D%5Bpart%5D=1023&conditions%5Btype%5D%5B%5D=PRORULE&order=oldest&per_page=100&fields%5B%5D=action&fields%5B%5D=cfr_references&fields%5B%5D=citation&fields%5B%5D=correction_of&fields%5B%5D=document_number&fields%5B%5D=effective_on&fields%5B%5D=full_text_xml_url&fields%5B%5D=publication_date&fields%5B%5D=title&fields%5B%5D=type",
+    "sha256": "f02e00f65383d6ed334df7a28acf4425a483037e2660543dbcb308d7fb3a4841"
+  },
+  "fr/documents_PRORULE_part_1024.json": {
+    "url": "https://www.federalregister.gov/api/v1/documents.json?conditions%5Bcfr%5D%5Btitle%5D=31&conditions%5Bcfr%5D%5Bpart%5D=1024&conditions%5Btype%5D%5B%5D=PRORULE&order=oldest&per_page=100&fields%5B%5D=action&fields%5B%5D=cfr_references&fields%5B%5D=citation&fields%5B%5D=correction_of&fields%5B%5D=document_number&fields%5B%5D=effective_on&fields%5B%5D=full_text_xml_url&fields%5B%5D=publication_date&fields%5B%5D=title&fields%5B%5D=type",
+    "sha256": "6377ecb65cf97eec5067bf0547b87d1e6cad586ce895711a68cf365eb2df6898"
+  },
+  "fr/documents_PRORULE_part_1025.json": {
+    "url": "https://www.federalregister.gov/api/v1/documents.json?conditions%5Bcfr%5D%5Btitle%5D=31&conditions%5Bcfr%5D%5Bpart%5D=1025&conditions%5Btype%5D%5B%5D=PRORULE&order=oldest&per_page=100&fields%5B%5D=action&fields%5B%5D=cfr_references&fields%5B%5D=citation&fields%5B%5D=correction_of&fields%5B%5D=document_number&fields%5B%5D=effective_on&fields%5B%5D=full_text_xml_url&fields%5B%5D=publication_date&fields%5B%5D=title&fields%5B%5D=type",
+    "sha256": "e0597a41144991a1b34c20044a7da0c42c51c404aa0c9a601f62babe7f1f043f"
+  },
+  "fr/documents_PRORULE_part_1026.json": {
+    "url": "https://www.federalregister.gov/api/v1/documents.json?conditions%5Bcfr%5D%5Btitle%5D=31&conditions%5Bcfr%5D%5Bpart%5D=1026&conditions%5Btype%5D%5B%5D=PRORULE&order=oldest&per_page=100&fields%5B%5D=action&fields%5B%5D=cfr_references&fields%5B%5D=citation&fields%5B%5D=correction_of&fields%5B%5D=document_number&fields%5B%5D=effective_on&fields%5B%5D=full_text_xml_url&fields%5B%5D=publication_date&fields%5B%5D=title&fields%5B%5D=type",
+    "sha256": "078ab15cc9d0916b2322dae07edff39ca27a6da9e2f410e2e004a9a5541b630e"
+  },
+  "fr/documents_PRORULE_part_1027.json": {
+    "url": "https://www.federalregister.gov/api/v1/documents.json?conditions%5Bcfr%5D%5Btitle%5D=31&conditions%5Bcfr%5D%5Bpart%5D=1027&conditions%5Btype%5D%5B%5D=PRORULE&order=oldest&per_page=100&fields%5B%5D=action&fields%5B%5D=cfr_references&fields%5B%5D=citation&fields%5B%5D=correction_of&fields%5B%5D=document_number&fields%5B%5D=effective_on&fields%5B%5D=full_text_xml_url&fields%5B%5D=publication_date&fields%5B%5D=title&fields%5B%5D=type",
+    "sha256": "abf826b2b63be0bc97dec5cfb04052741662d382c800383998c9ad226b33cb57"
+  },
+  "fr/documents_PRORULE_part_1028.json": {
+    "url": "https://www.federalregister.gov/api/v1/documents.json?conditions%5Bcfr%5D%5Btitle%5D=31&conditions%5Bcfr%5D%5Bpart%5D=1028&conditions%5Btype%5D%5B%5D=PRORULE&order=oldest&per_page=100&fields%5B%5D=action&fields%5B%5D=cfr_references&fields%5B%5D=citation&fields%5B%5D=correction_of&fields%5B%5D=document_number&fields%5B%5D=effective_on&fields%5B%5D=full_text_xml_url&fields%5B%5D=publication_date&fields%5B%5D=title&fields%5B%5D=type",
+    "sha256": "26f6177830fa399ff8445ee04f5cfd0ba444552a330a5cf2a57aa9d7ff949751"
+  },
+  "fr/documents_PRORULE_part_1029.json": {
+    "url": "https://www.federalregister.gov/api/v1/documents.json?conditions%5Bcfr%5D%5Btitle%5D=31&conditions%5Bcfr%5D%5Bpart%5D=1029&conditions%5Btype%5D%5B%5D=PRORULE&order=oldest&per_page=100&fields%5B%5D=action&fields%5B%5D=cfr_references&fields%5B%5D=citation&fields%5B%5D=correction_of&fields%5B%5D=document_number&fields%5B%5D=effective_on&fields%5B%5D=full_text_xml_url&fields%5B%5D=publication_date&fields%5B%5D=title&fields%5B%5D=type",
+    "sha256": "5377b3ef23848ff3713d0759b399dd9c503fe7a8cf195d956a8770dacc26f568"
+  },
+  "fr/documents_PRORULE_part_1030.json": {
+    "url": "https://www.federalregister.gov/api/v1/documents.json?conditions%5Bcfr%5D%5Btitle%5D=31&conditions%5Bcfr%5D%5Bpart%5D=1030&conditions%5Btype%5D%5B%5D=PRORULE&order=oldest&per_page=100&fields%5B%5D=action&fields%5B%5D=cfr_references&fields%5B%5D=citation&fields%5B%5D=correction_of&fields%5B%5D=document_number&fields%5B%5D=effective_on&fields%5B%5D=full_text_xml_url&fields%5B%5D=publication_date&fields%5B%5D=title&fields%5B%5D=type",
+    "sha256": "013f6150049684f89742ca38faf8c3f81f64134158e2b05e424564a45a593c34"
+  },
+  "fr/documents_PRORULE_part_1031.json": {
+    "url": "https://www.federalregister.gov/api/v1/documents.json?conditions%5Bcfr%5D%5Btitle%5D=31&conditions%5Bcfr%5D%5Bpart%5D=1031&conditions%5Btype%5D%5B%5D=PRORULE&order=oldest&per_page=100&fields%5B%5D=action&fields%5B%5D=cfr_references&fields%5B%5D=citation&fields%5B%5D=correction_of&fields%5B%5D=document_number&fields%5B%5D=effective_on&fields%5B%5D=full_text_xml_url&fields%5B%5D=publication_date&fields%5B%5D=title&fields%5B%5D=type",
+    "sha256": "d031c15fce696025042b834d6212fa987bc7ee37da4d522698e445865a791534"
+  },
+  "fr/documents_PRORULE_part_1032.json": {
+    "url": "https://www.federalregister.gov/api/v1/documents.json?conditions%5Bcfr%5D%5Btitle%5D=31&conditions%5Bcfr%5D%5Bpart%5D=1032&conditions%5Btype%5D%5B%5D=PRORULE&order=oldest&per_page=100&fields%5B%5D=action&fields%5B%5D=cfr_references&fields%5B%5D=citation&fields%5B%5D=correction_of&fields%5B%5D=document_number&fields%5B%5D=effective_on&fields%5B%5D=full_text_xml_url&fields%5B%5D=publication_date&fields%5B%5D=title&fields%5B%5D=type",
+    "sha256": "447f4a04e82be52c8b78189a73553f05bb9393dea8bf03a2d0f5851a72f831ba"
+  },
+  "fr/documents_PRORULE_part_1060.json": {
+    "url": "https://www.federalregister.gov/api/v1/documents.json?conditions%5Bcfr%5D%5Btitle%5D=31&conditions%5Bcfr%5D%5Bpart%5D=1060&conditions%5Btype%5D%5B%5D=PRORULE&order=oldest&per_page=100&fields%5B%5D=action&fields%5B%5D=cfr_references&fields%5B%5D=citation&fields%5B%5D=correction_of&fields%5B%5D=document_number&fields%5B%5D=effective_on&fields%5B%5D=full_text_xml_url&fields%5B%5D=publication_date&fields%5B%5D=title&fields%5B%5D=type",
+    "sha256": "8dad5a9780d8fa2b3214e4ad8694d6c4fff6da2cdf52331bc8595ad5c8961016"
+  },
   "fr/documents_RULE.json": {
     "url": "https://www.federalregister.gov/api/v1/documents.json?conditions%5Bagencies%5D%5B%5D=financial-crimes-enforcement-network&conditions%5Btype%5D%5B%5D=RULE&order=oldest&per_page=100&fields%5B%5D=action&fields%5B%5D=cfr_references&fields%5B%5D=citation&fields%5B%5D=correction_of&fields%5B%5D=document_number&fields%5B%5D=effective_on&fields%5B%5D=full_text_xml_url&fields%5B%5D=publication_date&fields%5B%5D=title&fields%5B%5D=type",
     "sha256": "f8e9f528ba387988be7ef4ff8353bf277b915dcc9da6b1407efd9cbd9ddec542"
+  },
+  "fr/documents_RULE_part_1010.json": {
+    "url": "https://www.federalregister.gov/api/v1/documents.json?conditions%5Bcfr%5D%5Btitle%5D=31&conditions%5Bcfr%5D%5Bpart%5D=1010&conditions%5Btype%5D%5B%5D=RULE&order=oldest&per_page=100&fields%5B%5D=action&fields%5B%5D=cfr_references&fields%5B%5D=citation&fields%5B%5D=correction_of&fields%5B%5D=document_number&fields%5B%5D=effective_on&fields%5B%5D=full_text_xml_url&fields%5B%5D=publication_date&fields%5B%5D=title&fields%5B%5D=type",
+    "sha256": "0dc1e15e63b257843473959a85267198386b37d5284fc0645d3cf4ca2c2f7bd6"
+  },
+  "fr/documents_RULE_part_1020.json": {
+    "url": "https://www.federalregister.gov/api/v1/documents.json?conditions%5Bcfr%5D%5Btitle%5D=31&conditions%5Bcfr%5D%5Bpart%5D=1020&conditions%5Btype%5D%5B%5D=RULE&order=oldest&per_page=100&fields%5B%5D=action&fields%5B%5D=cfr_references&fields%5B%5D=citation&fields%5B%5D=correction_of&fields%5B%5D=document_number&fields%5B%5D=effective_on&fields%5B%5D=full_text_xml_url&fields%5B%5D=publication_date&fields%5B%5D=title&fields%5B%5D=type",
+    "sha256": "b3d51767b1b78adc566dcccb037311b646fa566c67e7e147cdac717109210225"
+  },
+  "fr/documents_RULE_part_1021.json": {
+    "url": "https://www.federalregister.gov/api/v1/documents.json?conditions%5Bcfr%5D%5Btitle%5D=31&conditions%5Bcfr%5D%5Bpart%5D=1021&conditions%5Btype%5D%5B%5D=RULE&order=oldest&per_page=100&fields%5B%5D=action&fields%5B%5D=cfr_references&fields%5B%5D=citation&fields%5B%5D=correction_of&fields%5B%5D=document_number&fields%5B%5D=effective_on&fields%5B%5D=full_text_xml_url&fields%5B%5D=publication_date&fields%5B%5D=title&fields%5B%5D=type",
+    "sha256": "f6b6109f37f6b2ac4bf8ed255aacb9efb5fe3311a1dcfb946e7b12b08753ed88"
+  },
+  "fr/documents_RULE_part_1022.json": {
+    "url": "https://www.federalregister.gov/api/v1/documents.json?conditions%5Bcfr%5D%5Btitle%5D=31&conditions%5Bcfr%5D%5Bpart%5D=1022&conditions%5Btype%5D%5B%5D=RULE&order=oldest&per_page=100&fields%5B%5D=action&fields%5B%5D=cfr_references&fields%5B%5D=citation&fields%5B%5D=correction_of&fields%5B%5D=document_number&fields%5B%5D=effective_on&fields%5B%5D=full_text_xml_url&fields%5B%5D=publication_date&fields%5B%5D=title&fields%5B%5D=type",
+    "sha256": "9c167b73f4a51f245a2a154f8d6ca7e25fd07434cb719b9c12dec33f1d50aa8b"
+  },
+  "fr/documents_RULE_part_1023.json": {
+    "url": "https://www.federalregister.gov/api/v1/documents.json?conditions%5Bcfr%5D%5Btitle%5D=31&conditions%5Bcfr%5D%5Bpart%5D=1023&conditions%5Btype%5D%5B%5D=RULE&order=oldest&per_page=100&fields%5B%5D=action&fields%5B%5D=cfr_references&fields%5B%5D=citation&fields%5B%5D=correction_of&fields%5B%5D=document_number&fields%5B%5D=effective_on&fields%5B%5D=full_text_xml_url&fields%5B%5D=publication_date&fields%5B%5D=title&fields%5B%5D=type",
+    "sha256": "f4d0b730406ea3a9795799d418c70c73920f155a110f0c3c2177fc4bdc4f0ae6"
+  },
+  "fr/documents_RULE_part_1024.json": {
+    "url": "https://www.federalregister.gov/api/v1/documents.json?conditions%5Bcfr%5D%5Btitle%5D=31&conditions%5Bcfr%5D%5Bpart%5D=1024&conditions%5Btype%5D%5B%5D=RULE&order=oldest&per_page=100&fields%5B%5D=action&fields%5B%5D=cfr_references&fields%5B%5D=citation&fields%5B%5D=correction_of&fields%5B%5D=document_number&fields%5B%5D=effective_on&fields%5B%5D=full_text_xml_url&fields%5B%5D=publication_date&fields%5B%5D=title&fields%5B%5D=type",
+    "sha256": "86371093f5e396e70828e9f445bb5482d69c05ea7429274539b2a34a817dd003"
+  },
+  "fr/documents_RULE_part_1025.json": {
+    "url": "https://www.federalregister.gov/api/v1/documents.json?conditions%5Bcfr%5D%5Btitle%5D=31&conditions%5Bcfr%5D%5Bpart%5D=1025&conditions%5Btype%5D%5B%5D=RULE&order=oldest&per_page=100&fields%5B%5D=action&fields%5B%5D=cfr_references&fields%5B%5D=citation&fields%5B%5D=correction_of&fields%5B%5D=document_number&fields%5B%5D=effective_on&fields%5B%5D=full_text_xml_url&fields%5B%5D=publication_date&fields%5B%5D=title&fields%5B%5D=type",
+    "sha256": "db26497911b9e05fa145e7db0db3220749d06792777615c666047d396c04e7ac"
+  },
+  "fr/documents_RULE_part_1026.json": {
+    "url": "https://www.federalregister.gov/api/v1/documents.json?conditions%5Bcfr%5D%5Btitle%5D=31&conditions%5Bcfr%5D%5Bpart%5D=1026&conditions%5Btype%5D%5B%5D=RULE&order=oldest&per_page=100&fields%5B%5D=action&fields%5B%5D=cfr_references&fields%5B%5D=citation&fields%5B%5D=correction_of&fields%5B%5D=document_number&fields%5B%5D=effective_on&fields%5B%5D=full_text_xml_url&fields%5B%5D=publication_date&fields%5B%5D=title&fields%5B%5D=type",
+    "sha256": "f5a87aa3ebd2b5705b09c5763d3b522998fe67a636b756b73ed8c2c0e53a5d89"
+  },
+  "fr/documents_RULE_part_1027.json": {
+    "url": "https://www.federalregister.gov/api/v1/documents.json?conditions%5Bcfr%5D%5Btitle%5D=31&conditions%5Bcfr%5D%5Bpart%5D=1027&conditions%5Btype%5D%5B%5D=RULE&order=oldest&per_page=100&fields%5B%5D=action&fields%5B%5D=cfr_references&fields%5B%5D=citation&fields%5B%5D=correction_of&fields%5B%5D=document_number&fields%5B%5D=effective_on&fields%5B%5D=full_text_xml_url&fields%5B%5D=publication_date&fields%5B%5D=title&fields%5B%5D=type",
+    "sha256": "2517647823774cd72ac6b204088585cb571f281a32fef7adb7ca668ec089f35c"
+  },
+  "fr/documents_RULE_part_1028.json": {
+    "url": "https://www.federalregister.gov/api/v1/documents.json?conditions%5Bcfr%5D%5Btitle%5D=31&conditions%5Bcfr%5D%5Bpart%5D=1028&conditions%5Btype%5D%5B%5D=RULE&order=oldest&per_page=100&fields%5B%5D=action&fields%5B%5D=cfr_references&fields%5B%5D=citation&fields%5B%5D=correction_of&fields%5B%5D=document_number&fields%5B%5D=effective_on&fields%5B%5D=full_text_xml_url&fields%5B%5D=publication_date&fields%5B%5D=title&fields%5B%5D=type",
+    "sha256": "05e12fbdeb253b1f4812e74c8b50d7dcc2f31d6235610e5f092da8fcb6e5edb0"
+  },
+  "fr/documents_RULE_part_1029.json": {
+    "url": "https://www.federalregister.gov/api/v1/documents.json?conditions%5Bcfr%5D%5Btitle%5D=31&conditions%5Bcfr%5D%5Bpart%5D=1029&conditions%5Btype%5D%5B%5D=RULE&order=oldest&per_page=100&fields%5B%5D=action&fields%5B%5D=cfr_references&fields%5B%5D=citation&fields%5B%5D=correction_of&fields%5B%5D=document_number&fields%5B%5D=effective_on&fields%5B%5D=full_text_xml_url&fields%5B%5D=publication_date&fields%5B%5D=title&fields%5B%5D=type",
+    "sha256": "60e2ab34e67327790250b3097d3903e02e73d962c21737d71a149d611c2fbd77"
+  },
+  "fr/documents_RULE_part_1030.json": {
+    "url": "https://www.federalregister.gov/api/v1/documents.json?conditions%5Bcfr%5D%5Btitle%5D=31&conditions%5Bcfr%5D%5Bpart%5D=1030&conditions%5Btype%5D%5B%5D=RULE&order=oldest&per_page=100&fields%5B%5D=action&fields%5B%5D=cfr_references&fields%5B%5D=citation&fields%5B%5D=correction_of&fields%5B%5D=document_number&fields%5B%5D=effective_on&fields%5B%5D=full_text_xml_url&fields%5B%5D=publication_date&fields%5B%5D=title&fields%5B%5D=type",
+    "sha256": "2b6a247bc710988d256c005071ea7895873d790fc95f5eec2792a6833c2c1f51"
+  },
+  "fr/documents_RULE_part_1031.json": {
+    "url": "https://www.federalregister.gov/api/v1/documents.json?conditions%5Bcfr%5D%5Btitle%5D=31&conditions%5Bcfr%5D%5Bpart%5D=1031&conditions%5Btype%5D%5B%5D=RULE&order=oldest&per_page=100&fields%5B%5D=action&fields%5B%5D=cfr_references&fields%5B%5D=citation&fields%5B%5D=correction_of&fields%5B%5D=document_number&fields%5B%5D=effective_on&fields%5B%5D=full_text_xml_url&fields%5B%5D=publication_date&fields%5B%5D=title&fields%5B%5D=type",
+    "sha256": "60b71a60d4643ef977519f426cb00c0403a2a619dc3bc552906410481753dbfb"
+  },
+  "fr/documents_RULE_part_1032.json": {
+    "url": "https://www.federalregister.gov/api/v1/documents.json?conditions%5Bcfr%5D%5Btitle%5D=31&conditions%5Bcfr%5D%5Bpart%5D=1032&conditions%5Btype%5D%5B%5D=RULE&order=oldest&per_page=100&fields%5B%5D=action&fields%5B%5D=cfr_references&fields%5B%5D=citation&fields%5B%5D=correction_of&fields%5B%5D=document_number&fields%5B%5D=effective_on&fields%5B%5D=full_text_xml_url&fields%5B%5D=publication_date&fields%5B%5D=title&fields%5B%5D=type",
+    "sha256": "c09517ce436e06430bd481e04ad3bab20857e6503df9d477bcc4e0d3985f6c24"
+  },
+  "fr/documents_RULE_part_1060.json": {
+    "url": "https://www.federalregister.gov/api/v1/documents.json?conditions%5Bcfr%5D%5Btitle%5D=31&conditions%5Bcfr%5D%5Bpart%5D=1060&conditions%5Btype%5D%5B%5D=RULE&order=oldest&per_page=100&fields%5B%5D=action&fields%5B%5D=cfr_references&fields%5B%5D=citation&fields%5B%5D=correction_of&fields%5B%5D=document_number&fields%5B%5D=effective_on&fields%5B%5D=full_text_xml_url&fields%5B%5D=publication_date&fields%5B%5D=title&fields%5B%5D=type",
+    "sha256": "b9370e4f259be9b60cd4860a82d5cc8f5ad5a3a0a58ffbd029c7faf7e394d080"
   },
   "fr/full_text/04-27739.xml": {
     "url": "https://www.federalregister.gov/documents/full_text/xml/2004/12/23/04-27739.xml",
@@ -126,6 +250,10 @@
   "fr/full_text/2022-02593.xml": {
     "url": "https://www.federalregister.gov/documents/full_text/xml/2022/02/08/2022-02593.xml",
     "sha256": "4ec9a9a0ab46f71846649938169f58bfa654f2862680f66c3f291674d8ccc699"
+  },
+  "fr/full_text/2024-23920.xml": {
+    "url": "https://www.federalregister.gov/documents/full_text/xml/2024/10/18/2024-23920.xml",
+    "sha256": "e3b42b3b6a3ad5832b3dcb1b69330aabbe94119ef0151d8eeb25d0396c89db5b"
   },
   "fr/full_text/2025-05199.xml": {
     "url": "https://www.federalregister.gov/documents/full_text/xml/2025/03/26/2025-05199.xml",

@@ -11,7 +11,12 @@ from dataclasses import dataclass
 DOCUMENTS = "documents"
 CLAUSE_VERSIONS = "clause_versions"
 FETCH_LOG = "fetch_log"
-COLLECTIONS = (DOCUMENTS, CLAUSE_VERSIONS, FETCH_LOG)
+# Written by the derivation (``inforce graph``, Shift 06); ``inforce load`` never touches them.
+EDGES = "edges"
+SECTION_VERSIONS = "section_versions"
+DERIVED_CLAUSES = "derived_clauses"
+DERIVED = (EDGES, SECTION_VERSIONS, DERIVED_CLAUSES)
+COLLECTIONS = (DOCUMENTS, CLAUSE_VERSIONS, FETCH_LOG, *DERIVED)
 
 
 @dataclass(frozen=True, slots=True)
@@ -46,5 +51,22 @@ INDEXES: dict[str, tuple[Index, ...]] = {
     FETCH_LOG: (
         Index("url_started", (("url", 1), ("started_at", 1))),
         Index("sha256", (("sha256", 1),)),
+    ),
+    EDGES: (
+        Index("src_doc", (("src.doc_id", 1),)),
+        Index("dst", (("dst.doc_id", 1), ("dst.path", 1))),
+        Index("type_status", (("type", 1), ("status", 1))),
+        Index("recorded_at", (("recorded_at", 1),)),
+    ),
+    SECTION_VERSIONS: (
+        # A section's versions in time order (as currently known).
+        Index("section_start", (("section", 1), ("start", 1))),
+        Index("first_recorded_at", (("first_recorded_at", 1),)),
+    ),
+    DERIVED_CLAUSES: (
+        Index("lineage", (("lineage_id", 1),)),  # a clause's history
+        Index("section_path", (("section", 1), ("path", 1))),
+        Index("text_sha", (("text_sha", 1),)),
+        Index("first_recorded_at", (("first_recorded_at", 1),)),
     ),
 }

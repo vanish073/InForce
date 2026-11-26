@@ -9,9 +9,10 @@ import httpx
 import pytest
 
 from inforce.ingest import corpus
+from inforce.ingest import federal_register as fr
 from inforce.ingest.fetcher import FetchError, PoliteFetcher
 from inforce.ingest.store import Catalog, RawStore
-from tests.ingest.api_fixtures import FixtureAPI
+from tests.ingest.api_fixtures import FixtureAPI, fixture_bytes
 from tests.ingest.fakes import FakeClock, Handler, Recorder
 
 
@@ -33,7 +34,7 @@ def snapshot(root: Path) -> dict[str, str]:
 def test_ingest_twice_is_byte_identical_and_offline_the_second_time(tmp_path: Path) -> None:
     first, _ = fetcher_for(tmp_path, FixtureAPI())
     report = corpus.ingest(first)
-    assert report.manifest_size == 357 + 146
+    assert report.manifest_size == 357 + 150
     assert report.without_text == 1 + 14 + 6  # removed, reserved ranges, pre-2000 FR documents
     assert report.texts_fetched == report.manifest_size - report.without_text
     after_first = snapshot(tmp_path)
@@ -68,6 +69,42 @@ def test_manifest_records_point_at_their_sources(tmp_path: Path) -> None:
     assert (interim["kind"], interim["citation"]) == ("interim_final_rule", "90 FR 13688")
 
 
+def test_rules_filed_only_under_treasury_come_from_the_part_listings(tmp_path: Path) -> None:
+    """The FinCEN agency listing misses rules the API tags only "Treasury Department"."""
+    fetcher, _ = fetcher_for(tmp_path, FixtureAPI())
+    report = corpus.ingest(fetcher, fetch_texts=False)
+    agency = {
+        d.document_number
+        for doc_type in ("RULE", "PRORULE")
+        for d in fr.parse_documents_page(
+            fixture_bytes(f"fr/documents_{doc_type}.json"), doc_type
+        ).documents
+    }
+    listed = {d.document_number for d in report.listing.fr_documents}
+    assert listed - agency == {"2018-05550", "2020-20325", "2025-06353", "2026-23614"}
+    assert agency <= listed
+    documents = {r["_id"]: r for r in fetcher.catalog.documents}
+    assert documents["fr:2020-20325"]["effective_on"] == "2020-11-16"
+
+
+def test_a_document_that_differs_between_listings_is_rejected(tmp_path: Path) -> None:
+    api = FixtureAPI()
+
+    def retitling(request: httpx.Request) -> httpx.Response:
+        response = api(request)
+        if "conditions%5Bcfr%5D%5Bpart%5D=1010" in str(request.url):
+            payload = json.loads(response.content)
+            for row in payload["results"]:
+                if row["document_number"] == "2025-05199":
+                    row["title"] = "changed"
+            return httpx.Response(200, content=json.dumps(payload).encode())
+        return response
+
+    fetcher, _ = fetcher_for(tmp_path, retitling)
+    with pytest.raises(ValueError, match="2025-05199 differs between two listings"):
+        corpus.ingest(fetcher, fetch_texts=False)
+
+
 def test_listing_that_loses_a_document_is_rejected(tmp_path: Path) -> None:
     api = FixtureAPI()
 
@@ -94,7 +131,7 @@ def test_progress_is_checkpointed_to_disk_during_the_run(tmp_path: Path) -> None
             on_disk[done] = len(Catalog(tmp_path).http_cache)  # what a fresh process would see
 
     corpus.ingest(fetcher, progress=progress, checkpoint_every=25)
-    listings = 18  # titles, 15 parts, 2 Federal Register pages
+    listings = 48  # titles, 15 parts, 2 FinCEN listings, 30 listings by part (2 types x 15)
     assert on_disk[30] >= listings + 25 - 1  # checkpoint at record 25 (one record has no text)
     assert on_disk[60] > on_disk[30]
 

@@ -34,7 +34,7 @@ MONGO_ENV = "INFORCE_TEST_MONGODB_URI"
 
 @pytest.fixture(scope="session")
 def fixture_corpus(tmp_path_factory: pytest.TempPathFactory) -> Path:
-    """A data dir holding the whole manifest (503 records), ingested offline.
+    """A data dir holding the whole manifest (507 records), ingested offline.
 
     The section and Federal Register texts with committed fixtures are real; the others are small
     synthetic texts derived from their URLs (``tests.ingest.api_fixtures``). Read-only: a test

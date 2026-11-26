@@ -37,6 +37,7 @@ class EdgeType(StrEnum):
     AMENDS_INSERT = "amends_insert"
     AMENDS_DELETE = "amends_delete"
     CONSOLIDATES_INTO = "consolidates_into"
+    DELAYS = "delays"  # src moves the effective date of dst's changes ("is delayed until ...")
     REFERENCES = "references"
 
     @property

@@ -156,9 +156,11 @@ All ids are deterministic, so a re-run produces the same ids and the pipeline st
 | Collection | Key fields | Notes |
 |---|---|---|
 | `fetch_log` | `_id` = `h(url, started_at, attempt)`, `url`, `attempt`, `started_at`, `status`, `sha256` and `bytes` (a response) or `error` (a network failure) | One row per fetch attempt, mirrored from the catalog by `inforce load`. Raw bytes live on disk at `data/raw/ab/abcdef…` (content-addressed); validators (`etag`, `last_modified`) live in the catalog's HTTP cache. |
-| `documents` | `_id` (e.g. `ecfr:31/1010.230@2016-12-23`, `fr:2025-05199`), `source_kind` (ecfr_section_version, fr_document), `citation` (`31 CFR 1010.230`, `90 FR 13688`), `title`, `kind`, `published_on`, `effective_from`, `effective_basis`, `cfr_refs`[{title, part, section?}], `source`{url, sha256, content_type}, `lineage_id`, `version_label`, `ecfr`{part, subpart, version_date, issue_dates, substantive, removed, reserved_range, heading} or `fr`{document_number, type, action, effective_on, correction_of, cfr_references, dates_statement, action_statement, rin, regtext_parts, amendatory_instructions, quoted_sections, first_page, last_page}, `parse`{status, error, placeholder, text_sha, text_preserved, quality, anomalies} | `kind` ∈ section, rule, interim_final_rule, proposed_rule, order, correction, notice (`domain.DocKind`). `effective_basis` records *how* we know the effective date: `ecfr_version_date`, `fr_effective_on` (the API field) in Shift 04; `stated` (the DATES statement) from Shift 06. `published_on` is the first eCFR issue date of a section version (knowledge time), or the Federal Register publication date. `lineage_id` groups the versions of one section (`ecfr:31/1010.230`). `parse.status` ∈ parsed, no_text (reserved ranges, a removed section, documents without XML), failed. |
-| `clause_versions` | `_id` = `h(doc_id, path, text_sha)`, `doc_id`, `lineage_id`, `path` (`b/1`, `a/2/ii/A/1`, `supplementary/regtext-2/sec-1010.380/a/1/i`; `""` is the document itself), `kind`, `marker`, `heading`, `level`, `ordinal`, `text`, `text_sha`, `parent_id`, `order`, `depth`, `span`{char_start, char_end}, `attrs` (table rows, page, `elided`, …), `validity`[{recorded_at, valid{from, until} or null, witness[edge ids]}], `first_recorded_at` (= `validity[0].recorded_at`, kept for indexing) | One row per *version* of a clause, for every node of every tree (sections and Federal Register documents alike). `lineage_id` is stable across versions: provisionally `h(document lineage, path)`, which is right for every clause that keeps its path; Shift 07's alignment diff reassigns it for renumbered or moved clauses. `validity` is the bitemporal timeline (I7, ADR-002, `domain.timeline`): each revision says what we believed about the interval from `recorded_at` on, and `valid: null` records "known never to have been in force". It is materialised by the derivation (Shift 06) and can always be rebuilt from the edges. |
-| `edges` | `_id`, `type`, `src`{doc_id, path?}, `dst`{doc_id, path?}, `effective_on`, `evidence`{clause_id, quote, char span}, `extractor` (`rule:<name>`, `llm:<model>`, `human:<id>`), `confidence`, `status`, `recorded_at`, `decided_by` | The validity graph. `status` ∈ asserted (high-precision rule), proposed (agent), approved, rejected. Only asserted and approved edges feed the derivation. |
+| `documents` | `_id` (e.g. `ecfr:31/1010.230@2016-12-23`, `fr:2025-05199`), `source_kind` (ecfr_section_version, fr_document), `citation` (`31 CFR 1010.230`, `90 FR 13688`), `title`, `kind`, `published_on`, `effective_from`, `effective_basis`, `cfr_refs`[{title, part, section?}], `source`{url, sha256, content_type}, `lineage_id`, `version_label`, `ecfr`{part, subpart, version_date, issue_dates, substantive, removed, reserved_range, heading} or `fr`{document_number, type, action, effective_on, correction_of, cfr_references, dates_statement, action_statement, rin, regtext_parts, amendatory_instructions, quoted_sections, first_page, last_page}, `parse`{status, error, placeholder, text_sha, text_preserved, quality, anomalies} | `kind` ∈ section, rule, interim_final_rule, proposed_rule, order, correction, notice (`domain.DocKind`). `effective_basis` records *how* we know the effective date: here `ecfr_version_date` or `fr_effective_on` (the API field); the derivation's own date for each rule, read from its DATES statement first (`stated`, `immediate`, then `fr_effective_on`, `defaulted`), is on its edges (`graph.dates`, Shift 06). `published_on` is the first eCFR issue date of a section version (knowledge time), or the Federal Register publication date. `lineage_id` groups the versions of one section (`ecfr:31/1010.230`). `parse.status` ∈ parsed, no_text (reserved ranges, a removed section, documents without XML), failed. |
+| `clause_versions` | `_id` = `h(doc_id, path, text_sha)`, `doc_id`, `lineage_id`, `path` (`b/1`, `a/2/ii/A/1`, `supplementary/regtext-2/sec-1010.380/a/1/i`; `""` is the document itself), `kind`, `marker`, `heading`, `level`, `ordinal`, `text`, `text_sha`, `parent_id`, `order`, `depth`, `span`{char_start, char_end}, `attrs` (table rows, page, `elided`, …), `validity`[{recorded_at, valid{from, until} or null, witness[edge ids]}], `first_recorded_at` (= `validity[0].recorded_at`, kept for indexing) | One row per *version* of a clause, for every node of every tree (sections and Federal Register documents alike). `lineage_id` is stable across versions: provisionally `h(document lineage, path)`, which is right for every clause that keeps its path; Shift 07's alignment diff reassigns it for renumbered or moved clauses. `validity` is the bitemporal timeline (I7, ADR-002, `domain.timeline`): each revision says what we believed about the interval from `recorded_at` on, and `valid: null` records "known never to have been in force". On these source rows it stays empty: the derivation materialises it on `derived_clauses` and `section_versions`, and can always rebuild it from the edges (ADR-017). |
+| `edges` | `_id`, `type`, `src`{doc_id, path?}, `dst`{doc_id, path?}, `effective_on`, `evidence`{quote}, `extractor` (`rule:amendatory_instruction`, `rule:dates_statement`, `llm:<model>`, `human:<id>`), `confidence`, `status`, `recorded_at`, `decided_by`; for an amendment also `action`, `pairs`, `edit`, `effective_basis`, `effective_flags` | The validity graph. `status` ∈ asserted (high-precision rule), proposed (agent), approved, rejected. Only asserted and approved edges feed the derivation. `src` is the instruction (`fr:2025-05199#supplementary/regtext-2/amdpar-4`), `dst` the section lineage and path it acts on (`ecfr:31/1010.380#a/1/iv`); a `DELAYS` edge goes document to document. |
+| `section_versions` | `_id` = `derived:31/<section>@<start>~<content hash>`, `section`, `lineage_id`, `start`, `heading`, `clause_ids` (document order), `validity`[{recorded_at, valid{from, until} or null, witness[edge ids]}], `first_recorded_at` | A section as the derivation says it reads over an interval (§8.5). Written by `inforce graph`. |
+| `derived_clauses` | `_id` = `h(section, lineage, path, kind, marker, heading, text_sha, run)`, `section`, `section_lineage_id`, `lineage_id`, `path`, `kind`, `marker`, `heading`, `level`, `text`, `text_sha`, `source` (the clause version or edit its text came from), `validity`, `first_recorded_at` | A clause version in force: one clause at one path with one text, over the run of section versions it appears in unchanged. This is the text the read tools serve (Shift 07); `clause_versions` keep the sources (ADR-017). |
 | `runs` | `_id`, `kind` (ask, change_run, impact_draft, replay), `input`, `config`{models, prompt_sha, tools_sha, budgets}, `status`, `totals`{steps, tool_calls, tokens, cost_usd} | |
 | `run_events` | (`run_id`, `seq`) unique, `type`, `payload`, `usage`, `cost_usd`, `ts` | Append-only. The unique index makes appends idempotent, so a replayed write is a no-op. This one log feeds resume, the trace viewer and the benchmark. |
 | `proposals` | `_id`, `run_id`, `kind` (edge, draft), `payload`, `idempotency_key` = `h(run_id, step, payload)`, `status` | Written only by write tools. |
@@ -167,8 +169,11 @@ All ids are deterministic, so a re-run produces the same ids and the pipeline st
 | `embeddings` | `_id` = `h(model, text_sha)`, `vector` (float32 bytes) | Cache, so no text is ever embedded twice. |
 | `eval_results` | `suite`, `system`, `git_sha`, `task_id`, `repeat`, `metrics`, `run_id` | |
 
-**Who writes what.** The loader (`inforce load`, `store.load`) owns every field of `documents`
-and every `clause_versions` field except `validity` and `first_recorded_at`. It writes all of its
+**Who writes what.** The derivation (`inforce graph --load`) owns `edges`, `section_versions` and
+`derived_clauses`, and rewrites them to mirror its output exactly (a second run changes nothing;
+`inforce load` never touches them). The loader (`inforce load`, `store.load`) owns every field of
+`documents` and every `clause_versions` field except `validity` and `first_recorded_at`, which stay
+empty: the in-force text and its validity are the derived rows (ADR-017). It writes all of its
 fields on every load (absent values as `null`), so a reload can never leave a stale value behind;
 the derivation's fields are written only when a row is first inserted, so a reload never resets
 them. A document's clause set is replaced stale-rows-first, so a path whose text changed (same
@@ -178,7 +183,10 @@ same data writes nothing (tested on both stores).
 **Indexes** (`store.schema`): `documents` on `(source_kind, kind)`, `citation`,
 `(lineage_id, effective_from)`, `published_on`, `cfr_refs.part`; `clause_versions` on
 `(doc_id, path)` unique, `(doc_id, order)` for paging, `lineage_id`, `text_sha`,
-`first_recorded_at`; `fetch_log` on `(url, started_at)` and `sha256`.
+`first_recorded_at`; `fetch_log` on `(url, started_at)` and `sha256`; `edges` on `src.doc_id`,
+`(dst.doc_id, dst.path)`, `(type, status)`, `recorded_at`; `section_versions` on
+`(section, start)` and `first_recorded_at`; `derived_clauses` on `lineage_id`, `(section, path)`,
+`text_sha` and `first_recorded_at`.
 
 Mongo runs as a **single-node replica set**, so change streams can drive live SSE and multi-document
 transactions can make approval atomic (approve the proposal, write the edge, re-derive the
@@ -311,10 +319,19 @@ deterministic (sorted rows, no timestamps).
 | `AMENDS_INSERT` | new paragraph inserted relative to dst | "adding paragraph (a)(2)(vi)" |
 | `AMENDS_DELETE` | dst paragraph removed | "removing paragraph (a)(1)(iii)" |
 | `CONSOLIDATES_INTO` | dst paragraph renumbered into src's position (identity kept) | "redesignating paragraph (a)(1)(iv) as (a)(1)(iii)" |
+| `DELAYS` | src moves the effective date of dst's changes (document to document) | "the effective date of the rule published ... at 89 FR 72156 is delayed until January 1, 2028" |
 | `REFERENCES` | plain cross-reference (no validity effect) | "as defined in § 1010.100", "see 87 FR 59498" |
 
 Redesignation is mapped onto `CONSOLIDATES_INTO` because it moves a clause's identity (lineage) to
 a new path without ending it. That is exactly what the lineage machinery of §10 has to preserve.
+
+**As built (Shift 06).** Each operation of a parsed instruction (`graph.instructions`) is one edge:
+revise, revise introductory text or a heading, word edits and "remove and reserve" a paragraph are
+`AMENDS_SUBSTITUTE` (the place and its lineage stay; reserving makes the text "[Reserved]");
+adding a paragraph is `AMENDS_INSERT`; removing one `AMENDS_DELETE`; a redesignation
+`CONSOLIDATES_INTO`; adding or revising a whole section `SUPERSEDES` (the rule's text replaces the
+section's, or its absence); removing or reserving a section `WITHDRAWS`. A delay in a `DATES`
+statement is a `DELAYS` edge, recorded when the delaying document is published.
 
 ### 8.2 Reference resolution
 
@@ -326,6 +343,20 @@ resolved against the citing paragraph's own position. Amendatory instructions ha
 grammar (verb, target paragraphs, ranges such as "(b)(1)(i)(D) through (F)", "as", "to read as
 follows"). The resolver returns *candidates with scores*, never a silent guess. An instruction or
 reference the grammar cannot resolve becomes a proposal for a person, not an asserted edge.
+
+**As built (Shift 06).** `graph.citations` finds CFR, relative, Federal Register, document-number,
+RIN, U.S.C. and statute-paragraph citations with their spans. `resolve` reads a designation every
+way it can be read: from the section, when its first label can be a top-level paragraph (score
+1.0), and, in a relative reference, under each enclosing paragraph of the citing one whose level
+the label fits, nearest first (0.9, 0.7, ...). A reading whose paragraphs exist is kept; one that
+names a missing paragraph is kept at 0.4 of its score only when no reading names existing ones,
+and that is the evidence of a stale reference (SOURCES §2.5 lists the ten in the text in force).
+Citations outside the corpus (other titles, other chapters, statutes) return no candidates and say
+why. `graph.instructions` parses every amendatory instruction into operations, or reports it not
+applicable (authority citations, headings, other titles and chapters, the pre-2010 Part 103) or
+unparsed with a reason (one sentence of a paragraph, part of a table, an appendix, a printed-text
+correction); nothing is guessed. Of the corpus's 698 instructions, 400 are parsed, 280 not
+applicable and 18 unparsed (`eval/validity`).
 
 ### 8.3 Interval semantics
 
@@ -370,6 +401,36 @@ changes (`ValidityTimeline.revise`). So it can always be rebuilt from the edges,
 adds a revision instead of overwriting what was known before. Partial supersession falls out of
 step 4: "Revising paragraph (a)(1)(i)" closes exactly one clause lineage and leaves the rest of the
 section in force.
+
+### 8.5 As built (Shift 06): derived section versions
+
+The derivation works on **section trees**, which makes partial supersession exact. `graph.derive`
+starts from every section as eCFR shows it on the baseline date (2016-12-23, the start of eCFR's
+history) and applies the edges in order of effective date, publication date, document and
+instruction order, as pure tree operations (`graph.sections`): the quoted text of a revision
+replaces the paragraph with its subparagraphs, a "(1) * * *" placeholder keeps the old paragraph,
+stars after a paragraph's own text stand for the paragraphs after it, an edit must find its words
+exactly once (or "each place it appears"), a redesignation moves a clause's lineage with it, and
+"(a)(3) as (a)(3)(i)" leaves an empty (3). An edge that cannot apply is a **conflict**, recorded
+with its reason, and the section stays as it was. A proposed rule never applies; an edge effective
+on or before the baseline is already in it; a delay moves a document's effective date from the
+day the delay is published. Every edge of one effective date applies before that day's version
+opens, so versions tile time with no gap or overlap.
+
+Each version's witnesses are the edges that opened it. `graph.materialize` evaluates the
+derivation at every knowledge point (the baseline and each day an edge or delay was recorded) and
+keeps a `ValidityTimeline` per section version and per clause version (§5): what was believed from
+each day on, with `valid: null` once a version is known never to have been in force (§ 1010.380:
+the text published 2022-09-30 for 2024-01-01 was replaced, before it took effect, by rules of
+2023-11-08 and 2023-11-30).
+
+**Checks.** The derivation matches a brute-force oracle (which rebuilds the section from scratch
+for every day) on 10,000 random graphs. A partial amendment ends exactly one clause version and
+starts one with the same lineage. And it is compared with eCFR's own history (`graph.oracle`,
+`eval/validity/report.md`): every later eCFR version, and every day the derived text changes, is a
+match or an explained difference (a placeholder, eCFR showing text before or after it takes
+effect, an eCFR error eCFR later corrected, an editorial change with no rule, an instruction the
+grammar reports unparsed, or a day after eCFR's history ends); an unexplained one fails the run.
 
 ## 9. Retrieval
 
@@ -622,7 +683,7 @@ GET  /api/documents/{id}                                  one document, with its
 GET  /api/documents/{id}/clauses?offset=&limit=           paged clause tree (pre-order)
 GET  /api/documents/{id}/clauses?path=a/1/ii              the window that starts at that clause
 GET  /api/clauses/{id}                                    one clause version
-                                                          (validity and witness from Shift 06)
+                                                          (derived validity and witness, Shift 07)
 GET  /api/lineages/{id}/timeline                          versions and edges (Shift 07)
 GET  /api/diff?left=&right=                               aligned diff, §10 (Shift 07)
 POST /api/runs  {kind, input}                             start a run, returns run_id (Shift 12)
@@ -637,10 +698,11 @@ GET  /api/eval/reports/latest                             scoreboard
   rows carry a contiguous pre-order `order` (0..n-1), so `order >= offset` is a range on the
   `(doc_id, order)` index, not a skip, and the virtual viewer can fetch any window directly
   (`scrollToIndex`, citation jumps). `path` finds a clause's `order` on the `(doc_id, path)` index.
-* **Time filters are refused, not ignored, until validity exists.** `as_of` and `known_at` are
-  part of the clause route's contract, but clause validity is derived only from Shift 06. Until
-  then the route answers `400 AS_OF_NOT_AVAILABLE`: silently ignoring a time filter would serve
-  text without checking that it was in force (I1).
+* **Time filters are refused, not ignored, until validity is served.** `as_of` and `known_at` are
+  part of the clause route's contract. Validity is derived from Shift 06 (on the derived rows,
+  ADR-017), and the routes serve it from Shift 07. Until then the route answers
+  `400 AS_OF_NOT_AVAILABLE`: silently ignoring a time filter would serve text without checking
+  that it was in force (I1).
 * **Document ids contain `/`** (`ecfr:31/1010.230@2016-12-23`); the routes take them whole.
 * **One contract for both sides.** The response models (`api.models`, Pydantic) generate the
   workbench's TypeScript types (`web/src/api/schema.ts`, `scripts/export_ts_types.py`); a test

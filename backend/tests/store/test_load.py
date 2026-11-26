@@ -14,7 +14,7 @@ from inforce.store.load import load_corpus
 from inforce.store.records import CLAUSE_ON_INSERT
 from inforce.store.schema import CLAUSE_VERSIONS, DOCUMENTS, FETCH_LOG
 
-MANIFEST = 357 + 146  # section versions (by date) + Federal Register rules and proposed rules
+MANIFEST = 357 + 150  # section versions (by date) + Federal Register rules and proposed rules
 WITHOUT_TEXT = 1 + 14 + 6  # a removed section, reserved ranges, pre-2000 FR documents
 
 

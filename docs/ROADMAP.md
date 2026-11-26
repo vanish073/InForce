@@ -16,7 +16,7 @@ follows the same routine:
 | 03 | M1 | XML extraction + paragraph-marker lexer + clause-tree parser | ✅ done |
 | 04 | M1 | Parser hardening + MongoDB schema + load the full corpus | ✅ done |
 | 05 | M1 | Read API + workbench scaffold + virtualized clause viewer | ✅ done |
-| 06 | M2 | Reference resolver + relation extraction + validity graph | ☐ |
+| 06 | M2 | Reference resolver + relation extraction + validity graph | ✅ done |
 | 07 | M2 | As-of retrieval + read tools + clause alignment diff | ☐ |
 | 08 | M2 | Gold set + eval core + plain-RAG baseline measured | ☐ |
 | 09 | M3 | LLM gateway (routing, caching, cost ledger, cassettes) + agent loop | ☐ |
@@ -109,8 +109,23 @@ Bitemporal `known_at` from publication dates.
 
 **Done when.** The derivation matches the oracle on 10,000 random graphs. Every amendatory
 instruction in the corpus is parsed, or reported unparsed with a reason. A partial-amendment fixture
-closes exactly one clause lineage. § 1010.380 switches text on exactly 2024-01-01, 2025-03-26 and
-2026-08-14, and is a placeholder before 2024-01-01.
+closes exactly one clause lineage. § 1010.380 switches text on exactly 2024-01-01, 2024-10-18,
+2025-03-26 and 2026-08-14, and is not in force before 2024-01-01 (eCFR shows a placeholder from
+2022-09-30). *(Corrected 2026-11-26: the public utility rule, 2024-23920, also changes the section,
+on 2024-10-18; and "a placeholder" is eCFR's way of saying "not in force yet".)*
+
+**Result (2026-11-26).** `inforce graph` derives the whole corpus from the 2016-12-23 baseline and
+the Federal Register alone, in about 20 seconds. Of 698 amendatory instructions, 400 are parsed,
+280 are not applicable and 18 are reported unparsed with a reason (one sentence of a paragraph,
+part of a table, an appendix, printed-text corrections); 805 edges apply with no conflict. 52 of the
+71 eCFR versions after the baseline read exactly as derived, and every other one, and every day
+only the derived text changes, is explained (SOURCES §2.5); a derivation that disagrees with eCFR
+without an explanation fails the run. § 1010.380 switches on exactly the four days above. The
+property test runs 10,000 random graphs against a brute-force oracle; a real-text test derives
+§ 1010.380 through three rules from committed fixtures and reads as eCFR does. Found on the way: the
+Federal Register listing by agency missed three rules that change Chapter X (the corpus now lists
+documents by CFR part too), eCFR's history errors, and ten cross-references in the regulation that
+point nowhere.
 
 ## Shift 07: As-of retrieval, read tools, diff (M2)
 

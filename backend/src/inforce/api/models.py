@@ -1,8 +1,8 @@
 """Response models of the read API. They are the contract the workbench's TypeScript types mirror.
 
 Rows come from the store (``store.records`` shapes); the ``from_row`` constructors pick the
-fields the API exposes. Fields owned by later stages (a clause's validity) are not exposed until
-they mean something (Shift 06).
+fields the API exposes. Validity is not a field of these source rows: the derived rows carry it
+(ADR-017), and the read tools serve them from Shift 07.
 """
 
 from __future__ import annotations

@@ -214,7 +214,7 @@
  "corpus": {
   "ecfr_up_to_date_as_of": "2026-11-10",
   "failed": [],
-  "manifest_records": 503,
+  "manifest_records": 507,
   "without_text": 21
  },
  "documents": [
@@ -5435,6 +5435,19 @@
   },
   {
    "anomalies": {},
+   "chars": 21945,
+   "clauses": 288,
+   "coverage": 1.0,
+   "doc_id": "fr:2018-05550",
+   "empty_clauses": 1,
+   "in_paragraphs": 0.010116,
+   "max_depth": 5,
+   "placeholder": false,
+   "source_kind": "fr_document",
+   "text_preserved": true
+  },
+  {
+   "anomalies": {},
    "chars": 3004,
    "clauses": 40,
    "coverage": 1.0,
@@ -5507,6 +5520,19 @@
    "empty_clauses": 0,
    "in_paragraphs": 0.0,
    "max_depth": 3,
+   "placeholder": false,
+   "source_kind": "fr_document",
+   "text_preserved": true
+  },
+  {
+   "anomalies": {},
+   "chars": 55795,
+   "clauses": 272,
+   "coverage": 1.0,
+   "doc_id": "fr:2020-20325",
+   "empty_clauses": 0,
+   "in_paragraphs": 0.059306,
+   "max_depth": 7,
    "placeholder": false,
    "source_kind": "fr_document",
    "text_preserved": true
@@ -6050,6 +6076,19 @@
   },
   {
    "anomalies": {},
+   "chars": 9886,
+   "clauses": 89,
+   "coverage": 1.0,
+   "doc_id": "fr:2025-06353",
+   "empty_clauses": 1,
+   "in_paragraphs": 0.0,
+   "max_depth": 4,
+   "placeholder": false,
+   "source_kind": "fr_document",
+   "text_preserved": true
+  },
+  {
+   "anomalies": {},
    "chars": 96753,
    "clauses": 350,
    "coverage": 1.0,
@@ -6447,6 +6486,19 @@
   },
   {
    "anomalies": {},
+   "chars": 107120,
+   "clauses": 285,
+   "coverage": 1.0,
+   "doc_id": "fr:2026-23614",
+   "empty_clauses": 0,
+   "in_paragraphs": 0.0,
+   "max_depth": 5,
+   "placeholder": false,
+   "source_kind": "fr_document",
+   "text_preserved": true
+  },
+  {
+   "anomalies": {},
    "chars": 730,
    "clauses": 15,
    "coverage": 1.0,
@@ -6539,23 +6591,23 @@
      "sequence_gap": 2,
      "skipped_level": 2
     },
-    "clauses": 38793,
-    "documents": 140,
+    "clauses": 39727,
+    "documents": 144,
     "documents_with_anomalies": 7,
-    "empty_clauses": 47,
+    "empty_clauses": 49,
     "max_depth": 12,
     "median_coverage": 1.0,
-    "median_in_paragraphs": 0.023921,
+    "median_in_paragraphs": 0.022259,
     "min_coverage": 1.0,
     "placeholders": 0,
-    "text_preserved": 140
+    "text_preserved": 144
    }
   },
   "coverage_target": 0.98,
-  "documents": 482,
+  "documents": 486,
   "median_coverage": 1.0,
   "min_coverage": 1.0,
   "passed": true,
-  "text_preserved": 482
+  "text_preserved": 486
  }
 }

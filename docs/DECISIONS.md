@@ -197,3 +197,26 @@ of the evaluation story: reports name the provider and model behind every number
 (thinking blocks, explicit cache breakpoints, refusal categories) are used when that adapter is
 active and degrade explicitly elsewhere. Free-tier quotas and terms change without notice, so they
 are configuration, not code, and the replay fallback keeps the demo working when a quota runs out.
+
+### ADR-017: The in-force text is derived rows; source rows stay sources
+*Status: accepted (2026-11-26, Shift 06)*
+
+**Context.** DESIGN §5 planned to write each clause's validity onto its `clause_versions` row. Those
+rows are the sources: eCFR's point-in-time snapshots and the Federal Register documents. The
+derivation shows that eCFR's snapshots are not the law on some days (SOURCES §2.5): it shows text
+before or after it takes effect, keeps compilation errors for months, and in one case rewrote its
+history (§ 1010.821, 2019-10-04). And a word edit ("remove 'SARC' and add 'SAR'") produces text that
+no source prints until eCFR codifies it, if it ever does correctly.
+**Decision.** The derivation writes its own rows: `section_versions` (a section over an interval,
+its clauses in order) and `derived_clauses` (a clause version: one lineage, one path, one text, over
+the versions it appears in unchanged), each with a bitemporal `ValidityTimeline` and witnesses, and
+the `edges` it applied. Source rows are never modified, and their `validity` stays empty.
+**Why.** The answer to "what did § X say on day D, as known on day K" must come from the Federal
+Register as the law has it, with every step explained by an edge; eCFR stays what it is, an
+independent check (`eval/validity`). Keeping sources untouched also keeps quotes verifiable
+against what was actually published, and `inforce load` (which mirrors the catalog) cannot delete
+derived rows.
+**Cost.** Unchanged clauses exist twice (as a source row and a derived row), about 3,500 derived
+clause rows and 2.6 MB for the current corpus, well inside the free database (ADR-015). Read tools
+(Shift 07) read derived rows; the workbench keeps showing sources until then.
+

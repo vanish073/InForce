@@ -13,7 +13,7 @@ from inforce.ingest.store import Catalog
 from inforce.store.base import Store
 from inforce.store.schema import CLAUSE_VERSIONS
 
-MANIFEST = 503
+MANIFEST = 507
 BOI_IFR = "fr:2025-05199"
 BOI_2024 = "ecfr:31/1010.380@2024-01-01"
 
@@ -148,7 +148,7 @@ def test_clause_pages_cover_the_tree_in_order(client: TestClient, loaded_store: 
     assert all(by_id[r["parent_id"]]["depth"] == r["depth"] - 1 for r in rows[1:])
     clause = next(r for r in rows if r["path"].endswith("sec-1010.380/a/1/i"))
     assert clause["marker"] == "(i)"
-    assert "validity" not in clause  # not exposed before Shift 06
+    assert "validity" not in clause  # source rows carry none (ADR-017)
 
 
 def test_a_window_anywhere_in_the_document(client: TestClient) -> None:
@@ -210,7 +210,7 @@ def test_stats_add_up(client: TestClient, fixture_corpus: Path) -> None:
     assert body["documents"] == MANIFEST
     assert sum(body["by_source_kind"].values()) == MANIFEST
     assert sum(body["by_kind"].values()) == MANIFEST
-    assert body["by_source_kind"] == {"ecfr_section_version": 357, "fr_document": 146}
+    assert body["by_source_kind"] == {"ecfr_section_version": 357, "fr_document": 150}
     assert body["by_part"]["1010"] > 100
 
 

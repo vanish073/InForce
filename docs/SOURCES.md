@@ -137,11 +137,56 @@ that way (it is exactly the valid-time vs. knowledge-time split of ADR-002).
 * `date` always equals `amendment_date`, and `issue_date` is never before `date` (checked on every
   parse; a violation stops the pipeline).
 
+### 2.5 eCFR's history, checked against the Federal Register (2026-11-26, Shift 06)
+
+The derivation rebuilds every section from the 2016-12-23 baseline and the Federal Register alone,
+and is then compared with each later eCFR version (`eval/validity/report.md`). Of 71 eCFR versions
+after the baseline, 52 read exactly as derived. The other 19 are all explained, and so are the 31
+of 32 days where only the derived text changes that eCFR does not match; they show how eCFR's
+history differs from the law:
+
+* **Placeholders** (8): § 1010.380 on 2022-09-30, 2023-11-08 and 2023-11-30, and §§ 1010.660,
+  1010.661, 1010.663, 1010.664 and 1010.955 on their publication dates (§ 2.3).
+* **Text before it takes effect, or history rewritten**: eCFR's § 1010.821 version of 2019-10-04
+  prints the penalty table "assessed on or after February 19, 2020"; the table of October 10, 2019
+  (2019-22094) is in no eCFR version at all.
+* **Late**: part 1031 (residential real estate, 2024-19198) takes effect 2025-12-01; eCFR shows it
+  from 2025-12-03.
+* **eCFR errors it corrected itself, with no rule**: § 1010.380(a)(1)(ii) compiled twice on
+  2024-01-01 until 2024-08-06 (§ 2.2); a stray ` />` after footnote markers in §§ 1010.410 and
+  1020.410 from 2020-09-03 until 2020-09-15.
+* **Editorial changes with no rule** (2018-06-19, §§ 1022.320, 1022.380, 1023.320, 1025.320): eCFR
+  fixed its own codification of the 2016 SAR-form rule ("SARB" for "SAR", "with the FinCEN",
+  a leftover "by the Securities and Futures Industry").
+* **Corrections the grammar does not apply** (3, § 1010.821): column headings and printed-text
+  corrections of penalty tables (2019-21156, C1-2021-01919, C1-2023-00943).
+* **Typography**: XML before 2018 writes " -" where later XML and the Federal Register write "—";
+  the comparison treats them alike.
+* **Future** (28): the investment adviser rule (2024-19260) was delayed to 2028-01-01 by 2025-24184,
+  so eCFR cannot show it yet.
+
+The resolver also finds **cross-references in the regulation that point nowhere** (10, in the
+text in force): § 1010.605(c)(2)(ii)–(iv) and (f)(1) still cite (e)(1)(viii)–(x), and
+§§ 1010.610 and 1010.620 cite § 1010.605(e)(1)(vii), all removed or renumbered by 2020-20325;
+§ 1010.380(c)(2)(xix)(A) cites "(c)(1)(xix)(A)"; § 1031.320(e)(2)(iii)(F) cites (j)(1)(ii), and
+(j)(1) has no subparagraphs.
+
 ## 3. Federal Register (the amending documents)
 
 * `/api/v1/documents.json` with `conditions[agencies][]=financial-crimes-enforcement-network`.
   Counts on 2026-11-13: **78 rules** (`RULE`, of which 54 published since 2016-01-01), **68
   proposed rules** (`PRORULE`), **178 notices**.
+* **The agency tag alone misses rules that change Chapter X** (found 2026-11-26, Shift 06, when
+  the derivation disagreed with eCFR on 2020-11-16). The API tags some only "Treasury
+  Department": 2020-20325 (CIP, AML programs and beneficial ownership for banks lacking a federal
+  functional regulator, 85 FR 57129; it removes and redesignates paragraphs in §§ 1010.205,
+  1010.605, 1020.100, 1020.210 and 1020.220), 2018-05550 (a Treasury-wide penalty adjustment that
+  revises table 1 of § 1010.821) and 2025-06353 ("Eliminating Unnecessary Regulations", which
+  removes and reserves § 1010.820). So the listing is the union of the FinCEN listing and, for
+  each Chapter X part, `conditions[cfr][title]=31&conditions[cfr][part]=<part>`, for rules and
+  proposed rules; a document listed twice must be identical in both listings. With the parts
+  listed, the corpus has **150** Federal Register documents (2026-11-26: the three above, and one
+  proposed rule published on 2026-11-19).
 * Useful fields: `document_number`, `citation` (e.g. `90 FR 13688`), `publication_date`,
   `effective_on`, `action` ("Final rule.", "Interim final rule; request for comments.", "Order."),
   `cfr_references` (title and part), `full_text_xml_url`, `correction_of`.

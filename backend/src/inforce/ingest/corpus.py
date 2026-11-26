@@ -4,7 +4,8 @@ The work list is derived from API listings only (ADR-012):
 
 1. ``titles.json``: freshness of title 31 (``up_to_date_as_of``).
 2. One ``versions`` request per Chapter X part: every version of every section.
-3. FinCEN Federal Register rules and proposed rules, page by page.
+3. Federal Register rules and proposed rules, page by page: FinCEN's, and every one the API
+   files under a Chapter X part (the agency tag alone misses some; SOURCES.md §3).
 4. One point-in-time XML request per distinct (section, date), and one full-text XML request per
    Federal Register document.
 
@@ -99,29 +100,44 @@ def read_listing(
 
     documents: dict[str, FrDocument] = {}
     for doc_type in doc_types:
-        url: str | None = federal_register.documents_url(doc_type)
-        expected: int | None = None
-        seen = 0
-        while url is not None:
-            page = federal_register.parse_documents_page(
-                fetcher.read(url, refresh=refresh), doc_type
-            )
-            expected = page.count if expected is None else expected
-            for document in page.documents:
-                if document.document_number in documents:
-                    raise ValueError(f"document {document.document_number} listed twice")
+        listings = [federal_register.documents_url(doc_type)]
+        listings += [federal_register.part_documents_url(doc_type, part) for part in parts]
+        for first_url in listings:
+            for document in _read_documents(fetcher, first_url, doc_type, refresh=refresh):
+                known = documents.get(document.document_number)
+                if known is not None and known != document:
+                    raise ValueError(
+                        f"document {document.document_number} differs between two listings"
+                    )
                 documents[document.document_number] = document
-            seen += len(page.documents)
-            url = page.next_page_url
-        if seen != expected:
-            raise ValueError(
-                f"{doc_type}: listing reported {expected} documents, pages held {seen}"
-            )
 
     ordered_docs = sorted(documents.values(), key=lambda d: (d.publication_date, d.document_number))
     return CorpusListing(
         status, tuple(sorted(versions, key=lambda v: v.sort_key)), tuple(ordered_docs)
     )
+
+
+def _read_documents(
+    fetcher: PoliteFetcher, url: str, doc_type: str, *, refresh: bool
+) -> list[FrDocument]:
+    """Every document of one listing, following its pages; a document listed twice in one
+    listing, or a page count that disagrees with the listing's total, is an error."""
+    found: dict[str, FrDocument] = {}
+    expected: int | None = None
+    next_url: str | None = url
+    while next_url is not None:
+        page = federal_register.parse_documents_page(
+            fetcher.read(next_url, refresh=refresh), doc_type
+        )
+        expected = page.count if expected is None else expected
+        for document in page.documents:
+            if document.document_number in found:
+                raise ValueError(f"document {document.document_number} listed twice")
+            found[document.document_number] = document
+        next_url = page.next_page_url
+    if len(found) != expected:
+        raise ValueError(f"{url}: listing reported {expected} documents, pages held {len(found)}")
+    return list(found.values())
 
 
 def manifest_records(listing: CorpusListing) -> list[dict[str, Any]]:

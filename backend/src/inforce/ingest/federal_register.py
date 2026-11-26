@@ -41,6 +41,28 @@ def documents_url(doc_type: str, *, agency: str = FINCEN, per_page: int = PER_PA
     return f"{BASE}/documents.json?{urlencode(params)}"
 
 
+def part_documents_url(doc_type: str, part: str, *, per_page: int = PER_PAGE) -> str:
+    """First page of every document of one type that the API files under a part of title 31.
+
+    The agency listing alone misses rules that change Chapter X: the API tags some only with
+    "Treasury Department" (2020-20325, the CIP/AML/CDD rule for banks lacking a federal functional
+    regulator; 2018-05550, a Treasury-wide penalty adjustment; 2025-06353). SOURCES.md §3.
+    """
+    if doc_type not in DOC_TYPES:
+        raise ValueError(f"unsupported document type {doc_type!r}")
+    if not (part.isdigit() and len(part) == 4):
+        raise ValueError(f"not a Chapter X part number: {part!r}")
+    params: list[tuple[str, str]] = [
+        ("conditions[cfr][title]", "31"),
+        ("conditions[cfr][part]", part),
+        ("conditions[type][]", doc_type),
+        ("order", "oldest"),
+        ("per_page", str(per_page)),
+    ]
+    params += [("fields[]", name) for name in FIELDS]
+    return f"{BASE}/documents.json?{urlencode(params)}"
+
+
 @dataclass(frozen=True, slots=True)
 class CfrReference:
     title: str

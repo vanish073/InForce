@@ -1,4 +1,4 @@
-"""``inforce`` command line: ``ingest | parse | load | report | serve`` and the ground truth.
+"""``inforce`` command line: ``ingest | parse | load | graph | report | serve``, ground truth.
 
 * ``ingest``: fetch the corpus into the data dir (API only, cached).
 * ``parse``: parse every stored text and check it (no database needed); ``--show`` prints trees.
@@ -234,6 +234,50 @@ def _cmd_load(args: argparse.Namespace) -> int:
     return 0 if report.ok else 1
 
 
+def _cmd_graph(args: argparse.Namespace) -> int:
+    from inforce.graph import build, materialize, oracle, report
+    from inforce.graph.derive import derive
+
+    data_dir = _data_dir(args.data_dir)
+    inputs = build.read_inputs(data_dir)
+    published = [doc.published for doc in inputs.documents.values()]
+    known_at = date.fromisoformat(args.known_at) if args.known_at else max(published)
+    derivation = derive(
+        inputs.baselines, inputs.edges, inputs.delays,
+        baseline_date=build.BASELINE_DATE, known_at=known_at, lineage_base=build.lineage_base,
+    )  # fmt: skip
+    checks = oracle.check(
+        inputs.ecfr, derivation, inputs.documents,
+        baseline_date=build.BASELINE_DATE, ecfr_as_of=inputs.ecfr_as_of,
+    )  # fmt: skip
+    rows = materialize.materialize(
+        inputs.baselines, inputs.edges, inputs.delays, inputs.documents,
+        baseline_date=build.BASELINE_DATE, lineage_base=build.lineage_base, known_until=known_at,
+    )  # fmt: skip
+    built = report.build_report(inputs, derivation, checks, rows)
+    json_path, md_path = report.write_report(built, Path(args.out))
+    print(f"wrote {json_path} and {md_path}")
+    instructions = built["instructions"]
+    print(f"instructions:   {instructions['total']} {instructions['by_outcome']}")
+    print(
+        f"edges:          {built['edges']['total']}, conflicts {len(built['edges']['conflicts'])}"
+    )
+    print(f"versions:       {len(rows.section_versions)} sections, {len(rows.clauses)} clauses")
+    print(f"against eCFR:   {built['oracle']['summary']}")
+    if args.load:
+        uri = args.mongodb_uri or os.environ.get("MONGODB_URI") or mongo.DEFAULT_URI
+        try:
+            store = mongo.connect(uri)
+        except mongo.StoreUnavailableError as error:
+            print(f"error: {error}\nStart it with `make mongo-up`.", file=sys.stderr)
+            return 2
+        with store:
+            store.ensure_indexes()
+            for collection, stats in materialize.write_rows(store, rows).items():
+                print(f"{collection + ':':18}{stats}")
+    return 0 if built["passed"] else 1
+
+
 def _cmd_serve(args: argparse.Namespace) -> int:
     import uvicorn
 
@@ -292,6 +336,14 @@ def build_parser() -> argparse.ArgumentParser:
         "--forwarded-allow-ips", default="127.0.0.1", help="proxies to trust; '*' in a container"
     )
     serve.set_defaults(handler=_cmd_serve)
+
+    graph = commands.add_parser("graph", help="derive validity, check it against eCFR, report")
+    graph.add_argument("--data-dir", help="default: $INFORCE_DATA_DIR or ./data")
+    graph.add_argument("--out", default="eval/validity")
+    graph.add_argument("--known-at", help="ISO date; default: the latest publication date")
+    graph.add_argument("--load", action="store_true", help="write edges and versions to MongoDB")
+    graph.add_argument("--mongodb-uri", help="default: $MONGODB_URI or the local replica set")
+    graph.set_defaults(handler=_cmd_graph)
 
     report = commands.add_parser("report", help="write the parse-quality report")
     report.add_argument("--data-dir", help="default: $INFORCE_DATA_DIR or ./data")

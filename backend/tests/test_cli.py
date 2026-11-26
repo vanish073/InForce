@@ -10,13 +10,13 @@ import pytest
 from inforce import cli
 from inforce.store import mongo
 from inforce.store.base import MemoryStore
-from inforce.store.schema import DOCUMENTS
+from inforce.store.schema import DOCUMENTS, EDGES, SECTION_VERSIONS
 
 
 def test_parse_checks_every_text(fixture_corpus: Path, capsys: pytest.CaptureFixture[str]) -> None:
     assert cli.main(["parse", "--data-dir", str(fixture_corpus)]) == 0
     out = capsys.readouterr().out
-    assert "texts parsed:   482 ({'ecfr_section_version': 342, 'fr_document': 140})" in out
+    assert "texts parsed:   486 ({'ecfr_section_version': 342, 'fr_document': 144})" in out
     assert "without text:   21" in out
     assert "FAILED" not in out
     assert "TEXT LOST" not in out
@@ -42,11 +42,11 @@ def test_report_writes_json_and_markdown(fixture_corpus: Path, tmp_path: Path) -
     out = tmp_path / "report"
     assert cli.main(["report", "--data-dir", str(fixture_corpus), "--out", str(out)]) == 0
     report = json.loads((out / "report.json").read_text(encoding="utf-8"))
-    assert report["corpus"]["manifest_records"] == 503
+    assert report["corpus"]["manifest_records"] == 507
     assert report["corpus"]["without_text"] == 21
     assert report["corpus"]["ecfr_up_to_date_as_of"] == "2026-11-10"
     assert report["summary"]["passed"] is True
-    assert report["summary"]["documents"] == 482
+    assert report["summary"]["documents"] == 486
     assert "# Parse quality report" in (out / "report.md").read_text(encoding="utf-8")
     # Deterministic: a second run writes the same bytes.
     first = (out / "report.json").read_bytes()
@@ -90,11 +90,11 @@ def test_load_reports_a_second_run_as_unchanged(
     store = _ClosableMemoryStore()
     monkeypatch.setattr(mongo, "connect", lambda uri, **_: store)
     assert cli.main(["load", "--data-dir", str(fixture_corpus)]) == 0
-    assert "documents:      503 inserted" in capsys.readouterr().out
+    assert "documents:      507 inserted" in capsys.readouterr().out
     assert cli.main(["load", "--data-dir", str(fixture_corpus)]) == 0
     out = capsys.readouterr().out
     assert "changed rows:   0" in out
-    assert store.count(DOCUMENTS) == 503
+    assert store.count(DOCUMENTS) == 507
 
 
 def test_load_into_mongodb(
@@ -108,7 +108,36 @@ def test_load_into_mongodb(
     assert cli.main(["load", "--data-dir", str(fixture_corpus)]) == 0
     assert cli.main(["load", "--data-dir", str(fixture_corpus)]) == 0
     assert "changed rows:   0" in capsys.readouterr().out
-    assert mongo_store.count(DOCUMENTS) == 503
+    assert mongo_store.count(DOCUMENTS) == 507
+
+
+def test_graph_writes_its_report_and_loads_idempotently(
+    fixture_corpus: Path,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """On the offline corpus most texts are synthetic, so the check against eCFR fails (the rule
+    that adds § 1010.380 has no real text there) and the command says so with exit code 1."""
+    store = _ClosableMemoryStore()
+    monkeypatch.setattr(mongo, "connect", lambda uri, **_: store)
+    out = tmp_path / "validity"
+    args = ["graph", "--data-dir", str(fixture_corpus), "--out", str(out), "--load"]
+    assert cli.main(args) == 1
+    printed = capsys.readouterr().out
+    assert "against eCFR:" in printed
+    report = json.loads((out / "report.json").read_text(encoding="utf-8"))
+    assert report["passed"] is False
+    assert report["oracle"]["summary"]["mismatch"] > 0
+    assert report["instructions"]["total"] == sum(report["instructions"]["by_outcome"].values())
+    assert "# Validity report" in (out / "report.md").read_text(encoding="utf-8")
+    assert store.count(EDGES) == sum(report["edges"]["by_type"].values())
+    assert store.count(SECTION_VERSIONS) == report["derivation"]["section_versions"]
+    first = (out / "report.json").read_bytes()
+    snapshot = store.snapshot()
+    assert cli.main(args) == 1
+    assert (out / "report.json").read_bytes() == first  # deterministic
+    assert store.snapshot() == snapshot  # a second load changes nothing
 
 
 def test_serve_reads_its_port_and_build_from_the_environment(

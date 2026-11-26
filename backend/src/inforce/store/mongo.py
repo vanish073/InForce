@@ -148,6 +148,16 @@ class MongoStore:
             stats.deleted = clauses.deleted_count + documents.deleted_count
         return stats
 
+    def delete_ids(self, collection: str, ids: Iterable[str]) -> WriteStats:
+        stats = WriteStats()
+        chosen = sorted(set(ids))
+        for start in range(0, len(chosen), _BATCH):
+            result = self.db[collection].delete_many(
+                {"_id": {"$in": chosen[start : start + _BATCH]}}
+            )
+            stats.deleted += result.deleted_count
+        return stats
+
     def ids(self, collection: str) -> set[str]:
         return {str(row["_id"]) for row in self.db[collection].find({}, {"_id": 1})}
 

@@ -8,9 +8,10 @@ Paging. Documents page by ``_id`` (``after`` = the last id seen). A document's c
 an index range on ``(doc_id, order)``, not a skip, and the virtual viewer can fetch any window
 (``scrollToIndex``) directly.
 
-Time. ``as_of`` and ``known_at`` are part of the clause route's contract, but clause validity is
-derived only from Shift 06 on. Until then the route refuses them (``AS_OF_NOT_AVAILABLE``)
-rather than ignore a time filter, which would serve text without checking that it was in force.
+Time. ``as_of`` and ``known_at`` are part of the clause route's contract. Validity is derived
+from Shift 06 on, onto the derived rows (ADR-017), and served from Shift 07. Until then the route
+refuses them (``AS_OF_NOT_AVAILABLE``) rather than ignore a time filter, which would serve text
+without checking that it was in force.
 """
 
 from __future__ import annotations
@@ -177,8 +178,8 @@ def create_app(
             raise ApiError(
                 400,
                 "AS_OF_NOT_AVAILABLE",
-                "as_of and known_at need clause validity, which is derived from Shift 06 on; "
-                "this route does not ignore a time filter",
+                "as_of and known_at need clause validity, which this route serves from Shift 07 "
+                "on; it does not ignore a time filter",
             )
         if store.get(DOCUMENTS, doc_id) is None:
             raise ApiError(404, "DOCUMENT_NOT_FOUND", f"no document {doc_id!r}")

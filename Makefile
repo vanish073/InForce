@@ -1,4 +1,4 @@
-.PHONY: help setup check lint format typecheck test test-mongo ingest parse load report serve \
+.PHONY: help setup check lint format typecheck test test-mongo ingest parse load report graph graph-load serve \
 	ground-truth mongo-up mongo-down web-setup web-check web-dev web-e2e web-e2e-corpus image image-run
 
 MONGO_TEST_URI ?= mongodb://localhost:27017/?replicaSet=rs0&directConnection=true
@@ -37,6 +37,12 @@ load:            ## Parse the corpus and load it into MongoDB (idempotent; needs
 
 report:          ## Write the parse-quality report to eval/parse_quality/
 	cd backend && uv run inforce report --data-dir ../data --out ../eval/parse_quality
+
+graph:           ## Derive validity, check it against eCFR, write eval/validity/
+	cd backend && uv run inforce graph --data-dir ../data --out ../eval/validity
+
+graph-load:      ## The same, and write edges and derived versions to MongoDB (needs `make mongo-up`)
+	cd backend && uv run inforce graph --data-dir ../data --out ../eval/validity --load
 
 serve:           ## Run the read API on :8000 over MongoDB (needs `make mongo-up` and `make load`)
 	cd backend && uv run inforce serve --port 8000

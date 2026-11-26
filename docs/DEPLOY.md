@@ -42,9 +42,12 @@ The corpus is fetched from the official APIs and parsed locally, then loaded int
 make setup                 # backend toolchain
 make ingest                # fetch the corpus into ./data (about 15 minutes the first time)
 MONGODB_URI='mongodb+srv://inforce-loader:<password>@<cluster-host>/inforce?retryWrites=true&w=majority' make load
+MONGODB_URI='mongodb+srv://inforce-loader:<password>@<cluster-host>/inforce?retryWrites=true&w=majority' make graph-load
 ```
 
-`load` is idempotent: run it again and it reports `changed rows: 0`. Error messages never print the
+`graph-load` derives which text was in force when (DESIGN §8.5) and writes the edges and derived
+versions (about 4 MB). `load` is idempotent: run it again and it reports `changed rows: 0`; so is
+`graph-load` (its second run inserts and updates nothing). Error messages never print the
 password (the URI is redacted). The free cluster queues writes above its operation limit, so the
 first load can take a few minutes.
 
@@ -67,7 +70,7 @@ The app is then at `https://<service-name>.onrender.com`. Every push to `main` r
 
 ```bash
 curl https://<service-name>.onrender.com/api/health
-# {"status":"ok","documents":503,"clauses":45119}
+# {"status":"ok","documents":507,"clauses":46053}
 
 cd web && npm ci && npx playwright install chromium
 E2E_BASE_URL=https://<service-name>.onrender.com npx playwright test --project=deployed
