@@ -18,10 +18,12 @@ from __future__ import annotations
 from collections import Counter
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import Annotated, Any
 
 from fastapi import FastAPI, Query, Request
 from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
@@ -35,6 +37,7 @@ from inforce.api.models import (
     ErrorBody,
     Health,
 )
+from inforce.api.web import SecurityHeaders, mount_workbench
 from inforce.store.base import DocumentFilter, Store
 from inforce.store.schema import CLAUSE_VERSIONS, DOCUMENTS
 
@@ -57,7 +60,14 @@ def _error(status: int, code: str, message: str) -> JSONResponse:
     return JSONResponse({"error": {"code": code, "message": message}}, status_code=status)
 
 
-def create_app(store: Store, *, on_shutdown: Callable[[], None] | None = None) -> FastAPI:
+def create_app(
+    store: Store,
+    *,
+    static_dir: Path | None = None,
+    on_shutdown: Callable[[], None] | None = None,
+) -> FastAPI:
+    """The API over ``store``; with ``static_dir`` (a workbench build) it serves the app too."""
+
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         try:
@@ -75,6 +85,8 @@ def create_app(store: Store, *, on_shutdown: Callable[[], None] | None = None) -
         openapi_url="/api/openapi.json",
         redoc_url=None,
     )
+    app.add_middleware(GZipMiddleware, minimum_size=1000)
+    app.add_middleware(SecurityHeaders)
 
     @app.exception_handler(ApiError)
     async def api_error(_: Request, error: ApiError) -> JSONResponse:
@@ -202,4 +214,6 @@ def create_app(store: Store, *, on_shutdown: Callable[[], None] | None = None) -
             raise ApiError(404, "CLAUSE_NOT_FOUND", f"no clause version {clause_id!r}")
         return Clause.from_row(row)
 
+    if static_dir is not None:
+        mount_workbench(app, static_dir)  # last: its catch-all route must not shadow the API
     return app

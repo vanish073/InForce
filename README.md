@@ -88,6 +88,13 @@ make web-dev       # the workbench on :5173, proxying /api to `make serve`
 make web-e2e       # build, Storybook, Playwright: viewer, scroll budget, axe on every route and story
 ```
 
+## Deploying
+
+One container (the API serving the built workbench) plus a MongoDB database. It runs on free
+plans: a Render web service and a MongoDB Atlas M0 cluster. Step by step, with the security setup
+(read-only database user, redacted secrets, content security policy): [docs/DEPLOY.md](docs/DEPLOY.md).
+CI builds the image, starts it as Render would and runs a browser smoke test against it.
+
 ## Repository layout
 
 ```

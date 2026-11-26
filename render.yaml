@@ -1,0 +1,20 @@
+# Render Blueprint: InForce as one free web service (the API serving the built workbench),
+# built from the Dockerfile. The data lives in MongoDB Atlas (free M0 cluster).
+# Step by step, including the Atlas side: docs/DEPLOY.md.
+services:
+  - type: web
+    name: inforce
+    runtime: docker
+    plan: free
+    # Pick the region nearest your Atlas cluster (Oregon pairs with AWS us-west-2). It cannot be
+    # changed after the service is created.
+    region: oregon
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeployTrigger: commit
+    envVars:
+      # mongodb+srv://<read-only user>:<password>@<cluster>/inforce?retryWrites=true&w=majority
+      # Entered in the Render dashboard, never committed.
+      - key: MONGODB_URI
+        sync: false

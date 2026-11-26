@@ -1,5 +1,5 @@
 .PHONY: help setup check lint format typecheck test test-mongo ingest parse load report serve \
-	ground-truth mongo-up mongo-down web-setup web-check web-dev web-e2e web-e2e-corpus
+	ground-truth mongo-up mongo-down web-setup web-check web-dev web-e2e web-e2e-corpus image image-run
 
 MONGO_TEST_URI ?= mongodb://localhost:27017/?replicaSet=rs0&directConnection=true
 
@@ -58,6 +58,12 @@ web-e2e-corpus:  ## Workbench against the real API: every section version render
 
 ground-truth:    ## Verify the frozen eCFR ground truth offline
 	cd backend && uv run inforce ground-truth verify --out ../eval/ground_truth
+
+image:           ## Build the deployable image (API + workbench in one container)
+	docker build -t inforce .
+
+image-run:       ## Run that image on :8080 against the local MongoDB, as Render would (PORT=10000, 512 MB)
+	docker compose --profile app up --build app
 
 mongo-up:        ## Start MongoDB (single-node replica set) in Docker
 	docker compose up -d --wait mongo

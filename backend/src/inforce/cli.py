@@ -240,13 +240,24 @@ def _cmd_serve(args: argparse.Namespace) -> int:
     from inforce.api.app import create_app
 
     uri = args.mongodb_uri or os.environ.get("MONGODB_URI") or mongo.DEFAULT_URI
+    static = args.static_dir or os.environ.get("INFORCE_STATIC_DIR")
+    port = args.port if args.port is not None else int(os.environ.get("PORT") or 8000)
     try:
         store = mongo.connect(uri)
     except mongo.StoreUnavailableError as error:
-        print(f"error: {error}\nStart it with `make mongo-up`.", file=sys.stderr)
+        print(f"error: {error}", file=sys.stderr)  # the URI in it is redacted
         return 2
-    app = create_app(store, on_shutdown=store.close)
-    uvicorn.run(app, host=args.host, port=args.port, log_level="info")
+    app = create_app(store, static_dir=Path(static) if static else None, on_shutdown=store.close)
+    # Behind a host's proxy (Render, Docker), trust its X-Forwarded-* headers for scheme and
+    # client address; nothing in the app makes security decisions from them.
+    uvicorn.run(
+        app,
+        host=args.host,
+        port=port,
+        log_level="info",
+        proxy_headers=True,
+        forwarded_allow_ips=args.forwarded_allow_ips,
+    )
     return 0
 
 
@@ -274,8 +285,12 @@ def build_parser() -> argparse.ArgumentParser:
 
     serve = commands.add_parser("serve", help="run the read API (FastAPI) over MongoDB")
     serve.add_argument("--mongodb-uri", help="default: $MONGODB_URI or the local replica set")
-    serve.add_argument("--host", default="127.0.0.1")
-    serve.add_argument("--port", type=int, default=8000)
+    serve.add_argument("--host", default="127.0.0.1", help="0.0.0.0 in a container")
+    serve.add_argument("--port", type=int, help="default: $PORT or 8000")
+    serve.add_argument("--static-dir", help="a workbench build to serve too ($INFORCE_STATIC_DIR)")
+    serve.add_argument(
+        "--forwarded-allow-ips", default="127.0.0.1", help="proxies to trust; '*' in a container"
+    )
     serve.set_defaults(handler=_cmd_serve)
 
     report = commands.add_parser("report", help="write the parse-quality report")

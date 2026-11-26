@@ -26,5 +26,21 @@ services:
       retries: 20
       start_period: 10s
 
+  # The deployable image, run as a free Render web service would run it (PORT=10000, 512 MB).
+  # Only with the profile: `docker compose --profile app up --build app` (make image-run).
+  app:
+    profiles: ["app"]
+    build: .
+    image: inforce
+    depends_on:
+      mongo:
+        condition: service_healthy
+    environment:
+      PORT: "10000"
+      MONGODB_URI: "mongodb://mongo:27017/inforce?replicaSet=rs0&directConnection=true"
+    ports:
+      - "127.0.0.1:8080:10000"
+    mem_limit: 512m
+
 volumes:
   mongo-data:

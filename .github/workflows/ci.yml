@@ -83,3 +83,49 @@ jobs:
           name: playwright-results
           path: web/test-results
           retention-days: 14
+
+  image:
+    name: image (build, run like Render, smoke)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Start MongoDB
+        run: docker compose up -d --wait mongo
+      - name: Build the image
+        run: docker build -t inforce:ci .
+      # As on Render's free plan: PORT=10000, 512 MB of memory, the database reached by URI.
+      - name: Run the container
+        run: |
+          network=$(docker inspect "$(docker compose ps -q mongo)" --format '{{range $k, $v := .NetworkSettings.Networks}}{{$k}}{{end}}')
+          docker run -d --name inforce --network "$network" --memory 512m -p 127.0.0.1:8080:10000 \
+            -e PORT=10000 -e 'MONGODB_URI=mongodb://mongo:27017/inforce?replicaSet=rs0&directConnection=true' \
+            inforce:ci
+          for i in $(seq 1 60); do curl -sf http://127.0.0.1:8080/api/health && exit 0; sleep 1; done
+          docker logs inforce; exit 1
+      - name: Check what it serves
+        run: |
+          set -euo pipefail
+          headers() { curl -s -D - -o /dev/null "http://127.0.0.1:8080$1"; }
+          home=$(headers /)
+          grep -qi '^content-security-policy: default-src' <<<"$home"
+          grep -qi '^cache-control: no-cache' <<<"$home"
+          deep=$(headers /documents/ecfr:31/1010.230@2016-12-23)
+          grep -qi '^content-type: text/html' <<<"$deep"
+          missing=$(headers /api/nope)
+          grep -q '^HTTP/1.1 404' <<<"$missing"
+          test "$(docker inspect inforce --format '{{.Config.User}}')" = inforce
+          test -z "$(docker exec inforce find /app/static -name '*.map')"
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Browser smoke test against the container
+        working-directory: web
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          E2E_BASE_URL=http://127.0.0.1:8080 npx playwright test --project=deployed
+      - name: Container logs
+        if: always()
+        run: docker logs inforce || true

@@ -37,6 +37,14 @@ class StoreUnavailableError(RuntimeError):
     """MongoDB could not be reached (not running, wrong URI)."""
 
 
+_CREDENTIALS = re.compile(r"(?<=://)([^/@:]*)(:[^/@]*)?@")
+
+
+def redact(uri: str) -> str:
+    """The URI with its password replaced, safe to print or log."""
+    return _CREDENTIALS.sub(lambda m: f"{m.group(1)}:***@" if m.group(2) else m.group(0), uri)
+
+
 def connect(uri: str, *, database: str | None = None, timeout_ms: int = 5000) -> MongoStore:
     """Connect and check the server answers; the database comes from the URI unless given."""
     client: MongoClient[Record] = MongoClient(
@@ -46,7 +54,8 @@ def connect(uri: str, *, database: str | None = None, timeout_ms: int = 5000) ->
         client.admin.command("ping")
     except PyMongoError as error:
         client.close()
-        raise StoreUnavailableError(f"cannot reach MongoDB at {uri}: {error}") from error
+        message = f"cannot reach MongoDB at {redact(uri)}: {redact(str(error))}"
+        raise StoreUnavailableError(message) from error
     db = client[database] if database else client.get_default_database(DEFAULT_DATABASE)
     return MongoStore(client, db)
 

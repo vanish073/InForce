@@ -160,3 +160,20 @@ generated from the FastAPI OpenAPI schema, and a backend test fails when they di
 (type-aware lint, `<6.1`) and Storybook's docgen need. A date cutoff is a cheap guard against a
 freshly compromised release. A generated contract cannot drift from the server.
 **Cost.** Upgrading TypeScript waits for the lint tooling. The cutoff date moves forward by hand.
+
+### ADR-015: Deploy as one container on free plans (Render + MongoDB Atlas M0)
+*Status: accepted (2026-11-26, after Shift 05)*
+
+**Decision.** The API serves the built workbench (`inforce serve --static-dir`), so the deployment
+is one container from one `Dockerfile`: no CORS, one service, one health check. The free target is
+a Render web service (`render.yaml` Blueprint, Docker runtime, `plan: free`) with a MongoDB Atlas M0
+cluster. The app connects as a read-only database user; data is loaded from a developer machine
+with a separate read-write user. CI builds the image and runs it as Render would (`PORT=10000`,
+512 MB) with a browser smoke test.
+**Why.** Both free plans fit with room to spare (about 40 MB of the 512 MB database, about 60 MB of
+the 512 MB container). Atlas M0 is a real replica set, so ADR-009 holds in production. Hugging Face
+Docker Spaces now need a paid plan, and other free container hosts ask for a card hold.
+**Cost.** Render's free service sleeps after 15 idle minutes (about a minute to wake), and it has
+no fixed outbound IPs, so Atlas must accept connections from any address; the read-only user, a
+long random password, TLS and redacted error messages limit what that exposes. Write features
+stay undeployed until authentication exists (ADR-010).

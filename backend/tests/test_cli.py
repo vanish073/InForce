@@ -80,6 +80,9 @@ class _ClosableMemoryStore(MemoryStore):
     def __exit__(self, *exc: object) -> None:
         return None
 
+    def close(self) -> None:
+        return None
+
 
 def test_load_reports_a_second_run_as_unchanged(
     fixture_corpus: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
@@ -106,3 +109,39 @@ def test_load_into_mongodb(
     assert cli.main(["load", "--data-dir", str(fixture_corpus)]) == 0
     assert "changed rows:   0" in capsys.readouterr().out
     assert mongo_store.count(DOCUMENTS) == 503
+
+
+def test_serve_reads_its_port_and_build_from_the_environment(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import uvicorn
+
+    (tmp_path / "index.html").write_text("<!doctype html>", encoding="utf-8")
+    seen: dict[str, object] = {}
+    monkeypatch.setattr(mongo, "connect", lambda uri, **_: _ClosableMemoryStore())
+    monkeypatch.setattr(uvicorn, "run", lambda app, **options: seen.update(app=app, **options))
+    monkeypatch.setenv("PORT", "10000")
+    monkeypatch.setenv("INFORCE_STATIC_DIR", str(tmp_path))
+    code = cli.main(["serve", "--host", "0.0.0.0", "--forwarded-allow-ips", "*"])
+    assert code == 0
+    assert (seen["host"], seen["port"], seen["forwarded_allow_ips"]) == ("0.0.0.0", 10000, "*")
+    assert seen["proxy_headers"] is True
+    paths = {getattr(route, "path", "") for route in seen["app"].routes}  # type: ignore[attr-defined]
+    assert "/{path:path}" in paths  # the workbench is mounted
+
+
+def test_serve_without_a_database_prints_no_password(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    uri = "mongodb+srv://reader:hunter2@cluster0.x.mongodb.net/inforce"
+    monkeypatch.setattr(
+        mongo,
+        "connect",
+        lambda u, **_: (_ for _ in ()).throw(
+            mongo.StoreUnavailableError(f"cannot reach MongoDB at {mongo.redact(u)}")
+        ),
+    )
+    assert cli.main(["serve", "--mongodb-uri", uri]) == 2
+    err = capsys.readouterr().err
+    assert "hunter2" not in err
+    assert "reader:***@" in err
