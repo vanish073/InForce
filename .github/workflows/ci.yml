@@ -44,3 +44,42 @@ jobs:
         run: uv run mypy
       - name: pytest
         run: uv run pytest
+
+  web:
+    name: web (types, lint, tests, build, e2e, a11y)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install dependencies (locked)
+        run: npm ci
+      - name: TypeScript
+        run: npm run typecheck
+      - name: ESLint
+        run: npm run lint
+      - name: Unit and component tests (Vitest)
+        run: npm test
+      - name: Build
+        run: npm run build
+      - name: Build Storybook
+        run: npm run build-storybook
+      - name: Install Chromium for Playwright
+        run: npx playwright install --with-deps chromium
+      # Viewer flows and the 10,000-clause scroll budget against a mocked API, and axe-core on
+      # every route and every story, in the light and the dark theme. No retries.
+      - name: End-to-end tests (Playwright)
+        run: npx playwright test --project=mocked --project=storybook
+      - name: Keep the Playwright traces of failures
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-results
+          path: web/test-results
+          retention-days: 14

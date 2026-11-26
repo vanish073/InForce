@@ -52,6 +52,34 @@ class WriteStats:
         )
 
 
+@dataclass(frozen=True, slots=True)
+class DocumentFilter:
+    """Which documents to list. Every given field must match; ``q`` is a case-insensitive
+    substring of the id, the citation or the title."""
+
+    source_kind: str | None = None
+    kind: str | None = None
+    part: str | None = None  # any of the document's cfr_refs
+    lineage_id: str | None = None
+    q: str | None = None
+
+    def matches(self, row: Mapping[str, Any]) -> bool:
+        for field in ("source_kind", "kind", "lineage_id"):
+            wanted = getattr(self, field)
+            if wanted is not None and row.get(field) != wanted:
+                return False
+        if self.part is not None and not any(
+            ref.get("part") == self.part for ref in row.get("cfr_refs") or []
+        ):
+            return False
+        if self.q:
+            needle = self.q.lower()
+            haystacks = (row.get("_id"), row.get("citation"), row.get("title"))
+            if not any(needle in str(h or "").lower() for h in haystacks):
+                return False
+        return True
+
+
 class Store(Protocol):
     def ensure_indexes(self) -> None: ...
 
@@ -77,6 +105,18 @@ class Store(Protocol):
     def count(self, collection: str) -> int: ...
 
     def snapshot(self) -> dict[str, str]: ...
+
+    # -- reads for the API -------------------------------------------------------------------
+
+    def search_documents(
+        self, where: DocumentFilter, *, after: str | None, limit: int
+    ) -> list[Record]: ...
+
+    def count_documents(self, where: DocumentFilter) -> int: ...
+
+    def clause_page(self, doc_id: str, *, offset: int, limit: int) -> list[Record]: ...
+
+    def count_clauses(self, doc_id: str) -> int: ...
 
 
 def snapshot_hash(rows: Iterable[Mapping[str, Any]]) -> str:
@@ -221,6 +261,32 @@ class MemoryStore:
     def count(self, collection: str) -> int:
         return len(self.data[collection])
 
+    def search_documents(
+        self, where: DocumentFilter, *, after: str | None, limit: int
+    ) -> list[Record]:
+        """Matching documents with ``_id`` after ``after``, in ``_id`` order, at most ``limit``."""
+        found = sorted(
+            (row for key, row in self.data[DOCUMENTS].items()
+             if (after is None or key > after) and where.matches(row)),
+            key=lambda row: str(row["_id"]),
+        )  # fmt: skip
+        return [copy.deepcopy(row) for row in found[:limit]]
+
+    def count_documents(self, where: DocumentFilter) -> int:
+        return sum(where.matches(row) for row in self.data[DOCUMENTS].values())
+
+    def clause_page(self, doc_id: str, *, offset: int, limit: int) -> list[Record]:
+        """A document's clauses with ``order >= offset``, in order, at most ``limit``."""
+        rows = sorted(
+            (row for row in self.data[CLAUSE_VERSIONS].values()
+             if row.get("doc_id") == doc_id and row["order"] >= offset),
+            key=lambda row: int(row["order"]),
+        )  # fmt: skip
+        return [copy.deepcopy(row) for row in rows[:limit]]
+
+    def count_clauses(self, doc_id: str) -> int:
+        return sum(row.get("doc_id") == doc_id for row in self.data[CLAUSE_VERSIONS].values())
+
     def snapshot(self) -> dict[str, str]:
         return {name: snapshot_hash(self.data[name].values()) for name in COLLECTIONS}
 
@@ -229,6 +295,7 @@ __all__ = [
     "CLAUSE_VERSIONS",
     "DOCUMENTS",
     "FETCH_LOG",
+    "DocumentFilter",
     "DuplicateKeyError",
     "MemoryStore",
     "Record",

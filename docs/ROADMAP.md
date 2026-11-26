@@ -15,7 +15,7 @@ follows the same routine:
 | 02 | M1 | API-only ingest + eCFR / Federal Register adapters + frozen ground truth | ✅ done |
 | 03 | M1 | XML extraction + paragraph-marker lexer + clause-tree parser | ✅ done |
 | 04 | M1 | Parser hardening + MongoDB schema + load the full corpus | ✅ done |
-| 05 | M1 | Read API + workbench scaffold + virtualized clause viewer | ☐ |
+| 05 | M1 | Read API + workbench scaffold + virtualized clause viewer | ✅ done |
 | 06 | M2 | Reference resolver + relation extraction + validity graph | ☐ |
 | 07 | M2 | As-of retrieval + read tools + clause alignment diff | ☐ |
 | 08 | M2 | Gold set + eval core + plain-RAG baseline measured | ☐ |
@@ -89,6 +89,14 @@ tests. Document and clause-tree viewer.
 
 **Done when.** Clause trees for every section version load and render. A 10,000-clause synthetic
 document scrolls with no long task over 50 ms (Playwright trace). Component tests pass.
+
+**Result (2026-11-25).** All 342 section versions with text render and reach their last clause
+through the virtual list (deep link: median 186 ms, p95 527 ms, max 3.9 s on a 4 GB laptop); the 15
+without text show why. The 10,000-clause scroll had no long task in the passing runs; the few
+failures on that laptop were whole-browser stalls under memory pressure (a 70 s freeze, an 11 s
+`evaluate`), not app work, so CI measures it too. Found and fixed on the way: per-row cache hashing,
+blocking range renders, a skeleton animation that repainted every frame, two anchoring bugs (a
+batch of rows above the viewport; the end of the list) and a request waterfall on deep links.
 
 ## Shift 06: Validity graph (M2)
 

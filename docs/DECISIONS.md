@@ -146,3 +146,17 @@ in CI they always run (`make test-mongo` locally).
 database unnoticed, and the idempotency claim is proven on the real thing on every push.
 **Cost.** A second implementation to maintain, kept deliberately small (no query language beyond
 field equality).
+
+### ADR-014: Workbench toolchain: pinned, dated dependencies and a generated API contract
+*Status: accepted (Shift 05)*
+
+**Decision.** The workbench uses React 19, React Router 8 (data mode), TanStack Query 5, Vite 8 and
+Vitest 5, with TypeScript pinned to **6.0**. Dependencies are added with
+`npm install --before=<date>`, so nothing published in the last two weeks is pulled in
+(`npm view` ignores `--before`; check publish times with `npm view <pkg> time`), and `npm ci`
+installs exactly the lockfile. The TypeScript types of the API (`web/src/api/schema.ts`) are
+generated from the FastAPI OpenAPI schema, and a backend test fails when they differ.
+**Why.** TypeScript 7 is the native compiler and ships no JavaScript API, which typescript-eslint
+(type-aware lint, `<6.1`) and Storybook's docgen need. A date cutoff is a cheap guard against a
+freshly compromised release. A generated contract cannot drift from the server.
+**Cost.** Upgrading TypeScript waits for the lint tooling. The cutoff date moves forward by hand.

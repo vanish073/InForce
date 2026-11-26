@@ -1,15 +1,15 @@
-.PHONY: help setup check lint format typecheck test test-mongo ingest parse load report \
-	ground-truth mongo-up mongo-down
+.PHONY: help setup check lint format typecheck test test-mongo ingest parse load report serve \
+	ground-truth mongo-up mongo-down web-setup web-check web-dev web-e2e web-e2e-corpus
 
 MONGO_TEST_URI ?= mongodb://localhost:27017/?replicaSet=rs0&directConnection=true
 
 help:            ## Show this help
-	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "} {printf "  %-12s %s\n", $$1, $$2}'
+	@grep -E '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "} {printf "  %-12s %s\n", $$1, $$2}'
 
 setup:           ## Install the backend toolchain and dependencies (needs uv)
 	cd backend && uv sync --all-groups
 
-check: lint typecheck test   ## Everything CI runs on the backend
+check: lint typecheck test web-check   ## Backend checks and the workbench's static checks and tests
 
 lint:            ## Ruff lint and format check
 	cd backend && uv run ruff check . && uv run ruff format --check .
@@ -37,6 +37,24 @@ load:            ## Parse the corpus and load it into MongoDB (idempotent; needs
 
 report:          ## Write the parse-quality report to eval/parse_quality/
 	cd backend && uv run inforce report --data-dir ../data --out ../eval/parse_quality
+
+serve:           ## Run the read API on :8000 over MongoDB (needs `make mongo-up` and `make load`)
+	cd backend && uv run inforce serve --port 8000
+
+web-setup:       ## Install the workbench's dependencies (locked)
+	cd web && npm ci
+
+web-check:       ## Workbench: TypeScript, ESLint, Vitest
+	cd web && npm run typecheck && npm run lint && npm test
+
+web-dev:         ## Workbench dev server on :5173 (proxies /api to `make serve`)
+	cd web && npm run dev
+
+web-e2e:         ## Workbench: build, Storybook, Playwright (mocked API, scroll budget, axe)
+	cd web && npm run build && npm run build-storybook && npx playwright test --project=mocked --project=storybook
+
+web-e2e-corpus:  ## Workbench against the real API: every section version renders (needs `make serve`)
+	cd web && npm run build && E2E_REAL_API=1 npx playwright test --project=corpus
 
 ground-truth:    ## Verify the frozen eCFR ground truth offline
 	cd backend && uv run inforce ground-truth verify --out ../eval/ground_truth

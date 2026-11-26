@@ -590,19 +590,40 @@ metrics are injection-follow rate (target 0) and unauthorised writes (must be 0)
 
 ### 16.1 API (FastAPI)
 
+Routes live under `/api` (the workbench's dev and preview servers proxy it). Every error has one
+shape, `{"error": {"code", "message"}}`, so a client acts on the code.
+
 ```
-GET  /documents?subject=&q=                  list
-GET  /documents/{id}/clauses?as_of=&known_at=&cursor=&limit=   paged, for the virtual viewer
-GET  /clauses/{id}                           one clause version, with interval and witness
-GET  /lineages/{id}/timeline                 versions and edges for the version timeline
-GET  /diff?left=&right=                      aligned diff (§10)
-POST /runs  {kind, input}                    start a run, returns run_id
-GET  /runs/{id}/events   (SSE)               replays stored events from Last-Event-ID, then tails live
-POST /runs/{id}/resume | /cancel
-GET  /proposals?status=pending               review queue
-POST /proposals/{id}/decision {approve|edit|reject, edited?}
-GET  /eval/reports/latest                    scoreboard
+GET  /api/health                                          counts; the store answers
+GET  /api/stats                                           document counts by source, kind, CFR part
+GET  /api/documents?source_kind=&kind=&part=&lineage_id=&q=&after=&limit=   list (id order)
+GET  /api/documents/{id}                                  one document, with its parse report
+GET  /api/documents/{id}/clauses?offset=&limit=           paged clause tree (pre-order)
+GET  /api/documents/{id}/clauses?path=a/1/ii              the window that starts at that clause
+GET  /api/clauses/{id}                                    one clause version
+                                                          (validity and witness from Shift 06)
+GET  /api/lineages/{id}/timeline                          versions and edges (Shift 07)
+GET  /api/diff?left=&right=                               aligned diff, §10 (Shift 07)
+POST /api/runs  {kind, input}                             start a run, returns run_id (Shift 12)
+GET  /api/runs/{id}/events   (SSE)                        replays from Last-Event-ID, then tails live
+POST /api/runs/{id}/resume | /cancel
+GET  /api/proposals?status=pending                        review queue
+POST /api/proposals/{id}/decision {approve|edit|reject, edited?}
+GET  /api/eval/reports/latest                             scoreboard
 ```
+
+* **Paging.** Documents page by id (`after` = the last id seen). Clauses page by `offset`: clause
+  rows carry a contiguous pre-order `order` (0..n-1), so `order >= offset` is a range on the
+  `(doc_id, order)` index, not a skip, and the virtual viewer can fetch any window directly
+  (`scrollToIndex`, citation jumps). `path` finds a clause's `order` on the `(doc_id, path)` index.
+* **Time filters are refused, not ignored, until validity exists.** `as_of` and `known_at` are
+  part of the clause route's contract, but clause validity is derived only from Shift 06. Until
+  then the route answers `400 AS_OF_NOT_AVAILABLE`: silently ignoring a time filter would serve
+  text without checking that it was in force (I1).
+* **Document ids contain `/`** (`ecfr:31/1010.230@2016-12-23`); the routes take them whole.
+* **One contract for both sides.** The response models (`api.models`, Pydantic) generate the
+  workbench's TypeScript types (`web/src/api/schema.ts`, `scripts/export_ts_types.py`); a test
+  fails when the committed file differs from the generated one.
 
 SSE is resumable: event ids are the run log's `seq`, so a reconnecting browser sends
 `Last-Event-ID` and loses nothing. The live tail uses a Mongo change stream.
@@ -620,6 +641,14 @@ SSE is resumable: event ids are the run log's `seq`, so a reconnecting browser s
   `ResizeObserver`, offsets in a Fenwick tree (O(log n) updates and prefix sums), binary search for
   the first visible row, overscan, scroll anchoring when rows above the viewport change height, and
   `scrollToIndex` for citation jumps. It must stay smooth on a 10,000-clause document.
+  As built (Shift 05): the layout is a pure `VirtualModel` (Fenwick tree, range search, scroll
+  targets, anchoring) tested against brute force, under a thin hook. A scroll re-renders only when
+  the set of rendered rows changes, and that render is a React transition, so it is time-sliced and
+  cannot block a frame. A batch of measurements is anchored on the layout *before* the batch
+  (judging row by row on a layout the batch is already moving misses rows); a reader scrolled to
+  the end stays at the end; the scroll content is resized before the scroll position moves, so the
+  browser never clamps it to the old height. The viewer fetches 200-clause pages for the rendered
+  window only, and a deep link (`?clause=a/1/ii`) jumps to any clause.
 * **Side-by-side diff.** Synchronised scrolling driven by **alignment anchors** (not pixel ratios),
   moved-clause connectors drawn in an SVG gutter, and a word-level diff inside modified clauses.
 * **Citation chips.** Hover or focus shows a clause preview as of the cursor date. Click jumps to the
@@ -630,7 +659,12 @@ SSE is resumable: event ids are the run log's `seq`, so a reconnecting browser s
   Storybook with the accessibility add-on.
 * **Quality gates in CI.** Vitest and Testing Library component tests, Playwright end-to-end tests
   against a seeded API, axe accessibility checks on every route, and a performance budget: initial
-  JS ≤ 180 KB gzipped, and no long task over 50 ms while scrolling the 10k-clause fixture.
+  JS ≤ 180 KB gzipped, and no long task over 50 ms while scrolling the 10k-clause fixture. The
+  scroll budget is measured in Chromium with the Long Tasks API (it reports exactly the tasks over
+  50 ms) while the page scrolls itself one step per animation frame, then jumps across the document
+  as a scrollbar drag would. A 3-second idle control runs first, and Long Animation Frame entries
+  attribute any slow frame to script, style and layout, or rendering, so a failure can be told
+  apart from a stalled machine.
 
 ## 17. Cost model
 

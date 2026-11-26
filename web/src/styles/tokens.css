@@ -1,0 +1,97 @@
+/* Design tokens. Components use only these variables, so a theme is a set of values here. */
+:root {
+  color-scheme: light;
+  --color-bg: #f7f7f5;
+  --color-surface: #ffffff;
+  --color-surface-raised: #f0f0ec;
+  --color-border: #d9d9d3;
+  --color-border-strong: #b5b5ad;
+  --color-text: #1c1c1a;
+  --color-text-muted: #5e5e57;
+  --color-accent: #1f5fae;
+  --color-accent-hover: #184c8b;
+  --color-accent-contrast: #ffffff;
+  --color-accent-soft: #e3edf9;
+  --color-warning-soft: #fbf0d4;
+  --color-warning-text: #6b4a00;
+  --color-danger-soft: #fbe3e1;
+  --color-danger-text: #8a1c12;
+  --color-success-soft: #e0f2e5;
+  --color-success-text: #1d5a2c;
+  --color-highlight: #fff3b0;
+  --color-focus: #2f7de1;
+
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+  --leading-tight: 1.25;
+  --leading-normal: 1.5;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-pill: 999px;
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.06), 0 1px 3px rgb(0 0 0 / 0.08);
+  --focus-ring: 0 0 0 2px var(--color-surface), 0 0 0 4px var(--color-focus);
+  --indent-step: 1.25rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --color-bg: #121211;
+    --color-surface: #1b1b19;
+    --color-surface-raised: #252522;
+    --color-border: #3a3a36;
+    --color-border-strong: #56564f;
+    --color-text: #ecece7;
+    --color-text-muted: #a8a89f;
+    --color-accent: #7fb0f0;
+    --color-accent-hover: #a3c7f5;
+    --color-accent-contrast: #0d1b2e;
+    --color-accent-soft: #1d2f47;
+    --color-warning-soft: #3d3014;
+    --color-warning-text: #f2d48a;
+    --color-danger-soft: #45201c;
+    --color-danger-text: #f5b1a9;
+    --color-success-soft: #1c3624;
+    --color-success-text: #a6dcb3;
+    --color-highlight: #4a4214;
+    --color-focus: #7fb0f0;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-bg: #121211;
+  --color-surface: #1b1b19;
+  --color-surface-raised: #252522;
+  --color-border: #3a3a36;
+  --color-border-strong: #56564f;
+  --color-text: #ecece7;
+  --color-text-muted: #a8a89f;
+  --color-accent: #7fb0f0;
+  --color-accent-hover: #a3c7f5;
+  --color-accent-contrast: #0d1b2e;
+  --color-accent-soft: #1d2f47;
+  --color-warning-soft: #3d3014;
+  --color-warning-text: #f2d48a;
+  --color-danger-soft: #45201c;
+  --color-danger-text: #f5b1a9;
+  --color-success-soft: #1c3624;
+  --color-success-text: #a6dcb3;
+  --color-highlight: #4a4214;
+  --color-focus: #7fb0f0;
+}

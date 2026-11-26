@@ -1,0 +1,13 @@
+/* The placeholder pulses its opacity: the compositor animates opacity without repainting. (An
+   animated background-position repaints every placeholder on the main thread on every frame,
+   which showed up as long rendering frames while scrolling to rows not yet loaded.) */
+.skeleton {
+  display: block;
+  border-radius: var(--radius-sm);
+  background: var(--color-border);
+  animation: pulse 1.6s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 0.9; }
+  50% { opacity: 0.4; }
+}

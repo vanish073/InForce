@@ -49,7 +49,7 @@ Built in 17 shifts. See the [roadmap](docs/ROADMAP.md).
 
 | Milestone | Scope | Status |
 |---|---|---|
-| M1 | API ingest, clause parser, MongoDB schema, the full Chapter X corpus rendered | in progress |
+| M1 | API ingest, clause parser, MongoDB schema, the full Chapter X corpus rendered | done (Shift 05) |
 | M2 | Validity graph, as-of retrieval, read tools, gold set, baseline measured | — |
 | M3 | Agent loop, durable runs, verifier, as-of questions | — |
 | M4 | Change runs, impact drafts, review queue, trace viewer | — |
@@ -69,8 +69,8 @@ is measured. It is generated from eval reports, never typed by hand.
 
 ## Developing
 
-Requirements: [uv](https://docs.astral.sh/uv/), Docker (for MongoDB), Node 20+
-(for the workbench, from Shift 05).
+Requirements: [uv](https://docs.astral.sh/uv/), Docker (for MongoDB), Node 22.22+ (for the
+workbench).
 
 ```bash
 make setup         # install the backend toolchain
@@ -82,13 +82,17 @@ make report        # write the parse-quality report to eval/parse_quality/
 make mongo-up      # MongoDB single-node replica set on localhost:27017
 make load          # load documents, clause trees and the fetch log into MongoDB (idempotent)
 make test-mongo    # the test suite including the MongoDB tests
+make serve         # the read API on :8000
+make web-setup     # install the workbench (locked)
+make web-dev       # the workbench on :5173, proxying /api to `make serve`
+make web-e2e       # build, Storybook, Playwright: viewer, scroll budget, axe on every route and story
 ```
 
 ## Repository layout
 
 ```
 backend/   Python package `inforce` (domain core, ingest, parser, graph, tools, agent, eval, API)
-web/       React + TypeScript workbench (from Shift 05)
+web/       React + TypeScript workbench: clause viewer, component library (Storybook)
 eval/      gold tasks, frozen ground truth, parse-quality report, committed baselines
 docs/      design, evaluation, decisions, sources, roadmap
 ```

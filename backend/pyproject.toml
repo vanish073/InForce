@@ -5,8 +5,10 @@ description = "An agent that tracks regulatory change, with tools that enforce t
 requires-python = ">=3.12"
 # The domain core is standard library only (ADR-005). Later shifts add runtime dependencies here.
 dependencies = [
+    "fastapi>=0.115",
     "httpx>=0.28",
     "pymongo>=4.10",
+    "uvicorn>=0.32",
 ]
 
 [project.scripts]
@@ -14,6 +16,7 @@ inforce = "inforce.cli:main"
 
 [dependency-groups]
 dev = [
+  "httpx2>=2.0",
   "hypothesis>=6.115",
   "mypy>=1.13",
   "pytest>=8.3",

@@ -1,0 +1,15 @@
+.page { display: grid; grid-template-rows: auto 1fr; height: 100%; min-height: 0; }
+.header { padding: var(--space-4); display: grid; gap: var(--space-2); border-bottom: 1px solid var(--color-border); }
+.crumbs { font-size: var(--text-sm); }
+.citation { font-family: var(--font-mono); font-size: var(--text-sm); color: var(--color-text-muted); margin: 0; }
+.title { font-size: var(--text-2xl); }
+.facts { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); margin: 0; font-size: var(--text-sm); }
+.facts div { display: flex; gap: var(--space-1); }
+.facts dt { color: var(--color-text-muted); }
+.facts dd { margin: 0; font-weight: 600; }
+.chips { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+.notice { margin: 0; padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); background: var(--color-warning-soft); color: var(--color-warning-text); font-size: var(--text-sm); }
+.anomalies { font-size: var(--text-sm); }
+.anomalies ul { margin: var(--space-2) 0 0; padding-left: var(--space-5); }
+.anomalies code { font-family: var(--font-mono); }
+.body { min-height: 0; }

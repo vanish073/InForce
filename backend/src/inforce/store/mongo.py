@@ -11,6 +11,7 @@ load converges, because every write is idempotent and the clause set is recomput
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterable, Mapping, Sequence
 from typing import Any
 
@@ -18,7 +19,13 @@ from pymongo import ASCENDING, DESCENDING, MongoClient, UpdateOne
 from pymongo.database import Database
 from pymongo.errors import BulkWriteError, PyMongoError
 
-from inforce.store.base import DuplicateKeyError, Record, WriteStats, snapshot_hash
+from inforce.store.base import (
+    DocumentFilter,
+    DuplicateKeyError,
+    Record,
+    WriteStats,
+    snapshot_hash,
+)
 from inforce.store.schema import CLAUSE_VERSIONS, COLLECTIONS, DOCUMENTS, INDEXES
 
 DEFAULT_URI = "mongodb://localhost:27017/inforce?replicaSet=rs0&directConnection=true"
@@ -51,6 +58,21 @@ def _update(row: Mapping[str, Any], on_insert: Mapping[str, Any] | None) -> Upda
     if insert_only:
         update["$setOnInsert"] = insert_only
     return UpdateOne({"_id": row["_id"]}, update, upsert=True)
+
+
+def _document_query(where: DocumentFilter) -> dict[str, Any]:
+    """The MongoDB query for ``where``; same meaning as ``DocumentFilter.matches``."""
+    query: dict[str, Any] = {}
+    for field in ("source_kind", "kind", "lineage_id"):
+        value = getattr(where, field)
+        if value is not None:
+            query[field] = value
+    if where.part is not None:
+        query["cfr_refs.part"] = where.part
+    if where.q:
+        pattern = {"$regex": re.escape(where.q), "$options": "i"}
+        query["$or"] = [{"_id": pattern}, {"citation": pattern}, {"title": pattern}]
+    return query
 
 
 class MongoStore:
@@ -134,6 +156,26 @@ class MongoStore:
             name: snapshot_hash(self.db[name].find({}).sort("_id", ASCENDING))
             for name in COLLECTIONS
         }
+
+    def search_documents(
+        self, where: DocumentFilter, *, after: str | None, limit: int
+    ) -> list[Record]:
+        query = _document_query(where)
+        if after is not None:
+            query = {"$and": [query, {"_id": {"$gt": after}}]}
+        cursor = self.db[DOCUMENTS].find(query).sort("_id", ASCENDING).limit(limit)
+        return list(cursor)
+
+    def count_documents(self, where: DocumentFilter) -> int:
+        return self.db[DOCUMENTS].count_documents(_document_query(where))
+
+    def clause_page(self, doc_id: str, *, offset: int, limit: int) -> list[Record]:
+        query = {"doc_id": doc_id, "order": {"$gte": offset}}
+        cursor = self.db[CLAUSE_VERSIONS].find(query).sort("order", ASCENDING).limit(limit)
+        return list(cursor)  # served by the (doc_id, order) index: no skip
+
+    def count_clauses(self, doc_id: str) -> int:
+        return self.db[CLAUSE_VERSIONS].count_documents({"doc_id": doc_id})
 
     def index_names(self, collection: str) -> set[str]:
         return set(self.db[collection].index_information())

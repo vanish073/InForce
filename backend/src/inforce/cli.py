@@ -1,9 +1,10 @@
-"""``inforce`` command line: ``ingest | parse | load | report`` and ground-truth management.
+"""``inforce`` command line: ``ingest | parse | load | report | serve`` and the ground truth.
 
 * ``ingest``: fetch the corpus into the data dir (API only, cached).
 * ``parse``: parse every stored text and check it (no database needed); ``--show`` prints trees.
 * ``load``: parse and write documents, clauses and the fetch log to MongoDB (idempotent).
 * ``report``: write the parse-quality report (DESIGN §7.3) as JSON and Markdown.
+* ``serve``: run the read API for the workbench (DESIGN §16.1).
 """
 
 from __future__ import annotations
@@ -233,6 +234,22 @@ def _cmd_load(args: argparse.Namespace) -> int:
     return 0 if report.ok else 1
 
 
+def _cmd_serve(args: argparse.Namespace) -> int:
+    import uvicorn
+
+    from inforce.api.app import create_app
+
+    uri = args.mongodb_uri or os.environ.get("MONGODB_URI") or mongo.DEFAULT_URI
+    try:
+        store = mongo.connect(uri)
+    except mongo.StoreUnavailableError as error:
+        print(f"error: {error}\nStart it with `make mongo-up`.", file=sys.stderr)
+        return 2
+    app = create_app(store, on_shutdown=store.close)
+    uvicorn.run(app, host=args.host, port=args.port, log_level="info")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="inforce")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -254,6 +271,12 @@ def build_parser() -> argparse.ArgumentParser:
     load.add_argument("--doc", action="append", help="only this document id (repeatable)")
     load.add_argument("--mongodb-uri", help="default: $MONGODB_URI or the local replica set")
     load.set_defaults(handler=_cmd_load)
+
+    serve = commands.add_parser("serve", help="run the read API (FastAPI) over MongoDB")
+    serve.add_argument("--mongodb-uri", help="default: $MONGODB_URI or the local replica set")
+    serve.add_argument("--host", default="127.0.0.1")
+    serve.add_argument("--port", type=int, default=8000)
+    serve.set_defaults(handler=_cmd_serve)
 
     report = commands.add_parser("report", help="write the parse-quality report")
     report.add_argument("--data-dir", help="default: $INFORCE_DATA_DIR or ./data")
