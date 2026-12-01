@@ -26,12 +26,18 @@ COPY backend/pyproject.toml backend/uv.lock ./
 RUN uv sync --locked --no-dev --no-install-project
 COPY backend/src ./src
 RUN uv sync --locked --no-dev
+# The query encoder (BAAI/bge-small-en-v1.5, ONNX) is part of the image: the container never
+# downloads at runtime, and a cold start does not wait for the network (DESIGN §9).
+ENV INFORCE_MODEL_CACHE=/app/models
+RUN /app/.venv/bin/python -c "from inforce.retrieval.embed import FastEmbedder; FastEmbedder()"
 COPY --from=web /web/dist ./static
 
-RUN useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin inforce
+RUN useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin inforce \
+    && chown -R inforce /app/models
 USER inforce
 ENV PATH="/app/.venv/bin:$PATH" \
     INFORCE_STATIC_DIR=/app/static \
+    HF_HUB_OFFLINE=1 \
     PORT=8000
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \

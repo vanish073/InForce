@@ -50,7 +50,7 @@ Built in 17 shifts. See the [roadmap](docs/ROADMAP.md).
 | Milestone | Scope | Status |
 |---|---|---|
 | M1 | API ingest, clause parser, MongoDB schema, the full Chapter X corpus rendered | done (Shift 05) |
-| M2 | Validity graph, as-of retrieval, read tools, gold set, baseline measured | validity graph done (Shift 06) |
+| M2 | Validity graph, as-of retrieval, read tools, gold set, baseline measured | validity graph, retrieval and read tools done (Shifts 06–07) |
 | M3 | Agent loop, durable runs, verifier, as-of questions | — |
 | M4 | Change runs, impact drafts, review queue, trace viewer | — |
 | M5 | Replay benchmark, CI gate, MCP server | — |
@@ -80,6 +80,8 @@ make ground-truth  # verify the frozen eCFR ground truth offline
 make parse         # parse every stored text and check that no character is lost
 make report        # write the parse-quality report to eval/parse_quality/
 make graph         # derive which text was in force when, check it against eCFR (eval/validity/)
+make graph-load    # the same, and write the derived versions and edges to MongoDB
+make embed         # embed the derived clauses for search (offline, once; a cache)
 make mongo-up      # MongoDB single-node replica set on localhost:27017
 make load          # load documents, clause trees and the fetch log into MongoDB (idempotent)
 make test-mongo    # the test suite including the MongoDB tests

@@ -157,7 +157,7 @@ All ids are deterministic, so a re-run produces the same ids and the pipeline st
 |---|---|---|
 | `fetch_log` | `_id` = `h(url, started_at, attempt)`, `url`, `attempt`, `started_at`, `status`, `sha256` and `bytes` (a response) or `error` (a network failure) | One row per fetch attempt, mirrored from the catalog by `inforce load`. Raw bytes live on disk at `data/raw/ab/abcdef…` (content-addressed); validators (`etag`, `last_modified`) live in the catalog's HTTP cache. |
 | `documents` | `_id` (e.g. `ecfr:31/1010.230@2016-12-23`, `fr:2025-05199`), `source_kind` (ecfr_section_version, fr_document), `citation` (`31 CFR 1010.230`, `90 FR 13688`), `title`, `kind`, `published_on`, `effective_from`, `effective_basis`, `cfr_refs`[{title, part, section?}], `source`{url, sha256, content_type}, `lineage_id`, `version_label`, `ecfr`{part, subpart, version_date, issue_dates, substantive, removed, reserved_range, heading} or `fr`{document_number, type, action, effective_on, correction_of, cfr_references, dates_statement, action_statement, rin, regtext_parts, amendatory_instructions, quoted_sections, first_page, last_page}, `parse`{status, error, placeholder, text_sha, text_preserved, quality, anomalies} | `kind` ∈ section, rule, interim_final_rule, proposed_rule, order, correction, notice (`domain.DocKind`). `effective_basis` records *how* we know the effective date: here `ecfr_version_date` or `fr_effective_on` (the API field); the derivation's own date for each rule, read from its DATES statement first (`stated`, `immediate`, then `fr_effective_on`, `defaulted`), is on its edges (`graph.dates`, Shift 06). `published_on` is the first eCFR issue date of a section version (knowledge time), or the Federal Register publication date. `lineage_id` groups the versions of one section (`ecfr:31/1010.230`). `parse.status` ∈ parsed, no_text (reserved ranges, a removed section, documents without XML), failed. |
-| `clause_versions` | `_id` = `h(doc_id, path, text_sha)`, `doc_id`, `lineage_id`, `path` (`b/1`, `a/2/ii/A/1`, `supplementary/regtext-2/sec-1010.380/a/1/i`; `""` is the document itself), `kind`, `marker`, `heading`, `level`, `ordinal`, `text`, `text_sha`, `parent_id`, `order`, `depth`, `span`{char_start, char_end}, `attrs` (table rows, page, `elided`, …), `validity`[{recorded_at, valid{from, until} or null, witness[edge ids]}], `first_recorded_at` (= `validity[0].recorded_at`, kept for indexing) | One row per *version* of a clause, for every node of every tree (sections and Federal Register documents alike). `lineage_id` is stable across versions: provisionally `h(document lineage, path)`, which is right for every clause that keeps its path; Shift 07's alignment diff reassigns it for renumbered or moved clauses. `validity` is the bitemporal timeline (I7, ADR-002, `domain.timeline`): each revision says what we believed about the interval from `recorded_at` on, and `valid: null` records "known never to have been in force". On these source rows it stays empty: the derivation materialises it on `derived_clauses` and `section_versions`, and can always rebuild it from the edges (ADR-017). |
+| `clause_versions` | `_id` = `h(doc_id, path, text_sha)`, `doc_id`, `lineage_id`, `path` (`b/1`, `a/2/ii/A/1`, `supplementary/regtext-2/sec-1010.380/a/1/i`; `""` is the document itself), `kind`, `marker`, `heading`, `level`, `ordinal`, `text`, `text_sha`, `parent_id`, `order`, `depth`, `span`{char_start, char_end}, `attrs` (table rows, page, `elided`, …), `validity`[{recorded_at, valid{from, until} or null, witness[edge ids]}], `first_recorded_at` (= `validity[0].recorded_at`, kept for indexing) | One row per *version* of a clause, for every node of every tree (sections and Federal Register documents alike). `lineage_id` is stable across versions: provisionally `h(document lineage, path)`, which is right for every clause that keeps its path; The true lineage through renumbering and moves is on the derived rows, from the derivation's edges (ADR-017); the alignment diff (§10) checks it. `validity` is the bitemporal timeline (I7, ADR-002, `domain.timeline`): each revision says what we believed about the interval from `recorded_at` on, and `valid: null` records "known never to have been in force". On these source rows it stays empty: the derivation materialises it on `derived_clauses` and `section_versions`, and can always rebuild it from the edges (ADR-017). |
 | `edges` | `_id`, `type`, `src`{doc_id, path?}, `dst`{doc_id, path?}, `effective_on`, `evidence`{quote}, `extractor` (`rule:amendatory_instruction`, `rule:dates_statement`, `llm:<model>`, `human:<id>`), `confidence`, `status`, `recorded_at`, `decided_by`; for an amendment also `action`, `pairs`, `edit`, `effective_basis`, `effective_flags` | The validity graph. `status` ∈ asserted (high-precision rule), proposed (agent), approved, rejected. Only asserted and approved edges feed the derivation. `src` is the instruction (`fr:2025-05199#supplementary/regtext-2/amdpar-4`), `dst` the section lineage and path it acts on (`ecfr:31/1010.380#a/1/iv`); a `DELAYS` edge goes document to document. |
 | `section_versions` | `_id` = `derived:31/<section>@<start>~<content hash>`, `section`, `lineage_id`, `start`, `heading`, `clause_ids` (document order), `validity`[{recorded_at, valid{from, until} or null, witness[edge ids]}], `first_recorded_at` | A section as the derivation says it reads over an interval (§8.5). Written by `inforce graph`. |
 | `derived_clauses` | `_id` = `h(section, lineage, path, kind, marker, heading, text_sha, run)`, `section`, `section_lineage_id`, `lineage_id`, `path`, `kind`, `marker`, `heading`, `level`, `text`, `text_sha`, `source` (the clause version or edit its text came from), `validity`, `first_recorded_at` | A clause version in force: one clause at one path with one text, over the run of section versions it appears in unchanged. This is the text the read tools serve (Shift 07); `clause_versions` keep the sources (ADR-017). |
@@ -454,6 +454,20 @@ grammar reports unparsed, or a day after eCFR's history ends); an unexplained on
   window, their successors (ids only, never text), and whether a referenced section or rule exists
   in the corpus at all.
 
+**As built (Shift 07).** `retrieval.corpus` holds the derived clause and section versions
+(ADR-017) with their timelines; `mask(as_of, known_at)` uses the revision in effect at `known_at`,
+so a clause learned later does not exist. BM25 computes its statistics over the mask too, so text
+outside it has no influence on the ranking. A clause with no text of its own (an image, a paragraph
+that only holds subparagraphs) is never a hit. A clause is embedded as its citation, heading and
+text (`§ 1010.380(a)(1)(i) Any entity ...`); `inforce embed` computes the corpus vectors offline,
+in batches of 8 on every core (3,452 clauses in under four minutes at 600 MB on a 4 GB laptop),
+and stores them in `embeddings` as base64 float32. The serving process loads them and the query
+encoder only (one thread; the model is baked into the image). A vector neighbour counts as a
+match from cosine 0.62: on the corpus, unrelated queries ("zebra quantum violin recipe", "the
+weather in Paris") stay below 0.55 and related ones reach 0.7 to 0.85. Each ranker passes its
+top 50 matches to RRF. The serving process peaks at 326 MB on today's corpus and stays under its
+450 MB budget at 10,000 clause versions with the encoder, the indexes and a diff (test).
+
 ## 10. Clause diff after renumbering
 
 When a new version inserts a paragraph, every later number shifts, so aligning by number is wrong.
@@ -475,6 +489,17 @@ We align by content:
 
 Every step fits on a whiteboard, and the matching is what assigns `lineage_id`, which carries a
 clause's identity across versions.
+
+**As built (Shift 07).** `diff.align`. The exact pass anchors only texts found exactly once on each
+side: repeated texts (`""`, `[Reserved]`, "A complete current address consisting of:") are
+placed by the scoring, where parent and position tell them apart. MinHash uses 64 permutations in
+16 bands of 4 over word 5-shingles, plus every pair at the same path; versions with at most 10,000
+pairs compare every pair. τ = 0.5. The assignment is the Hungarian method with potentials in NumPy
+(`diff.assign`, checked against SciPy and brute force). An unmatched new clause whose words are 90%
+contained, in order, in a matched old one is **split** from it; the reverse is a **merge**. Lineage
+itself comes from the derivation's edges (§8.5), which tell a redesignation from a look-alike text;
+a test checks that alignment by content alone finds every clause that went on unchanged across
+§ 1010.380's real versions. Source rows keep their provisional lineage (ADR-017).
 
 ## 11. Tools: the agent's only way to touch the rules
 
@@ -524,6 +549,29 @@ code, a reason and a next step:
 | `UNKNOWN_REFERENCE` | the referenced section or rule is not in the corpus | `resolve_reference` candidates, or hand off |
 | `AMBIGUOUS_REFERENCE` | several documents fit | candidates with scores |
 | `INVALID_ARGUMENT` | the input failed schema validation | the exact field and the reason |
+
+### 11.4 As built (Shift 07)
+
+`tools.read` implements the six read tools over the derived rows; `tools.models` holds their
+strict input and output models; `call` validates a raw payload and returns the envelope. The HTTP
+API exposes each as `POST /api/tools/<name>` with `known_at` as a query parameter (§16.1).
+Decisions:
+
+* **`known_at` is context, never an input.** The run (or the HTTP caller) sets it; everything
+  recorded after it does not exist for the tools, including documents for `resolve_reference` and
+  edges for `history`.
+* **`search` filters by `sections`**, not `doc_kinds` or `entity_types`: it searches the text in
+  force, which is regulation text only. Federal Register documents are found with
+  `resolve_reference` and appear in `history` as edges. Entity types wait for a classifier.
+* **Errors.** A clause known never to have been in force is `WITHDRAWN_AS_OF` (with the reason) and
+  its successors; a section or paragraph that exists at other times is `NOT_YET_EFFECTIVE` or
+  `WITHDRAWN_AS_OF`; one that exists at no time known is `UNKNOWN_REFERENCE`, with
+  `resolve_reference` candidates for an unknown section. No error carries text.
+* **Paging.** `outline` (200 entries) and `diff` (100 operations) return `truncated` and
+  `next_cursor`. A `search` snippet is the first 300 characters, with `truncated`.
+* **The window is checked at every exit**, not only by the mask: `search`, `fetch_clause` and
+  `outline` raise rather than return a clause outside it. A property test drives random tools,
+  dates and knowledge times over real text and checks every clause returned.
 
 ## 12. The agent loop
 
@@ -682,10 +730,10 @@ GET  /api/documents?source_kind=&kind=&part=&lineage_id=&q=&after=&limit=   list
 GET  /api/documents/{id}                                  one document, with its parse report
 GET  /api/documents/{id}/clauses?offset=&limit=           paged clause tree (pre-order)
 GET  /api/documents/{id}/clauses?path=a/1/ii              the window that starts at that clause
-GET  /api/clauses/{id}                                    one clause version
-                                                          (derived validity and witness, Shift 07)
-GET  /api/lineages/{id}/timeline                          versions and edges (Shift 07)
-GET  /api/diff?left=&right=                               aligned diff, §10 (Shift 07)
+GET  /api/clauses/{id}                                    one source clause version
+POST /api/tools/search | fetch_clause | outline           the read tools of §11 over the derived rows
+     /api/tools/resolve_reference | history | diff        (body: the tool input; ?known_at=, default
+                                                          today); answers {tool, data | error}
 POST /api/runs  {kind, input}                             start a run, returns run_id (Shift 12)
 GET  /api/runs/{id}/events   (SSE)                        replays from Last-Event-ID, then tails live
 POST /api/runs/{id}/resume | /cancel
@@ -698,11 +746,12 @@ GET  /api/eval/reports/latest                             scoreboard
   rows carry a contiguous pre-order `order` (0..n-1), so `order >= offset` is a range on the
   `(doc_id, order)` index, not a skip, and the virtual viewer can fetch any window directly
   (`scrollToIndex`, citation jumps). `path` finds a clause's `order` on the `(doc_id, path)` index.
-* **Time filters are refused, not ignored, until validity is served.** `as_of` and `known_at` are
-  part of the clause route's contract. Validity is derived from Shift 06 (on the derived rows,
-  ADR-017), and the routes serve it from Shift 07. Until then the route answers
-  `400 AS_OF_NOT_AVAILABLE`: silently ignoring a time filter would serve text without checking
-  that it was in force (I1).
+* **Time lives in the tool routes.** Source documents have no validity of their own (ADR-017), so
+  their clause route answers `400 AS_OF_NOT_AVAILABLE` to `as_of` or `known_at` rather than
+  ignore a time filter (I1). Text by date comes from `/api/tools/*` over the derived rows: a tool's
+  own error (`NO_MATCH`, `WITHDRAWN_AS_OF`, ...) comes back in its envelope with status 200; a
+  body the schema rejects is a 422 like any route. The tools load the derived rows once at
+  startup: restart the server after `inforce graph --load` or `inforce embed`.
 * **Document ids contain `/`** (`ecfr:31/1010.230@2016-12-23`); the routes take them whole.
 * **One contract for both sides.** The response models (`api.models`, Pydantic) generate the
   workbench's TypeScript types (`web/src/api/schema.ts`, `scripts/export_ts_types.py`); a test
@@ -781,7 +830,7 @@ cascade, we first measure Opus at lower effort, and record the measurement.
 | Database | MongoDB 8 (single-node replica set) | Spec; change streams for SSE; transactions for approval |
 | Vectors | `fastembed` (ONNX) + exact NumPy index | Light enough for a 4 GB laptop; exact and deterministic; filter before ranking |
 | XML | standard library `xml.etree` (no network entity resolution) | eCFR and Federal Register XML are well formed; no third-party parser needed |
-| Diff | `rapidfuzz`, `scipy.optimize.linear_sum_assignment` | Fast similarity; Hungarian matching |
+| Diff | `rapidfuzz`; the Hungarian method in NumPy (`diff.assign`) | Fast similarity; Hungarian matching. SciPy's `linear_sum_assignment` would cost the server 48 MB of its 512 to import, so it is only the tests' oracle |
 | LLM | Provider-neutral gateway (ADR-016): Anthropic Python SDK (`claude-opus-5-5`, `claude-haiku-5-5`), an OpenAI-compatible adapter for free-tier providers, and replay | Full features on the Anthropic route; $0 options for the public demo |
 | Tests | pytest, Hypothesis | Property tests for intervals, derivation, retrieval invariants |
 | Frontend | React, TypeScript, Vite, TanStack Query, React Router | Spec |

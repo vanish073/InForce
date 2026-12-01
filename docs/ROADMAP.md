@@ -17,7 +17,7 @@ follows the same routine:
 | 04 | M1 | Parser hardening + MongoDB schema + load the full corpus | ✅ done |
 | 05 | M1 | Read API + workbench scaffold + virtualized clause viewer | ✅ done |
 | 06 | M2 | Reference resolver + relation extraction + validity graph | ✅ done |
-| 07 | M2 | As-of retrieval + read tools + clause alignment diff | ☐ |
+| 07 | M2 | As-of retrieval + read tools + clause alignment diff | ✅ done |
 | 08 | M2 | Gold set + eval core + plain-RAG baseline measured | ☐ |
 | 09 | M3 | LLM gateway (routing, caching, cost ledger, cassettes) + agent loop | ☐ |
 | 10 | M3 | Durable run log + resume + context segments + injection canaries | ☐ |
@@ -140,6 +140,20 @@ diff (exact pass, MinHash blocking, Hungarian assignment, LIS move detection).
 interval. Error codes tell "no match at all" apart from "matches only outside the window". Diff
 tests cover insertion with renumbering, true moves, and split or merged paragraphs. The
 serving process with its indexes loaded stays under the memory budget (test).
+
+**Result (2026-12-01).** The six read tools work over the derived rows (ADR-017), in process and as
+`POST /api/tools/*`, with `known_at` from the context. A property test (400 random tools, dates
+and knowledge times over § 1010.380's real versions) finds no clause returned outside its
+interval, and every tool checks the window again before it returns. `NO_MATCH` and
+`NO_MATCH_IN_FORCE` (with successor ids) are different errors, tested. The diff tests cover an
+insertion that renumbers, a true move, a split, a merge and a 151-paragraph version through
+MinHash blocking; by content alone the alignment finds every clause that went on unchanged across
+§ 1010.380's real versions. The serving process peaks at 326 MB on today's corpus and at 405 MB
+with 10,000 clause versions (budget 450, container 512; test). Found on the way: SciPy cost 48 MB
+to import for one function (replaced by a NumPy Hungarian, with SciPy kept as the tests' oracle);
+fastembed's default batches took 1.6 GB to embed the corpus (batches of 8: 600 MB, under four
+minutes); clauses with no text ranked first on their citation alone; and the exact pass paired
+repeated texts like "[Reserved]" across the section.
 
 ## Shift 08: Gold set and baseline (**M2 complete**)
 

@@ -16,7 +16,9 @@ EDGES = "edges"
 SECTION_VERSIONS = "section_versions"
 DERIVED_CLAUSES = "derived_clauses"
 DERIVED = (EDGES, SECTION_VERSIONS, DERIVED_CLAUSES)
-COLLECTIONS = (DOCUMENTS, CLAUSE_VERSIONS, FETCH_LOG, *DERIVED)
+# Written by ``inforce embed`` (Shift 07): a cache, keyed by model and text, never rewritten.
+EMBEDDINGS = "embeddings"
+COLLECTIONS = (DOCUMENTS, CLAUSE_VERSIONS, FETCH_LOG, *DERIVED, EMBEDDINGS)
 
 
 @dataclass(frozen=True, slots=True)
@@ -63,6 +65,7 @@ INDEXES: dict[str, tuple[Index, ...]] = {
         Index("section_start", (("section", 1), ("start", 1))),
         Index("first_recorded_at", (("first_recorded_at", 1),)),
     ),
+    EMBEDDINGS: (Index("model", (("model", 1),)),),
     DERIVED_CLAUSES: (
         Index("lineage", (("lineage_id", 1),)),  # a clause's history
         Index("section_path", (("section", 1), ("path", 1))),

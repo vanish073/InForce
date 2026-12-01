@@ -8,9 +8,12 @@ from pathlib import Path
 import pytest
 
 from inforce import cli
+from inforce.graph.materialize import write_rows
+from inforce.retrieval.search import Retriever
 from inforce.store import mongo
 from inforce.store.base import MemoryStore
-from inforce.store.schema import DOCUMENTS, EDGES, SECTION_VERSIONS
+from inforce.store.schema import DOCUMENTS, EDGES, EMBEDDINGS, SECTION_VERSIONS
+from tests import real_corpus
 
 
 def test_parse_checks_every_text(fixture_corpus: Path, capsys: pytest.CaptureFixture[str]) -> None:
@@ -140,6 +143,22 @@ def test_graph_writes_its_report_and_loads_idempotently(
     assert store.snapshot() == snapshot  # a second load changes nothing
 
 
+def test_embed_fills_the_cache_once(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    store = _ClosableMemoryStore()
+    write_rows(store, real_corpus.materialized())
+    monkeypatch.setattr(mongo, "connect", lambda uri, **_: store)
+    assert cli.main(["embed", "--embedder", "hash"]) == 0
+    first = capsys.readouterr().out
+    assert "model:          test/hash-384" in first
+    distinct = len(set(Retriever(real_corpus.corpus()).inputs()))
+    assert store.count(EMBEDDINGS) == distinct
+    assert cli.main(["embed", "--embedder", "hash"]) == 0
+    assert "0 inserted, 0 updated" in capsys.readouterr().out  # a cache: nothing twice
+    assert cli.main(["embed", "--embedder", "none"]) == 2
+
+
 def test_serve_reads_its_port_and_build_from_the_environment(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -150,6 +169,7 @@ def test_serve_reads_its_port_and_build_from_the_environment(
     monkeypatch.setattr(mongo, "connect", lambda uri, **_: _ClosableMemoryStore())
     monkeypatch.setattr(uvicorn, "run", lambda app, **options: seen.update(app=app, **options))
     monkeypatch.setenv("PORT", "10000")
+    monkeypatch.setenv("INFORCE_EMBEDDER", "none")  # no model load in a unit test
     monkeypatch.setenv("INFORCE_STATIC_DIR", str(tmp_path))
     code = cli.main(["serve", "--host", "0.0.0.0", "--forwarded-allow-ips", "*"])
     assert code == 0

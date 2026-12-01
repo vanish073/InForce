@@ -11,8 +11,8 @@ rows: the derivation writes the in-force text with its timeline to ``derived_cla
 ``section_versions`` (``graph.materialize``, ADR-017).
 
 ``lineage_id`` of a clause is provisional: the document lineage plus the clause path, which is
-right for every clause that keeps its path between versions. Shift 07's alignment diff reassigns
-it for clauses that were renumbered or moved.
+right for every clause that keeps its path between versions. The true lineage, through
+renumbering and moves, is on the derived rows, from the derivation's edges (ADR-017).
 """
 
 from __future__ import annotations

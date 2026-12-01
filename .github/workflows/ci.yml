@@ -36,6 +36,12 @@ jobs:
         run: uv python install 3.12
       - name: Install dependencies (locked)
         run: uv sync --locked --all-groups
+      # The memory-budget test loads the real query encoder (about 65 MB, downloaded once).
+      - name: Cache the query encoder
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/inforce/fastembed
+          key: fastembed-bge-small-en-v1.5
       - name: Ruff lint
         run: uv run ruff check .
       - name: Ruff format

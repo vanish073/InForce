@@ -1,4 +1,4 @@
-"""``inforce`` command line: ``ingest | parse | load | graph | report | serve``, ground truth.
+"""``inforce`` command line: ``ingest | parse | load | graph | embed | report | serve``.
 
 * ``ingest``: fetch the corpus into the data dir (API only, cached).
 * ``parse``: parse every stored text and check it (no database needed); ``--show`` prints trees.
@@ -26,8 +26,12 @@ from inforce.ingest.store import Catalog, RawStore
 from inforce.parse import quality
 from inforce.parse.document import ParsedDocument
 from inforce.parse.run import parse_catalog
+from inforce.retrieval.corpus import Corpus
+from inforce.retrieval.embed import Embedder, FastEmbedder, HashEmbedder, embedding_rows
+from inforce.retrieval.search import Retriever
 from inforce.store import mongo
 from inforce.store.load import load_corpus
+from inforce.store.schema import DERIVED_CLAUSES, EMBEDDINGS, SECTION_VERSIONS
 
 
 def _data_dir(value: str | None) -> Path:
@@ -278,6 +282,46 @@ def _cmd_graph(args: argparse.Namespace) -> int:
     return 0 if built["passed"] else 1
 
 
+EMBEDDERS = ("fastembed", "hash", "none")
+
+
+def _embedder(name: str | None, *, threads: int | None) -> Embedder | None:
+    """``fastembed`` (the real model), ``hash`` (deterministic, for tests) or ``none``."""
+    choice = name or os.environ.get("INFORCE_EMBEDDER") or "fastembed"
+    if choice not in EMBEDDERS:
+        raise SystemExit(f"error: unknown embedder {choice!r} (one of {', '.join(EMBEDDERS)})")
+    if choice == "none":
+        return None
+    if choice == "hash":
+        return HashEmbedder()
+    return FastEmbedder(threads=threads)
+
+
+def _cmd_embed(args: argparse.Namespace) -> int:
+    uri = args.mongodb_uri or os.environ.get("MONGODB_URI") or mongo.DEFAULT_URI
+    embedder = _embedder(args.embedder, threads=None)  # offline: every core
+    if embedder is None:
+        print("error: embed needs an embedder", file=sys.stderr)
+        return 2
+    try:
+        store = mongo.connect(uri)
+    except mongo.StoreUnavailableError as error:
+        print(f"error: {error}\nStart it with `make mongo-up`.", file=sys.stderr)
+        return 2
+    with store:
+        store.ensure_indexes()
+        derived = Corpus.from_rows(
+            store.find(DERIVED_CLAUSES, {}), store.find(SECTION_VERSIONS, {})
+        )
+        inputs = Retriever(derived).inputs()
+        rows = embedding_rows(embedder, inputs, store.ids(EMBEDDINGS))
+        stats = store.upsert(EMBEDDINGS, rows)
+    print(f"model:          {embedder.model}")
+    print(f"clause versions: {len(inputs)} ({len(set(inputs))} distinct texts)")
+    print(f"embeddings:     {stats}")
+    return 0
+
+
 def _cmd_serve(args: argparse.Namespace) -> int:
     import uvicorn
 
@@ -291,7 +335,13 @@ def _cmd_serve(args: argparse.Namespace) -> int:
     except mongo.StoreUnavailableError as error:
         print(f"error: {error}", file=sys.stderr)  # the URI in it is redacted
         return 2
-    app = create_app(store, static_dir=Path(static) if static else None, on_shutdown=store.close)
+    embedder = _embedder(args.embedder, threads=1)  # one query at a time: least memory
+    app = create_app(
+        store,
+        static_dir=Path(static) if static else None,
+        on_shutdown=store.close,
+        embedder=embedder,
+    )
     # Behind a host's proxy (Render, Docker), trust its X-Forwarded-* headers for scheme and
     # client address; nothing in the app makes security decisions from them.
     uvicorn.run(
@@ -335,7 +385,17 @@ def build_parser() -> argparse.ArgumentParser:
     serve.add_argument(
         "--forwarded-allow-ips", default="127.0.0.1", help="proxies to trust; '*' in a container"
     )
+    serve.add_argument(
+        "--embedder",
+        choices=EMBEDDERS,
+        help="query encoder (default: $INFORCE_EMBEDDER or fastembed)",
+    )
     serve.set_defaults(handler=_cmd_serve)
+
+    embed = commands.add_parser("embed", help="embed the derived clauses into MongoDB (a cache)")
+    embed.add_argument("--mongodb-uri", help="default: $MONGODB_URI or the local replica set")
+    embed.add_argument("--embedder", choices=EMBEDDERS, help="default: fastembed")
+    embed.set_defaults(handler=_cmd_embed)
 
     graph = commands.add_parser("graph", help="derive validity, check it against eCFR, report")
     graph.add_argument("--data-dir", help="default: $INFORCE_DATA_DIR or ./data")

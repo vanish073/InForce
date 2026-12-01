@@ -43,10 +43,13 @@ make setup                 # backend toolchain
 make ingest                # fetch the corpus into ./data (about 15 minutes the first time)
 MONGODB_URI='mongodb+srv://inforce-loader:<password>@<cluster-host>/inforce?retryWrites=true&w=majority' make load
 MONGODB_URI='mongodb+srv://inforce-loader:<password>@<cluster-host>/inforce?retryWrites=true&w=majority' make graph-load
+MONGODB_URI='mongodb+srv://inforce-loader:<password>@<cluster-host>/inforce?retryWrites=true&w=majority' make embed
 ```
 
 `graph-load` derives which text was in force when (DESIGN §8.5) and writes the edges and derived
-versions (about 4 MB). `load` is idempotent: run it again and it reports `changed rows: 0`; so is
+versions (about 4 MB). `embed` computes the search vectors on your machine (about four minutes,
+7 MB in the database); the server only loads them and its small query encoder, which is part of
+the image. Restart the service after either, so it loads the new rows. `load` is idempotent: run it again and it reports `changed rows: 0`; so is
 `graph-load` (its second run inserts and updates nothing). Error messages never print the
 password (the URI is redacted). The free cluster queues writes above its operation limit, so the
 first load can take a few minutes.

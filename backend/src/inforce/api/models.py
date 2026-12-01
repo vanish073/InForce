@@ -2,7 +2,7 @@
 
 Rows come from the store (``store.records`` shapes); the ``from_row`` constructors pick the
 fields the API exposes. Validity is not a field of these source rows: the derived rows carry it
-(ADR-017), and the read tools serve them from Shift 07.
+(ADR-017), and the read tools (`/api/tools/*`) serve them.
 """
 
 from __future__ import annotations

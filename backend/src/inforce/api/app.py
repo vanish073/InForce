@@ -8,10 +8,13 @@ Paging. Documents page by ``_id`` (``after`` = the last id seen). A document's c
 an index range on ``(doc_id, order)``, not a skip, and the virtual viewer can fetch any window
 (``scrollToIndex``) directly.
 
-Time. ``as_of`` and ``known_at`` are part of the clause route's contract. Validity is derived
-from Shift 06 on, onto the derived rows (ADR-017), and served from Shift 07. Until then the route
-refuses them (``AS_OF_NOT_AVAILABLE``) rather than ignore a time filter, which would serve text
-without checking that it was in force.
+Time. Source documents (eCFR snapshots, Federal Register documents) have no validity of their
+own (ADR-017), so their clause route refuses ``as_of`` and ``known_at`` (``AS_OF_NOT_AVAILABLE``)
+rather than ignore a time filter. Text by date is served by the read tools,
+``POST /api/tools/{search,fetch_clause,outline,resolve_reference,history,diff}`` (DESIGN §11),
+over the derived rows; ``known_at`` (default: today) is a query parameter, never a tool input.
+A tool's own errors come back in its envelope (``{"tool", "error"}``) with status 200; a request
+the schema rejects is a 422 like any other route.
 """
 
 from __future__ import annotations
@@ -19,6 +22,7 @@ from __future__ import annotations
 from collections import Counter
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
+from datetime import date
 from pathlib import Path
 from typing import Annotated, Any
 
@@ -39,9 +43,15 @@ from inforce.api.models import (
     Health,
 )
 from inforce.api.web import SecurityHeaders, mount_workbench
+from inforce.retrieval.embed import Embedder
 from inforce.store.base import DocumentFilter, Store
 from inforce.store.schema import CLAUSE_VERSIONS, DOCUMENTS
+from inforce.tools import models as tm
+from inforce.tools.context import load_context
+from inforce.tools.read import ReadContext, call
 
+# Knowledge time for the read tools: what was known on this day (default: today).
+KnownAt = Annotated[date | None, Query(description="knowledge as of this day; default today")]
 MAX_DOCUMENTS_PAGE = 200
 MAX_CLAUSES_PAGE = 500
 _ERRORS: dict[int | str, dict[str, Any]] = {
@@ -66,11 +76,19 @@ def create_app(
     *,
     static_dir: Path | None = None,
     on_shutdown: Callable[[], None] | None = None,
+    embedder: Embedder | None = None,
 ) -> FastAPI:
-    """The API over ``store``; with ``static_dir`` (a workbench build) it serves the app too."""
+    """The API over ``store``; with ``static_dir`` (a workbench build) it serves the app too.
+
+    The read tools load the derived rows (and, with ``embedder``, their vectors) once at startup;
+    restart after ``inforce graph --load`` or ``inforce embed``. Without an embedder, search ranks
+    by BM25 alone.
+    """
+    readers: list[ReadContext] = []
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+        readers.append(load_context(store, embedder, date.today()))
         try:
             yield
         finally:
@@ -178,8 +196,8 @@ def create_app(
             raise ApiError(
                 400,
                 "AS_OF_NOT_AVAILABLE",
-                "as_of and known_at need clause validity, which this route serves from Shift 07 "
-                "on; it does not ignore a time filter",
+                "source documents have no validity of their own; ask the read tools "
+                "(/api/tools/fetch_clause, /api/tools/outline) for text by date",
             )
         if store.get(DOCUMENTS, doc_id) is None:
             raise ApiError(404, "DOCUMENT_NOT_FOUND", f"no document {doc_id!r}")
@@ -214,6 +232,34 @@ def create_app(
         if row is None:
             raise ApiError(404, "CLAUSE_NOT_FOUND", f"no clause version {clause_id!r}")
         return Clause.from_row(row)
+
+    def run(tool: str, request: Any, known_at: date | None) -> dict[str, Any]:
+        reader = readers[-1].at(known_at or date.today())
+        return call(reader, tool, request.model_dump(mode="json", exclude_none=True))
+
+    @app.post("/api/tools/search", response_model=tm.SearchResult, responses=_ERRORS)
+    def tool_search(request: tm.SearchInput, known_at: KnownAt = None) -> tm.SearchResult:
+        return tm.SearchResult.model_validate(run("search", request, known_at))
+
+    @app.post("/api/tools/fetch_clause", response_model=tm.FetchClauseResult, responses=_ERRORS)
+    def tool_fetch(request: tm.FetchClauseInput, known_at: KnownAt = None) -> tm.FetchClauseResult:
+        return tm.FetchClauseResult.model_validate(run("fetch_clause", request, known_at))
+
+    @app.post("/api/tools/outline", response_model=tm.OutlineResult, responses=_ERRORS)
+    def tool_outline(request: tm.OutlineInput, known_at: KnownAt = None) -> tm.OutlineResult:
+        return tm.OutlineResult.model_validate(run("outline", request, known_at))
+
+    @app.post("/api/tools/resolve_reference", response_model=tm.ResolveResult, responses=_ERRORS)
+    def tool_resolve(request: tm.ResolveInput, known_at: KnownAt = None) -> tm.ResolveResult:
+        return tm.ResolveResult.model_validate(run("resolve_reference", request, known_at))
+
+    @app.post("/api/tools/history", response_model=tm.HistoryResult, responses=_ERRORS)
+    def tool_history(request: tm.HistoryInput, known_at: KnownAt = None) -> tm.HistoryResult:
+        return tm.HistoryResult.model_validate(run("history", request, known_at))
+
+    @app.post("/api/tools/diff", response_model=tm.DiffResult, responses=_ERRORS)
+    def tool_diff(request: tm.DiffInput, known_at: KnownAt = None) -> tm.DiffResult:
+        return tm.DiffResult.model_validate(run("diff", request, known_at))
 
     if static_dir is not None:
         mount_workbench(app, static_dir)  # last: its catch-all route must not shadow the API
