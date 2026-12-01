@@ -351,11 +351,24 @@ def _cmd_eval_check(args: argparse.Namespace) -> int:
 
 def _cmd_eval_run(args: argparse.Namespace) -> int:
     from inforce.eval import assemble, gold, report, run, systems
+    from inforce.eval.agent_system import AgentSystem, summarise_runs
     from inforce.eval.labels import Labels
     from inforce.graph.build import read_inputs
+    from inforce.llm import gateway as llm_gateway
+    from inforce.llm.cassette import Mode
+    from inforce.llm.config import ConfigError
 
     data_dir = _data_dir(args.data_dir)
     tasks = gold.load(Path(args.gold))
+    if args.tasks:
+        wanted_ids = {t.strip() for t in args.tasks.split(",") if t.strip()}
+        unknown = wanted_ids - {t.id for t in tasks}
+        if unknown:
+            print(f"error: no gold tasks {sorted(unknown)}", file=sys.stderr)
+            return 2
+        tasks = [t for t in tasks if t.id in wanted_ids]
+    if args.types:
+        tasks = [t for t in tasks if t.type in {x.strip() for x in args.types.split(",")}]
     labels = Labels.from_data(data_dir)
     problems = [p for task in tasks for p in gold.check(task, labels)]
     if problems:
@@ -370,11 +383,30 @@ def _cmd_eval_run(args: argparse.Namespace) -> int:
     edges: dict[str, run.EdgeSource] = {}
     if any(name in wanted for name in ("B0", "B1", "B2")):
         chosen += [s for s in assemble.chunk_systems(data_dir, embedder) if s.name in wanted]
-    if "R" in wanted:
+    agent: AgentSystem | None = None
+    if "R" in wanted or "A" in wanted:
         inputs = read_inputs(data_dir)
-        chosen.append(assemble.rules_system(data_dir, embedder, inputs))
-        edges["R"] = assemble.rule_edges(inputs)
+        context = assemble.read_context(data_dir, embedder, inputs)
+        if "R" in wanted:
+            chosen.append(systems.RulesSystem(context))
+            edges["R"] = assemble.rule_edges(inputs)
+        if "A" in wanted:
+            try:
+                gateway = llm_gateway.from_environment(
+                    cassettes=Path(args.cassette_dir), mode=Mode(args.cassettes),
+                    provider=args.llm_provider,
+                )  # fmt: skip
+            except ConfigError as error:
+                print(f"error: {error}", file=sys.stderr)
+                return 2
+            agent = AgentSystem(gateway, context)
+            chosen.append(agent)
     result = run.run(tasks, chosen, labels, edges=edges)
+    if agent is not None:
+        result["systems"]["A"]["agent"] = summarise_runs(agent.runs)
+        result["systems"]["A"]["runs"] = agent.runs
+        result["llm"] = agent.gateway.label
+        result["label"] = "agent" if wanted == ["A"] else "with-agent"
     result.update({
         "date": date.today().isoformat(), "git_sha": _git_sha(),
         "tasks": sum(2 if t.type == "boundary_pair" else 1 for t in tasks), "entries": len(tasks),
@@ -490,7 +522,17 @@ def build_parser() -> argparse.ArgumentParser:
     eval_run = eval_commands.add_parser("run", help="run the systems on the gold set and report")
     eval_run.add_argument("--data-dir", help="default: $INFORCE_DATA_DIR or ./data")
     eval_run.add_argument("--gold", default="eval/gold")
-    eval_run.add_argument("--systems", default="B0,B1,B2,R")
+    eval_run.add_argument("--systems", default="B0,B1,B2,R", help="B0, B1, B2, R, A (agent)")
+    eval_run.add_argument("--tasks", help="only these gold task ids (comma-separated)")
+    eval_run.add_argument("--types", help="only these task types (comma-separated)")
+    eval_run.add_argument(
+        "--llm-provider", help="the agent's provider: default $INFORCE_LLM_PROVIDER or replay"
+    )
+    eval_run.add_argument(
+        "--cassettes", choices=["replay", "record", "passthrough"], default="replay",
+        help="replay recordings only (default), record new ones, or call without recording",
+    )  # fmt: skip
+    eval_run.add_argument("--cassette-dir", default="eval/cassettes")
     eval_run.add_argument("--reports", default="eval/reports")
     eval_run.add_argument("--baselines", help="also write eval/baselines/<system>.json here")
     eval_run.add_argument("--readme", help="also update the scoreboard in this README")

@@ -32,7 +32,8 @@ def chunk_systems(data_dir: Path, embedder: Embedder) -> list[ChunkSystem]:
     ]
 
 
-def rules_system(data_dir: Path, embedder: Embedder, inputs: Inputs) -> RulesSystem:
+def read_context(data_dir: Path, embedder: Embedder, inputs: Inputs) -> ReadContext:
+    """The read tools over the whole local corpus, derived as ``inforce graph`` does."""
     rows = materialize(
         inputs.baselines, inputs.edges, inputs.delays, inputs.documents,
         baseline_date=BASELINE_DATE, lineage_base=lineage_base,
@@ -50,11 +51,14 @@ def rules_system(data_dir: Path, embedder: Embedder, inputs: Inputs) -> RulesSys
                    d.first_page, d.last_page)
         for d in inputs.documents.values()
     ]  # fmt: skip
-    context = ReadContext(
+    return ReadContext(
         corpus=corpus, retriever=Retriever(corpus, embedder, vectors), documents=documents,
         edges=rows.edges, known_at=date.today(),
     )  # fmt: skip
-    return RulesSystem(context)
+
+
+def rules_system(data_dir: Path, embedder: Embedder, inputs: Inputs) -> RulesSystem:
+    return RulesSystem(read_context(data_dir, embedder, inputs))
 
 
 def rule_edges(inputs: Inputs) -> EdgeSource:

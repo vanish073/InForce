@@ -668,6 +668,60 @@ messages and parameters. In `record` mode responses are saved. In `replay` mode 
 so CI can never silently call the API. The hashes of prompts and tool schemas are part of every run
 config, so we always know which recorded runs a change invalidates.
 
+### 12.1 As built (Shift 09)
+
+`llm/` is the model layer and `agent/` the loop. Decisions:
+
+* **One gateway, chosen by configuration.** `llm/providers.toml` lists the providers (kind, base
+  URL, the environment variable that holds the key, free tier or not, quota, and a model per route:
+  `planner`, `small`). `INFORCE_LLM_PROVIDER` picks one; the default is `replay`, which needs no key
+  and never touches the network. A key is read from the environment, or from that one variable in a
+  git-ignored `.env`. Configuration errors (an unknown kind or route, `effort` or `fallbacks` on a
+  non-Anthropic provider, a paid model with no price) are reported before any call.
+* **Neutral types** (`llm.types`): messages, tool calls and results, usage, stop reasons. An
+  assistant turn keeps its provider's own content blocks and the Anthropic adapter sends them back
+  unchanged; the OpenAI-compatible adapter rebuilds turns from the neutral fields, since it has no
+  thinking blocks. Mid-run instructions are `role: "system"` messages in both formats.
+* **`anthropic`** (official SDK, `client.beta.messages.create`): adaptive thinking, the route's
+  effort (`planner` medium, `small` low), strict tools with `tool_choice` left `auto`, a cache
+  breakpoint on the frozen system prompt plus automatic caching of the growing history, and
+  refusals mapped to `MODEL_REFUSAL`. **Refusal fallbacks are on for `planner`**
+  (`fallbacks: "default"`, beta `server-side-fallback-2026-07-01`): a declined call is re-run on
+  the fallback model inside the same call, so a run is not lost to a false positive. That model
+  cannot read the planner's thinking blocks (the API drops them), and it is priced differently, so
+  every ledger entry records the model that served it, whether a fallback ran, and the price used.
+  `small` (`claude-haiku-5-5`) has no server-side fallback and sends none.
+* **`openai_compatible`**: one HTTP adapter for Groq, Gemini, OpenRouter, Mistral, Cloudflare and
+  NVIDIA. No strict mode, so the read tools' own validation answers bad arguments with
+  `INVALID_ARGUMENT`; unparsable arguments reach the tools as such. `content_filter` is a refusal;
+  a 429 is retried (up to twice) when the provider asks for a wait of 30 s or less, otherwise it is a quota
+  hand-off; 5xx and connection failures are retried twice.
+* **Quota** (`llm.quota`): requests and tokens per minute and per day, client-side. A per-minute
+  limit waits (up to 65 s); a per-day limit, or a longer wait, raises `QuotaExceeded` before the
+  call is made. Token counts are estimated from the request and corrected from the reply.
+* **Cassettes** (`llm.cassette`): the key is the SHA-256 of the canonical provider request (model,
+  system, tools, messages, every parameter) and the provider's name; a recording holds the request
+  and reply bodies, never headers. `replay` misses raise, and the loop re-raises them rather than
+  handing off. A replayed call is priced at what it cost when recorded, so budgets, and so the runs,
+  are identical under replay; `spent_usd` is what a process actually paid.
+* **The loop** (`agent.loop`) follows the pseudocode above, with five tools for as-of questions
+  (`search`, `fetch_clause`, `outline`, `resolve_reference`, `history`) and the two terminal tools.
+  The evidence ledger records every clause read (whole text from `fetch_clause`, the snippet from
+  `search`). `submit_answer` is accepted only when each citation names a clause read in this run
+  and its quote is in that clause's text; otherwise the reason goes back as a tool error. Null
+  arguments (strict schemas send them for absent optional fields) are dropped before a tool runs.
+  When a budget (12 model calls, $0.50, 300 s by default) is spent, one `role: "system"` message
+  asks for a terminal tool; the next reply without one ends the run with `BUDGET_EXHAUSTED`. The
+  model's hand-off reasons are the gold set's (`OUT_OF_COVERAGE`, `NOT_IN_FORCE`,
+  `NOT_YET_EFFECTIVE`, `AMBIGUOUS_REFERENCE`, `CONFLICTING`) plus `INSUFFICIENT_EVIDENCE`; the
+  loop's own are `BUDGET_EXHAUSTED`, `PROVIDER_QUOTA`, `PROVIDER_ERROR`, `MODEL_REFUSAL` and
+  `PROTOCOL`. Run events stay in memory until the durable log of Shift 10; segments are Shift 10.
+* **Every run records** its provider and mode, the hash of its frozen prefix (system prompt and tool
+  schemas), and one ledger row per call: route, provider, model asked for and model served, tokens
+  (input, output, cache read, cache write), cost, request hash and whether it was live, recorded or
+  replayed. The eval runs the agent as system A (`inforce eval run --systems A`, `make eval-agent`)
+  and reports cost per run, calls, cache hit rate and the models used next to its scores.
+
 ## 13. Verifier
 
 A separate pass with its own prompt and **no access to the agent's reasoning**. It sees only each

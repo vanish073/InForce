@@ -22,6 +22,7 @@ SYSTEM_NAMES = {
     "B1": "B1 B0 + publication-date filter",
     "B2": "B2 B0 over today's eCFR only",
     "R": "R InForce rules only (as-of tools, no model)",
+    "A": "A InForce agent (as-of tools and a model)",
 }
 
 
@@ -37,13 +38,29 @@ def _ci(pair: Any) -> str:
     return f" [{100 * pair[0]:.0f} to {100 * pair[1]:.0f}]"
 
 
+def _answers(report: Mapping[str, Any]) -> str:
+    extractive = [name for name in report["systems"] if name != "A"]
+    parts = []
+    if extractive:
+        parts.append(
+            f"{', '.join(extractive)} answer extractively: each cites its top {report['cite']}"
+            " results."
+        )
+    if "A" in report["systems"]:
+        agent = report["systems"]["A"]["agent"]
+        parts.append(
+            f"A answers in its own words through {report.get('llm', 'a model')}"
+            f" ({', '.join(agent.get('models', [])) or 'no calls'})."
+        )
+    return " ".join(parts)
+
+
 def scoreboard(report: Mapping[str, Any]) -> str:
     """The README table: one row per system."""
     lines = [
         f"Measured on {report['date']} (commit `{report['git_sha']}`) on {report['tasks']} gold"
         f" tasks in {report['entries']} entries (a boundary pair is one entry with two halves;"
-        " drafts awaiting a person's second pass). Answers are extractive: each system cites its"
-        f" top {report['cite']} results, as no answer model is wired in yet. Success and stale"
+        f" drafts awaiting a person's second pass). {_answers(report)} Success and stale"
         " rates are over the entries a system can run; 95% bootstrap intervals in brackets.",
         "",
         "| System | Task success | Stale citations (outputs) | Stale citations (all) | "
@@ -75,6 +92,16 @@ def markdown(report: Mapping[str, Any]) -> str:
             f"{s['unlabelled_citations']} unlabelled); stale in the retrieved context: "
             f"{_pct(s['stale_in_context'])}; hand-offs: {s['hand_offs']}"
         )
+        if "agent" in data:
+            a = data["agent"]
+            lines.append(
+                f"* Agent: {a['runs']} runs, ${a.get('cost_usd', 0):.4f} in all"
+                f" (${a.get('cost_per_run_usd', 0):.4f} per run; ${a.get('spent_usd', 0):.4f}"
+                f" paid by this run, the rest replayed); {a.get('model_calls_per_run', 0)} model"
+                f" calls and {a.get('tool_calls_per_run', 0)} tool calls per run; cache hit rate"
+                f" {_pct(a.get('cache_hit_rate'))}; models: {', '.join(a.get('models', []))};"
+                f" hand-offs: {a.get('hand_offs') or 'none'}"
+            )
         failed = [r["task"] for r in data["results"] if not r["success"]]
         lines.append(f"* Failed tasks ({len(failed)}): {', '.join(failed) or 'none'}")
         stale = [
@@ -90,9 +117,14 @@ def markdown(report: Mapping[str, Any]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def _stem(report: Mapping[str, Any]) -> str:
+    label = f"-{report['label']}" if report.get("label") else ""
+    return f"{report['date']}-{report['git_sha']}{label}"
+
+
 def write(report: Mapping[str, Any], reports: Path) -> tuple[Path, Path]:
     reports.mkdir(parents=True, exist_ok=True)
-    stem = f"{report['date']}-{report['git_sha']}"
+    stem = _stem(report)
     json_path, md_path = reports / f"{stem}.json", reports / f"{stem}.md"
     json_path.write_text(json.dumps(report, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     md_path.write_text(markdown(report), encoding="utf-8")
@@ -106,7 +138,7 @@ def write_baselines(report: Mapping[str, Any], baselines: Path) -> list[Path]:
         path = baselines / f"{name}.json"
         body = {
             "system": name, "date": report["date"], "git_sha": report["git_sha"],
-            "report": f"eval/reports/{report['date']}-{report['git_sha']}.json",
+            "report": f"eval/reports/{_stem(report)}.json",
             "summary": data["summary"], "not_run": data["not_run"],
         }  # fmt: skip
         path.write_text(json.dumps(body, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")

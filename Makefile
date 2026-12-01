@@ -1,4 +1,4 @@
-.PHONY: help setup check lint format typecheck test test-mongo ingest parse load report graph graph-load embed gold-check eval serve \
+.PHONY: help setup check lint format typecheck test test-mongo ingest parse load report graph graph-load embed gold-check eval agent-record eval-agent serve \
 	ground-truth mongo-up mongo-down web-setup web-check web-dev web-e2e web-e2e-corpus image image-run
 
 MONGO_TEST_URI ?= mongodb://localhost:27017/?replicaSet=rs0&directConnection=true
@@ -53,6 +53,19 @@ gold-check:      ## Check every gold task's labels against eCFR's point-in-time 
 eval:            ## Run B0, B1, B2 and R on the gold set; write the report, baselines and README scoreboard
 	cd backend && uv run inforce eval run --data-dir ../data --gold ../eval/gold \
 		--reports ../eval/reports --baselines ../eval/baselines --readme ../README.md
+
+# The agent's provider (llm/providers.toml): replay needs no key; others read theirs from the
+# environment or from .env (only that one variable). CASSETTES: replay, record or passthrough.
+PROVIDER ?= replay
+CASSETTES ?= replay
+
+agent-record:    ## Record the agent's fixture runs (PROVIDER=groq; key in .env) for CI to replay
+	cd backend && INFORCE_LLM_RECORD=1 INFORCE_LLM_PROVIDER=$(PROVIDER) uv run pytest tests/agent/test_recorded.py
+
+eval-agent:      ## Run the agent (A) on the gold as-of questions (PROVIDER, CASSETTES, TASKS=id,id)
+	cd backend && uv run inforce eval run --data-dir ../data --gold ../eval/gold --systems A \
+		--types as_of_question --reports ../eval/reports --cassette-dir ../eval/cassettes \
+		--cassettes $(CASSETTES) --llm-provider $(PROVIDER) $(if $(TASKS),--tasks $(TASKS))
 
 serve:           ## Run the read API on :8000 over MongoDB (needs `make mongo-up` and `make load`)
 	cd backend && uv run inforce serve --port 8000

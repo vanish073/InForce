@@ -5,6 +5,7 @@ description = "An agent that tracks regulatory change, with tools that enforce t
 requires-python = ">=3.12"
 # The domain core is standard library only (ADR-005). Later shifts add runtime dependencies here.
 dependencies = [
+    "anthropic>=2.16",
     "fastapi>=0.115",
     "fastembed>=0.5",
     "httpx>=0.28",

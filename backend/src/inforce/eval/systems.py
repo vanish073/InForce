@@ -60,9 +60,12 @@ class Output:
     context: list[Cited]  # everything retrieved (what an answer model would read)
     hand_off: str | None = None
     note: str = ""
+    text: str | None = None  # a model's answer; extractive systems answer with what they cite
 
     @property
     def answer(self) -> str:
+        if self.text is not None:
+            return self.text
         return " ".join(c.text for c in self.citations)
 
 

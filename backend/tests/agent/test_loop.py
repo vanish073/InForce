@@ -1,0 +1,369 @@
+"""The agent loop (DESIGN §12) over the real fixture corpus, with a scripted model.
+
+Every exit is a clean outcome: an answer with checked citations, or a hand-off with a reason
+(the model's, BUDGET_EXHAUSTED, PROVIDER_QUOTA, PROVIDER_ERROR, MODEL_REFUSAL, PROTOCOL). Switching
+provider is configuration only: the same task runs unchanged through either adapter.
+"""
+
+from __future__ import annotations
+
+import json
+from datetime import date
+from functools import cache
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from inforce.agent.loop import ANSWERED, HANDED_OFF, AsOfTask, Budget, Run
+from inforce.agent.tools import AS_OF_TOOLS, BUDGET_SPENT, NUDGE, SYSTEM, HandOff, prompt_hash
+from inforce.llm import config as cfg
+from inforce.llm.anthropic_adapter import AnthropicAdapter
+from inforce.llm.cassette import Mode
+from inforce.llm.gateway import Gateway
+from inforce.llm.quota import QuotaPolicy
+from inforce.llm.types import CassetteMiss, Json, ProviderError, QuotaExceeded
+from inforce.tools.read import ReadContext
+from tests import real_corpus
+from tests.llm.fakes import ScriptedAdapter, provider, reply, tool_outputs
+
+AS_OF = date(2024, 6, 3)
+TASK = AsOfTask(
+    "Under the customer due diligence rule, what ownership share makes someone a beneficial "
+    "owner of a legal entity customer?",
+    AS_OF,
+    AS_OF,
+)
+QUERY = {
+    "query": "25 percent or more of the equity interests beneficial owner",
+    "as_of": "2024-06-03",
+}
+CDD_D1 = "31 CFR 1010.230(d)(1)"
+ANSWER = "Each individual who owns 25 percent or more of the equity interests."
+
+
+@cache
+def context() -> ReadContext:
+    return real_corpus.context()
+
+
+def _search(body: Json) -> Json:
+    del body
+    return reply(("search", QUERY))
+
+
+def _fetch_top(body: Json) -> Json:
+    hits = tool_outputs(body)[-1]["data"]["hits"]
+    target = next(h for h in hits if h["citation"] == CDD_D1)
+    return reply(("fetch_clause", {"clause_id": target["clause_id"], "as_of": "2024-06-03"}))
+
+
+def _submit(body: Json) -> Json:
+    clause = tool_outputs(body)[-1]["data"]
+    return reply((
+        "submit_answer",
+        {"answer": "Each individual who owns 25 percent or more of the equity interests.",
+         "citations": [{"clause_id": clause["clause_id"],
+                        "quote": "owns 25 percent or more of the equity interests"}]},
+    ))  # fmt: skip
+
+
+def gateway(steps: list[Any], **kwargs: Any) -> tuple[Gateway, ScriptedAdapter]:
+    adapter = ScriptedAdapter(steps)
+    return Gateway(provider(**kwargs), {}, adapter=adapter), adapter
+
+
+def run(gw: Gateway, budget: Budget | None = None, **kwargs: Any) -> Any:
+    return Run(gw, context(), TASK, budget or Budget(), **kwargs).run()
+
+
+# -- answers ------------------------------------------------------------------------------------
+
+
+def test_an_answer_cites_clauses_read_in_force_on_as_of() -> None:
+    gw, adapter = gateway([_search, _fetch_top, _submit])
+    result = run(gw)
+    assert result.status == ANSWERED
+    assert result.answer.startswith("Each individual who owns 25 percent")
+    [citation] = result.citations
+    assert citation.citation == CDD_D1
+    assert citation.interval["valid_from"] <= "2024-06-03"
+    assert (result.steps, result.tool_calls) == (3, 3)
+    assert [e.complete for e in result.evidence if e.citation == CDD_D1] == [True]
+    # the run's record: provider, model and cost of every call, and the prompt's hash
+    assert [c["provider"] for c in result.calls] == ["scripted"] * 3
+    assert [c["model_served"] for c in result.calls] == ["test-model"] * 3
+    assert result.totals["cost_usd"] == 0.0  # a free tier: tokens still counted
+    assert result.totals["input_tokens"] == 3000
+    assert result.prompt_hash == prompt_hash(SYSTEM, AS_OF_TOOLS)
+    # the frozen prefix and an append-only history: each request extends the previous one
+    for before, after in zip(adapter.sent, adapter.sent[1:], strict=False):
+        assert after["messages"][: len(before["messages"])] == before["messages"]
+        assert after["tools"] == before["tools"]
+    assert "2024-06-03" in adapter.sent[0]["messages"][1]["content"]  # the date is in messages
+
+
+def test_known_at_comes_from_the_task_not_from_the_model() -> None:
+    task = AsOfTask(TASK.question, AS_OF, date(2025, 1, 2))
+    gw, _ = gateway([])
+    assert Run(gw, context(), task, Budget()).reader.known_at == date(2025, 1, 2)
+    assert all("known_at" not in str(t.input_schema) for t in AS_OF_TOOLS)
+
+
+@pytest.mark.parametrize(
+    ("citation", "problem"),
+    [
+        ({"clause_id": "dc_unread", "quote": "owns 25 percent or more"}, "was not read"),
+        (None, "the quote for"),  # a quote that is not in the clause's text
+    ],
+)
+def test_a_bad_citation_comes_back_as_a_tool_error(citation: Any, problem: str) -> None:
+    def bad(body: Json) -> Json:
+        clause = tool_outputs(body)[-1]["data"]
+        cited = citation or {"clause_id": clause["clause_id"], "quote": "owns 10 percent or more"}
+        return reply(("submit_answer", {"answer": "x", "citations": [cited]}))
+
+    def fixed(body: Json) -> Json:
+        error = tool_outputs(body)[-1]
+        assert problem in error["error"]
+        clause_turn = [m for m in body["messages"] if m["role"] == "tool"][-2]
+        return _submit({"messages": [clause_turn]})
+
+    gw, _ = gateway([_search, _fetch_top, bad, fixed])
+    result = run(gw)
+    assert result.status == ANSWERED
+    assert result.steps == 4
+
+
+def test_parallel_tool_calls_come_back_in_one_message() -> None:
+    def both(body: Json) -> Json:
+        del body
+        return reply(
+            ("search", QUERY),
+            (
+                "fetch_clause",
+                {"doc_ref": "31 CFR 1010.230", "path": "(d)(1)", "as_of": "2024-06-03"},
+            ),
+            ("outline", {"doc_ref": "31 CFR 1010.230", "as_of": "2024-06-03", "depth": 1}),
+        )
+
+    def check(body: Json) -> Json:
+        last = body["messages"][-3:]
+        assert [m["role"] for m in last] == ["tool", "tool", "tool"]
+        assert [m["tool_call_id"] for m in last] == ["call_0", "call_1", "call_2"]
+        return reply(("hand_off", {"reason": "INSUFFICIENT_EVIDENCE", "explanation": "test"}))
+
+    gw, _ = gateway([both, check])
+    result = run(gw)
+    assert (result.status, result.hand_off, result.tool_calls) == (
+        HANDED_OFF, "INSUFFICIENT_EVIDENCE", 4,
+    )  # fmt: skip
+
+
+def test_tool_errors_reach_the_model_and_nulls_mean_absent() -> None:
+    def calls(body: Json) -> Json:
+        del body
+        return reply(
+            ("search", {**QUERY, "k": None, "sections": None}),  # strict schemas send nulls
+            (
+                "fetch_clause",
+                {"doc_ref": "31 CFR 1010.230", "path": "(z)(9)", "as_of": "2024-06-03"},
+            ),
+        )
+
+    def check(body: Json) -> Json:
+        search, fetch = tool_outputs(body)
+        assert "data" in search
+        assert fetch["error"]["code"] in {"NO_MATCH", "INVALID_ARGUMENT", "UNKNOWN_REFERENCE"}
+        tool_turns = [m for m in body["messages"] if m["role"] == "tool"]
+        assert len(tool_turns) == 2
+        return reply(("hand_off", {"reason": "OUT_OF_COVERAGE", "explanation": "test"}))
+
+    gw, _ = gateway([calls, check])
+    assert run(gw).hand_off == "OUT_OF_COVERAGE"
+
+
+def test_the_model_cannot_pick_a_loop_reason() -> None:
+    def wrong(body: Json) -> Json:
+        del body
+        return reply(("hand_off", {"reason": "BUDGET_EXHAUSTED", "explanation": "lazy"}))
+
+    def right(body: Json) -> Json:
+        assert "reason must be one of" in tool_outputs(body)[-1]["error"]
+        return reply(("hand_off", {"reason": "AMBIGUOUS_REFERENCE", "explanation": "two rules"}))
+
+    gw, _ = gateway([wrong, right])
+    result = run(gw)
+    assert (result.hand_off, result.explanation) == ("AMBIGUOUS_REFERENCE", "two rules")
+
+
+# -- protocol slips -----------------------------------------------------------------------------
+
+
+def test_a_reply_without_tools_is_nudged_once() -> None:
+    def check(body: Json) -> Json:
+        assert body["messages"][-1] == {"role": "user", "content": NUDGE}
+        return _search(body)
+
+    gw, _ = gateway([reply(text="The answer is 25%."), check, _fetch_top, _submit])
+    assert run(gw).status == ANSWERED
+
+
+def test_two_replies_without_tools_hand_off_protocol() -> None:
+    gw, _ = gateway([reply(text="25%."), reply(text="Still 25%.")])
+    result = run(gw)
+    assert (result.status, result.hand_off) == (HANDED_OFF, HandOff.PROTOCOL)
+
+
+# -- budgets ------------------------------------------------------------------------------------
+
+
+def test_a_spent_step_budget_asks_for_a_terminal_tool_then_hands_off() -> None:
+    def warned(body: Json) -> Json:
+        assert body["messages"][-1] == {"role": "system", "content": BUDGET_SPENT}
+        return reply(("search", QUERY))  # ignores it
+
+    gw, adapter = gateway([_search, warned, _search])
+    result = run(gw, Budget(steps=1))
+    assert (result.status, result.hand_off) == (HANDED_OFF, HandOff.BUDGET_EXHAUSTED)
+    assert len(adapter.sent) == 2  # one call past the budget, to let it finish
+    assert any(e["event"] == "budget" for e in result.events)
+
+
+def test_the_warning_still_lets_the_model_finish() -> None:
+    def finish(body: Json) -> Json:
+        assert body["messages"][-1]["content"] == BUDGET_SPENT
+        return _submit(body)
+
+    gw, _ = gateway([_search, _fetch_top, finish])
+    assert run(gw, Budget(steps=2)).status == ANSWERED
+
+
+def test_cost_and_wall_time_budgets() -> None:
+    paid = {"name": "anthropic", "model": "claude-opus-5-5", "free_tier": False}
+    expensive = reply(("search", QUERY), model="claude-opus-5-5", usage=(100_000, 1_000))
+    gw, _ = gateway([expensive, expensive, expensive], **paid)
+    result = run(gw, Budget(cost_usd=0.30))  # $0.42 per call: spent after the first
+    assert result.hand_off == HandOff.BUDGET_EXHAUSTED
+    assert result.totals["cost_usd"] == pytest.approx(0.84)
+
+    now = [0.0]
+
+    def tick() -> float:
+        now[0] += 100.0
+        return now[0]
+
+    gw, _ = gateway([_search, _search, _search])
+    result = run(gw, Budget(wall_seconds=250), clock=tick)
+    assert result.hand_off == HandOff.BUDGET_EXHAUSTED
+
+
+# -- providers ----------------------------------------------------------------------------------
+
+
+def test_a_quota_hands_off_provider_quota() -> None:
+    gw, adapter = gateway([_search, _fetch_top], quota=QuotaPolicy(requests_per_day=1))
+    result = run(gw)
+    assert (result.status, result.hand_off) == (HANDED_OFF, HandOff.PROVIDER_QUOTA)
+    assert len(adapter.sent) == 1
+    gw, _ = gateway([_search, QuotaExceeded("openai_compatible: rate limited")])
+    assert run(gw).hand_off == HandOff.PROVIDER_QUOTA
+
+
+def test_provider_failures_and_refusals_hand_off() -> None:
+    gw, _ = gateway([ProviderError("HTTP 500")])
+    assert run(gw).hand_off == HandOff.PROVIDER_ERROR
+    gw, _ = gateway([reply(text="", finish="content_filter")])
+    result = run(gw)
+    assert (result.hand_off, result.explanation) == (HandOff.MODEL_REFUSAL, "refused (unspecified)")
+
+
+def test_a_cassette_miss_is_never_hidden_as_a_hand_off(tmp_path: Path) -> None:
+    adapter = ScriptedAdapter([])
+    gw = Gateway(provider(), {}, cassettes=tmp_path, mode=Mode.REPLAY, adapter=adapter)
+    with pytest.raises(CassetteMiss):
+        run(gw)
+
+
+class AnthropicScript(AnthropicAdapter):
+    """The Anthropic wire format, scripted: the same three steps in Messages API shape."""
+
+    def __init__(self) -> None:
+        super().__init__(client=object())
+        self.sent: list[Json] = []
+
+    def send(self, body: Json) -> Json:
+        self.sent.append(body)
+        step = len(self.sent)
+        results = [b for m in body["messages"] if m["role"] == "user"
+                   for b in (m["content"] if isinstance(m["content"], list) else [])
+                   if b.get("type") == "tool_result"]  # fmt: skip
+        if step == 1:
+            content = [{"type": "tool_use", "id": "t1", "name": "search", "input": QUERY}]
+        elif step == 2:
+            hits = json.loads(results[-1]["content"])["data"]["hits"]
+            target = next(h for h in hits if h["citation"] == CDD_D1)
+            content = [{"type": "tool_use", "id": "t2", "name": "fetch_clause",
+                        "input": {"clause_id": target["clause_id"], "as_of": "2024-06-03",
+                                  "doc_ref": None, "path": None}}]  # fmt: skip
+        else:
+            clause = json.loads(results[-1]["content"])["data"]
+            content = [
+                {
+                    "type": "tool_use",
+                    "id": "t3",
+                    "name": "submit_answer",
+                    "input": {
+                        "answer": ANSWER,
+                        "citations": [
+                            {
+                                "clause_id": clause["clause_id"],
+                                "quote": "owns 25 percent or more of the equity interests",
+                            }
+                        ],
+                    },
+                }
+            ]
+        thinking = {"type": "thinking", "thinking": "", "signature": f"sig{step}"}
+        return {
+            "model": "claude-opus-5-5", "stop_reason": "tool_use", "stop_details": None,
+            "content": [thinking, *content],
+            "usage": {"input_tokens": 200, "output_tokens": 50,
+                      "cache_read_input_tokens": 3000 if step > 1 else 0,
+                      "cache_creation_input_tokens": 3000 if step == 1 else 0},
+        }  # fmt: skip
+
+
+def test_switching_provider_is_configuration_only() -> None:
+    """The same task through two providers chosen by name in the shipped config: only the
+    configuration differs, and each run records its own provider and model."""
+    providers = cfg.load()
+    groq_steps = [_search, _fetch_top, _submit]
+    outcomes = {}
+    for name, adapter in (
+        ("groq", ScriptedAdapter(list(groq_steps))),
+        ("anthropic", AnthropicScript()),
+    ):
+        chosen = cfg.select(providers, name)
+        gw = Gateway(chosen, providers, adapter=adapter)
+        result = Run(gw, context(), TASK, Budget()).run()
+        outcomes[name] = result
+    assert outcomes["groq"].status == outcomes["anthropic"].status == ANSWERED
+    assert [c.citation for c in outcomes["groq"].citations] == [CDD_D1]
+    assert [c.citation for c in outcomes["anthropic"].citations] == [CDD_D1]
+    assert outcomes["groq"].totals["models"] == ["groq/test-model"]
+    assert outcomes["anthropic"].totals["models"] == ["anthropic/claude-opus-5-5"]
+    assert outcomes["groq"].totals["cost_usd"] == 0.0
+    paid = outcomes["anthropic"].totals
+    assert paid["cost_usd"] > 0
+    assert paid["cache_read_tokens"] == 6000  # the frozen prefix is read from the cache
+
+
+def test_anthropic_thinking_blocks_go_back_unchanged() -> None:
+    providers = cfg.load()
+    adapter = AnthropicScript()
+    gw = Gateway(providers["anthropic"], providers, adapter=adapter)
+    Run(gw, context(), TASK, Budget()).run()
+    third = adapter.sent[2]["messages"]
+    assistant = [m for m in third if m["role"] == "assistant"]
+    assert [m["content"][0]["signature"] for m in assistant] == ["sig1", "sig2"]
