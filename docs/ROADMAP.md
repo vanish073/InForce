@@ -18,7 +18,7 @@ follows the same routine:
 | 05 | M1 | Read API + workbench scaffold + virtualized clause viewer | ✅ done |
 | 06 | M2 | Reference resolver + relation extraction + validity graph | ✅ done |
 | 07 | M2 | As-of retrieval + read tools + clause alignment diff | ✅ done |
-| 08 | M2 | Gold set + eval core + plain-RAG baseline measured | ☐ |
+| 08 | M2 | Gold set + eval core + plain-RAG baseline measured | ✅ done |
 | 09 | M3 | LLM gateway (routing, caching, cost ledger, cassettes) + agent loop | ☐ |
 | 10 | M3 | Durable run log + resume + context segments + injection canaries | ☐ |
 | 11 | M3 | Verifier + as-of questions end to end + customer-discovery kit | ☐ |
@@ -164,6 +164,22 @@ systems B0, B1 and B2 (plain vector RAG and variants), plus system R (rules only
 **Done when.** Tools return only in-force text (tool-level stale rate = 0, proven). The baseline
 stale-citation rate is measured and committed in `eval/baselines/`. The first scoreboard is in the
 README.
+
+**Result (2026-12-01).** 100 gold tasks in 85 entries, each label checked against eCFR's
+point-in-time text by `inforce eval check-gold` (quotes, required and forbidden citations, fact
+values, draft rows), all drafts awaiting a person's second pass. Measured extractively (each system
+cites its top 3; no answer model until Shift 09): **74.7%** of plain vector RAG's outputs cite text
+that was not in force on the question's date (B0; 43.6% of its citations). A publication-date filter
+gives 73.3% (B1) and today's eCFR only 46.7% (B2), against **2.7%** for InForce's tools (R). R's
+only two stale citations were audited: both are the § 1010.821 table, which two Federal Register
+printed-text corrections changed (C1-2021-01919 and C1-2023-00943). The grammar reports those as
+unparsed (eval/validity), so the derived table lacks them. Tool-level stale rate = 0: no tool
+returns text outside its interval, checked on every result and proven by the Shift 07 property test.
+R extracts the edges of all 12 change tasks exactly (precision and recall 1). It gets 60% of the
+as-of questions and 73% of the boundary pairs right, and never hands off (0 of 10). Baselines are in `eval/baselines/`, the report in
+`eval/reports/`, the scoreboard in the README (generated). Found on the way: the eval's vector cache
+was keyed under a different file name than the one the chunks were embedded into, so a first run
+started embedding them again. It was stopped and the caches merged (6,745 distinct chunk texts).
 
 ## Shift 09: LLM gateway and agent loop (M3)
 

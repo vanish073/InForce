@@ -1,0 +1,37 @@
+{
+ "system": "R",
+ "date": "2026-12-01",
+ "git_sha": "62441de12b36",
+ "report": "eval/reports/2026-12-01-62441de12b36.json",
+ "summary": {
+  "tasks": 72,
+  "task_success": 0.6111,
+  "task_success_ci95": [
+   0.5,
+   0.7222
+  ],
+  "success_by_type": {
+   "as_of_question": 0.6,
+   "boundary_pair": 0.7333,
+   "change_task": 1.0,
+   "should_hand_off": 0.0
+  },
+  "outputs_with_citations": 75,
+  "stale_citation_rate_output": 0.0267,
+  "stale_citation_rate_output_ci95": [
+   0.0,
+   0.0667
+  ],
+  "citations": 225,
+  "stale_citation_rate_citation": 0.0089,
+  "commentary_citations": 0,
+  "unlabelled_citations": 0,
+  "stale_in_context": 0.0117,
+  "citation_recall": 0.6721,
+  "hand_offs": 0
+ },
+ "not_run": {
+  "impact_draft": 8,
+  "injection_canary": 5
+ }
+}
