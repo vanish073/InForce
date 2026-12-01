@@ -117,7 +117,9 @@ def _norm(text: str) -> str:
 
 
 def _without_nulls(payload: dict[str, Any]) -> dict[str, Any]:
-    return {k: v for k, v in payload.items() if v is not None}
+    """Absent optional arguments: strict schemas send null, and some models send an empty list
+    (``"sections": []``), which would otherwise mean "search no section at all"."""
+    return {k: v for k, v in payload.items() if v is not None and v != []}
 
 
 class Run:

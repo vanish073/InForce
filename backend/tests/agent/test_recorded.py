@@ -25,6 +25,7 @@ from pathlib import Path
 import pytest
 
 from inforce.agent.loop import ANSWERED, HANDED_OFF, AsOfTask, Budget, Run
+from inforce.eval.labels import norm
 from inforce.llm import config as cfg
 from inforce.llm.cassette import Mode
 from inforce.llm.gateway import Gateway
@@ -89,7 +90,7 @@ def test_recorded_run(case: Case) -> None:
     if case.status == ANSWERED:
         assert result.answer is not None
         assert {c.citation for c in result.citations} & set(case.cites), result.citations
-        assert case.says in result.answer, result.answer
+        assert norm(case.says) in norm(result.answer), result.answer  # models use odd spaces
         for citation in result.citations:  # every citation is in force on as_of
             interval = citation.interval
             assert interval["valid_from"] <= case.as_of.isoformat()

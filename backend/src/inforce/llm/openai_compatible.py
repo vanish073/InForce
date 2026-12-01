@@ -107,7 +107,12 @@ class OpenAICompatibleAdapter:
     def send(self, body: Json) -> Json:
         if not self._api_key:
             raise ProviderError("openai_compatible: no API key is configured")
-        http = self._http or httpx.Client(timeout=self._timeout)
+        if self._http is not None:
+            return self._post(self._http, body)
+        with httpx.Client(timeout=self._timeout) as http:  # closed after every call
+            return self._post(http, body)
+
+    def _post(self, http: httpx.Client, body: Json) -> Json:
         headers = {"Authorization": f"Bearer {self._api_key}"}
         url = f"{self.base_url}/chat/completions"
         for attempt in range(RETRIES + 1):

@@ -164,7 +164,7 @@ def test_tool_errors_reach_the_model_and_nulls_mean_absent() -> None:
     def calls(body: Json) -> Json:
         del body
         return reply(
-            ("search", {**QUERY, "k": None, "sections": None}),  # strict schemas send nulls
+            ("search", {**QUERY, "k": None, "sections": []}),  # null, or an empty list: absent
             (
                 "fetch_clause",
                 {"doc_ref": "31 CFR 1010.230", "path": "(z)(9)", "as_of": "2024-06-03"},
