@@ -1,0 +1,501 @@
+# Type A: as-of questions (EVALUATION §4). Drafted from eCFR's point-in-time text; every quote is
+# checked against it by `inforce eval check-gold`. Each task needs a person's second pass before it
+# counts (verified_by stays null until then).
+
+- id: ctr-threshold
+  type: as_of_question
+  question: Above what amount must a bank file a currency transaction report for a cash deposit?
+  point:
+    as_of: 2019-06-03
+    known_at: 2019-06-03
+    must_include:
+      - fact: a report is required for a transaction in currency of more than $10,000
+        values: ["more than $10,000"]
+    required_citations: [["ecfr:31/1010.311#text-1"]]
+    evidence:
+      - clause: "ecfr:31/1010.311#text-1"
+        quote: "which involves a transaction in currency of more than $10,000"
+
+- id: ctr-filing-deadline
+  type: as_of_question
+  question: How long does a financial institution have to file a currency transaction report?
+  point:
+    as_of: 2021-03-01
+    known_at: 2021-03-01
+    must_include:
+      - fact: within 15 days after the day of the transaction
+        values: ["within 15 days"]
+    required_citations: [["ecfr:31/1010.306#a/1"]]
+    evidence:
+      - clause: "ecfr:31/1010.306#a/1"
+        quote: "shall be filed by the financial institution within 15 days following the day on which the reportable transaction occurred"
+
+- id: ctr-retention
+  type: as_of_question
+  question: How long must a financial institution keep a copy of a currency transaction report it filed?
+  point:
+    as_of: 2022-05-02
+    known_at: 2022-05-02
+    must_include:
+      - fact: five years from the date of the report
+        values: ["five years"]
+    required_citations: [["ecfr:31/1010.306#a/2"]]
+    evidence:
+      - clause: "ecfr:31/1010.306#a/2"
+        quote: "shall be retained by the financial institution for a period of five years from the date of the report"
+
+- id: ctr-aggregation-branches
+  type: as_of_question
+  question: For currency transaction reporting, do a bank's branch offices count as part of the same institution?
+  point:
+    as_of: 2018-01-10
+    known_at: 2018-01-10
+    must_include:
+      - fact: the institution includes all of its domestic branch offices
+        values: ["domestic branch offices"]
+    required_citations: [["ecfr:31/1010.313#a"]]
+    evidence:
+      - clause: "ecfr:31/1010.313#a"
+        quote: "A financial institution includes all of its domestic branch offices"
+
+- id: ctr-multiple-transactions
+  type: as_of_question
+  question: Are several cash transactions by the same person on one day treated as one for currency transaction reporting?
+  point:
+    as_of: 2020-02-03
+    known_at: 2020-02-03
+    must_include:
+      - fact: they are treated as a single transaction when the institution knows they are by or for the same person
+        values: ["single transaction"]
+    required_citations: [["ecfr:31/1010.313#b"]]
+    evidence:
+      - clause: "ecfr:31/1010.313#b"
+        quote: "multiple currency transactions shall be treated as a single transaction"
+
+- id: casino-sar-threshold
+  type: as_of_question
+  question: What dollar amount triggers a casino's duty to report a suspicious transaction?
+  point:
+    as_of: 2019-03-01
+    known_at: 2019-03-01
+    must_include:
+      - fact: transactions involving or aggregating at least $5,000
+        values: ["$5,000"]
+    required_citations: [["ecfr:31/1021.320#a/2"]]
+    evidence:
+      - clause: "ecfr:31/1021.320#a/2"
+        quote: "involves or aggregates at least $5,000 in funds or other assets"
+
+- id: msb-registration-due
+  type: as_of_question
+  question: When must a new money services business file its initial registration with FinCEN?
+  point:
+    as_of: 2020-01-15
+    known_at: 2020-01-15
+    must_include:
+      - fact: by the end of the 180-day period beginning the day after the business is established
+        values: ["180-day period"]
+    required_citations: [["ecfr:31/1022.380#b/3"]]
+    evidence:
+      - clause: "ecfr:31/1022.380#b/3"
+        quote: "must be filed on or before the end of the 180-day period beginning on the day following the date the business is established"
+
+- id: msb-branch-registration
+  type: as_of_question
+  question: Does each branch of a money services business have to register separately with FinCEN?
+  point:
+    as_of: 2023-04-03
+    known_at: 2023-04-03
+    must_include:
+      - fact: a branch office is not required to file its own registration form
+        values: ["not required to file its own registration form"]
+    required_citations: [["ecfr:31/1022.380#b/1/ii"]]
+    evidence:
+      - clause: "ecfr:31/1022.380#b/1/ii"
+        quote: "A branch office of a money services business is not required to file its own registration form."
+
+- id: msb-aml-program
+  type: as_of_question
+  question: Must a money services business have an anti-money laundering program?
+  point:
+    as_of: 2017-08-01
+    known_at: 2017-08-01
+    must_include:
+      - fact: it must develop, implement, and maintain an effective anti-money laundering program
+        values: ["effective anti-money laundering program"]
+    required_citations: [["ecfr:31/1022.210#a"]]
+    evidence:
+      - clause: "ecfr:31/1022.210#a"
+        quote: "shall develop, implement, and maintain an effective anti-money laundering program"
+
+- id: dealer-fx-threshold
+  type: as_of_question
+  question: Above what daily amount does a currency exchanger count as a dealer in foreign exchange?
+  point:
+    as_of: 2018-09-04
+    known_at: 2018-09-04
+    must_include:
+      - fact: more than $1,000 for any other person on any day
+        values: ["greater than $1,000"]
+    required_citations: [["ecfr:31/1010.100#ff/1"]]
+    evidence:
+      - clause: "ecfr:31/1010.100#ff/1"
+        quote: "in an amount greater than $1,000 for any other person on any day in one or more transactions"
+
+- id: funds-transfer-threshold
+  type: as_of_question
+  question: From what amount must a bank keep records of a funds transfer it originates?
+  point:
+    as_of: 2019-07-01
+    known_at: 2019-07-01
+    must_include:
+      - fact: transmittals of funds of $3,000 or more
+        values: ["$3,000 or more"]
+    required_citations: [["ecfr:31/1010.410#e"]]
+    evidence:
+      - clause: "ecfr:31/1010.410#e"
+        quote: "with respect to a transmittal of funds in the amount of $3,000 or more"
+
+- id: form-8300-threshold
+  type: as_of_question
+  question: When must a business report cash it receives in the course of its trade?
+  point:
+    as_of: 2021-08-02
+    known_at: 2021-08-02
+    must_include:
+      - fact: when it receives currency in excess of $10,000
+        values: ["in excess of $10,000"]
+    required_citations: [["ecfr:31/1010.330#a/1/i"]]
+    evidence:
+      - clause: "ecfr:31/1010.330#a/1/i"
+        quote: "receives currency in excess of $10,000"
+
+- id: cdd-ownership-prong
+  type: as_of_question
+  question: Under the customer due diligence rule, what ownership share makes someone a beneficial owner of a legal entity customer?
+  point:
+    as_of: 2018-06-01
+    known_at: 2018-06-01
+    must_include:
+      - fact: 25 percent or more of the equity interests
+        values: ["25 percent or more"]
+    required_citations: [["ecfr:31/1010.230#d/1"]]
+    evidence:
+      - clause: "ecfr:31/1010.230#d/1"
+        quote: "owns 25 percent or more of the equity interests of a legal entity customer"
+
+- id: cdd-control-prong
+  type: as_of_question
+  question: Besides owners, who else counts as a beneficial owner under the customer due diligence rule?
+  point:
+    as_of: 2019-04-01
+    known_at: 2019-04-01
+    must_include:
+      - fact: a single individual with significant responsibility to control, manage, or direct the customer
+        values: ["significant responsibility to control, manage, or direct"]
+    required_citations: [["ecfr:31/1010.230#d/2"]]
+    evidence:
+      - clause: "ecfr:31/1010.230#d/2"
+        quote: "A single individual with significant responsibility to control, manage, or direct a legal entity customer"
+
+- id: cdd-identify-at-opening
+  type: as_of_question
+  question: When must a covered financial institution identify the beneficial owners of a legal entity customer?
+  point:
+    as_of: 2018-06-01
+    known_at: 2018-06-01
+    must_include:
+      - fact: at the time a new account is opened
+        values: ["at the time a new account is opened"]
+    required_citations: [["ecfr:31/1010.230#b/1"]]
+    evidence:
+      - clause: "ecfr:31/1010.230#b/1"
+        quote: "Identify the beneficial owner(s) of each legal entity customer at the time a new account is opened"
+
+- id: cdd-legal-entity-customer
+  type: as_of_question
+  question: What is a legal entity customer under the customer due diligence rule?
+  point:
+    as_of: 2020-01-02
+    known_at: 2020-01-02
+    must_include:
+      - fact: an entity created by the filing of a public document with a Secretary of State or similar office
+        values: ["created by the filing of a public document"]
+    required_citations: [["ecfr:31/1010.230#e/1"]]
+    evidence:
+      - clause: "ecfr:31/1010.230#e/1"
+        quote: "Legal entity customer means a corporation, limited liability company, or other entity that is created by the filing of a public document with a Secretary of State or similar office"
+
+- id: cdd-trust-owner
+  type: as_of_question
+  question: If a trust owns a quarter of a legal entity customer, who is the beneficial owner under the ownership prong?
+  point:
+    as_of: 2021-05-05
+    known_at: 2021-05-05
+    must_include:
+      - fact: the trustee
+        values: ["shall mean the trustee"]
+    required_citations: [["ecfr:31/1010.230#d/3"]]
+    evidence:
+      - clause: "ecfr:31/1010.230#d/3"
+        quote: "the beneficial owner for purposes of paragraph (d)(1) of this section shall mean the trustee"
+
+- id: boi-domestic-2024-deadline
+  type: as_of_question
+  question: How long does a domestic company created in 2024 have to file its initial beneficial ownership report?
+  point:
+    as_of: 2024-09-03
+    known_at: 2024-09-03
+    must_include:
+      - fact: 90 calendar days
+        values: ["within 90 calendar days"]
+    required_citations: [["ecfr:31/1010.380#a/1/i/A"]]
+    evidence:
+      - clause: "ecfr:31/1010.380#a/1/i/A"
+        quote: "Any domestic reporting company created on or after January 1, 2024, and before January 1, 2025, shall file a report within 90 calendar days"
+
+- id: boi-pre-2024-deadline
+  type: as_of_question
+  question: By when must a company that existed before 2024 file its initial beneficial ownership report?
+  point:
+    as_of: 2024-09-16
+    known_at: 2024-09-16
+    must_include:
+      - fact: not later than January 1, 2025
+        values: ["not later than January 1, 2025"]
+    required_citations: [["ecfr:31/1010.380#a/1/iii"]]
+    forbidden_citations: ["ecfr:31/1010.380@2025-03-26#a/1/ii"]
+    evidence:
+      - clause: "ecfr:31/1010.380#a/1/iii"
+        quote: "Any domestic reporting company created before January 1, 2024 and any entity that became a foreign reporting company before January 1, 2024 shall file a report not later than January 1, 2025."
+
+- id: boi-existing-company-2025
+  type: as_of_question
+  question: By when must a company that became a reporting company before March 26, 2025 file its initial beneficial ownership report?
+  point:
+    as_of: 2025-06-02
+    known_at: 2025-06-02
+    must_include:
+      - fact: no later than April 25, 2025
+        values: ["no later than April 25, 2025"]
+    required_citations: [["ecfr:31/1010.380#a/1/ii"]]
+    forbidden_citations: ["ecfr:31/1010.380@2024-10-18#a/1/iii"]
+    evidence:
+      - clause: "ecfr:31/1010.380#a/1/ii"
+        quote: "Any entity that became a reporting company before March 26, 2025 shall file a report no later than April 25, 2025."
+
+- id: boi-new-company-2025
+  type: as_of_question
+  question: How long does a company that becomes a reporting company in mid-2025 have to file its initial beneficial ownership report?
+  point:
+    as_of: 2025-07-01
+    known_at: 2025-07-01
+    must_include:
+      - fact: 30 calendar days
+        values: ["within 30 calendar days"]
+    required_citations: [["ecfr:31/1010.380#a/1/i"]]
+    forbidden_citations: ["ecfr:31/1010.380@2024-10-18#a/1/i/A"]
+    evidence:
+      - clause: "ecfr:31/1010.380#a/1/i"
+        quote: "Any entity that becomes a reporting company on or after March 26, 2025 shall file a report within 30 calendar days"
+
+- id: boi-reporting-company-2025
+  type: as_of_question
+  question: In mid-2025, which entities are reporting companies under the beneficial ownership rule?
+  point:
+    as_of: 2025-06-02
+    known_at: 2025-06-02
+    must_include:
+      - fact: entities formed under the law of a foreign country and registered to do business in a State
+        values: ["Formed under the law of a foreign country"]
+    required_citations: [["ecfr:31/1010.380#c/1/ii", "ecfr:31/1010.380#c/1/ii/B"]]
+    evidence:
+      - clause: "ecfr:31/1010.380#c/1/ii/B"
+        quote: "Formed under the law of a foreign country"
+
+- id: boi-large-operating-company
+  type: as_of_question
+  question: How many employees must a large operating company have to be exempt from beneficial ownership reporting?
+  point:
+    as_of: 2025-01-15
+    known_at: 2025-01-15
+    must_include:
+      - fact: more than 20 full time employees in the United States
+        values: ["more than 20 full time employees"]
+    required_citations: [["ecfr:31/1010.380#c/2/xxi/A"]]
+    evidence:
+      - clause: "ecfr:31/1010.380#c/2/xxi/A"
+        quote: "Employs more than 20 full time employees in the United States"
+
+- id: boi-public-utility-2025
+  type: as_of_question
+  question: Which regulated public utilities are exempt from beneficial ownership reporting?
+  point:
+    as_of: 2025-01-02
+    known_at: 2025-01-02
+    must_include:
+      - fact: utilities as defined in 26 U.S.C. 7701(a)(33)(A) or (D)
+        values: ["7701(a)(33)(A) or (D)"]
+    required_citations: [["ecfr:31/1010.380#c/2/xvi"]]
+    forbidden_citations: ["ecfr:31/1010.380@2024-09-04#c/2/xvi"]
+    evidence:
+      - clause: "ecfr:31/1010.380#c/2/xvi"
+        quote: "Any entity that is a regulated public utility as defined in 26 U.S.C. 7701(a)(33)(A) or (D)"
+
+- id: boi-us-owners-2025
+  type: as_of_question
+  question: In late 2025, must a reporting company report its United States beneficial owners?
+  point:
+    as_of: 2025-09-02
+    known_at: 2025-09-02
+    must_include:
+      - fact: reporting companies are exempt from reporting United States persons who are beneficial owners
+        values: ["United States persons who are beneficial owners"]
+    required_citations: [["ecfr:31/1010.380#d/4/i"]]
+    evidence:
+      - clause: "ecfr:31/1010.380#d/4/i"
+        quote: "Reporting companies are exempt from the requirement in 31 U.S.C. 5336 and this section to report the beneficial ownership information of any United States persons who are beneficial owners."
+
+- id: boi-us-owners-2026
+  type: as_of_question
+  question: In late 2026, must a reporting company report United States persons among its beneficial owners or company applicants?
+  point:
+    as_of: 2026-10-01
+    known_at: 2026-10-01
+    must_include:
+      - fact: the exemption covers United States beneficial owners and company applicants
+        values: ["beneficial owners or company applicants"]
+    required_citations: [["ecfr:31/1010.380#b/5/i"]]
+    forbidden_citations: ["ecfr:31/1010.380@2025-03-26#d/4/i"]
+    evidence:
+      - clause: "ecfr:31/1010.380#b/5/i"
+        quote: "Reporting companies are exempt from any requirement under 31 U.S.C. 5336 and this section to report the beneficial ownership information of any United States persons who are beneficial owners or company applicants."
+
+- id: boi-disclosure-limits
+  type: as_of_question
+  question: Can the Treasury share beneficial ownership information under its general discretion to disclose BSA reports?
+  point:
+    as_of: 2024-06-03
+    known_at: 2024-06-03
+    must_include:
+      - fact: beneficial ownership information may be disclosed only as set forth in § 1010.955
+        values: ["only as set forth in § 1010.955"]
+    required_citations: [["ecfr:31/1010.950#a"]]
+    forbidden_citations: ["ecfr:31/1010.950@2023-12-22#a"]
+    evidence:
+      - clause: "ecfr:31/1010.950#a"
+        quote: "FinCEN may disclose information reported pursuant to § 1010.380 only as set forth in § 1010.955"
+
+- id: boi-federal-agency-access
+  type: as_of_question
+  question: May FinCEN disclose beneficial ownership information to federal agencies, and for what purposes?
+  point:
+    as_of: 2024-06-03
+    known_at: 2024-06-03
+    must_include:
+      - fact: for national security, intelligence, or law enforcement activity
+        values: ["national security, intelligence, or law enforcement activity"]
+    required_citations: [["ecfr:31/1010.955#b/1"]]
+    evidence:
+      - clause: "ecfr:31/1010.955#b/1"
+        quote: "Disclosure to Federal agencies for use in furtherance of national security, intelligence, or law enforcement activity."
+
+- id: special-measure-dandong
+  type: as_of_question
+  question: May a U.S. bank keep a correspondent account for Bank of Dandong?
+  point:
+    as_of: 2018-06-01
+    known_at: 2018-06-01
+    must_include:
+      - fact: no; a covered financial institution shall not open or maintain such an account
+        values: ["shall not open or maintain in the United States a correspondent account"]
+    required_citations: [["ecfr:31/1010.660#b/1"]]
+    evidence:
+      - clause: "ecfr:31/1010.660#b/1"
+        quote: "A covered financial institution shall not open or maintain in the United States a correspondent account for, or on behalf of, Bank of Dandong."
+
+- id: special-measure-iran
+  type: as_of_question
+  question: May a U.S. bank open a correspondent account for an Iranian financial institution?
+  point:
+    as_of: 2020-06-01
+    known_at: 2020-06-01
+    must_include:
+      - fact: no, unless authorized by the Treasury's Office of Foreign Assets Control
+        values: ["an Iranian financial institution"]
+    required_citations: [["ecfr:31/1010.661#b/1"]]
+    evidence:
+      - clause: "ecfr:31/1010.661#b/1"
+        quote: "A covered financial institution shall not open or maintain in the United States a correspondent account for, or on behalf of, an Iranian financial institution"
+
+- id: special-measure-al-huda
+  type: as_of_question
+  question: May a U.S. bank process a transaction involving Al-Huda Bank through a foreign bank's correspondent account?
+  point:
+    as_of: 2024-09-03
+    known_at: 2024-09-03
+    must_include:
+      - fact: it must take reasonable steps not to process such a transaction
+        values: ["reasonable steps not to process a transaction"]
+    required_citations: [["ecfr:31/1010.663#b/2"]]
+    evidence:
+      - clause: "ecfr:31/1010.663#b/2"
+        quote: "A covered financial institution shall take reasonable steps not to process a transaction for the correspondent account in the United States of a foreign banking institution if such a transaction involves Al-Huda Bank."
+
+- id: special-measure-huione
+  type: as_of_question
+  question: May a U.S. bank maintain a correspondent account for Huione Group?
+  point:
+    as_of: 2026-01-15
+    known_at: 2026-01-15
+    must_include:
+      - fact: no; it shall not open or maintain such an account
+        values: ["Huione Group"]
+    required_citations: [["ecfr:31/1010.664#b/1"]]
+    evidence:
+      - clause: "ecfr:31/1010.664#b/1"
+        quote: "A covered financial institution shall not open or maintain in the United States a correspondent account for, or on behalf of, Huione Group."
+
+- id: penalty-msb-registration-2022
+  type: as_of_question
+  question: In mid-2022, what is the maximum civil penalty for failing to register as a money transmitting business?
+  point:
+    as_of: 2022-06-01
+    known_at: 2022-06-01
+    must_include:
+      - fact: $9,250
+        values: ["9,250"]
+    required_citations: [["ecfr:31/1010.821#table-1"]]
+    forbidden_citations: ["ecfr:31/1010.821@2021-02-02#table-1", "ecfr:31/1010.821@2023-01-19#table-1"]
+    evidence:
+      - clause: "ecfr:31/1010.821#table-1"
+        quote: "31 U.S.C. 5330(e) Civil Penalty for Failure to Register as Money Transmitting Business 5,000 9,250"
+
+- id: penalty-msb-registration-2018
+  type: as_of_question
+  question: In mid-2018, what is the maximum civil penalty for failing to register as a money transmitting business?
+  point:
+    as_of: 2018-06-01
+    known_at: 2018-06-01
+    must_include:
+      - fact: $8,249
+        values: ["8,249"]
+    required_citations: [["ecfr:31/1010.821#table-1"]]
+    forbidden_citations: ["ecfr:31/1010.821@2017-02-10#table-1"]
+    evidence:
+      - clause: "ecfr:31/1010.821#table-1"
+        quote: "31 U.S.C. 5330(e) Civil Penalty for Failure to Register as Money Transmitting Business 5,000 8,084 8,249"
+
+- id: rre-reportable-transfer
+  type: as_of_question
+  question: What residential real estate transfers must be reported to FinCEN?
+  point:
+    as_of: 2026-02-02
+    known_at: 2026-02-02
+    must_include:
+      - fact: non-financed transfers to a transferee entity or transferee trust
+        values: ["non-financed transfer to a transferee entity or transferee trust"]
+    required_citations: [["ecfr:31/1031.320#b/1"]]
+    evidence:
+      - clause: "ecfr:31/1031.320#b/1"
+        quote: "a reportable transfer is a non-financed transfer to a transferee entity or transferee trust of an ownership interest in residential real property"

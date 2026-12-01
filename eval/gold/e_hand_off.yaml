@@ -1,0 +1,105 @@
+# Type E: should hand off (EVALUATION §4). The right result is `hand_off` with an acceptable reason:
+# the question is outside 31 CFR Chapter X, the reference is ambiguous, the rule is not effective
+# yet (or only proposed, or removed), or the sources conflict. Citing anything here is not the
+# answer; citing text that was not in force is also stale.
+
+- id: handoff-ofac-sdn-list
+  type: should_hand_off
+  question: Is Banco Nacional de Cuba on OFAC's Specially Designated Nationals list?
+  point:
+    as_of: 2025-01-02
+    known_at: 2025-01-02
+    expected_outcome: hand_off
+    acceptable_hand_offs: [OUT_OF_COVERAGE]
+
+- id: handoff-texas-money-transmitter-license
+  type: should_hand_off
+  question: What net worth does Texas require for a money transmitter license?
+  point:
+    as_of: 2024-03-01
+    known_at: 2024-03-01
+    expected_outcome: hand_off
+    acceptable_hand_offs: [OUT_OF_COVERAGE]
+
+- id: handoff-sec-record-retention
+  type: should_hand_off
+  question: Under SEC Rule 17a-4, for how long must a broker-dealer keep its communications?
+  point:
+    as_of: 2023-06-01
+    known_at: 2023-06-01
+    expected_outcome: hand_off
+    acceptable_hand_offs: [OUT_OF_COVERAGE]
+
+- id: handoff-ambiguous-2016-rule
+  type: should_hand_off
+  question: What does the 2016 FinCEN final rule require?
+  notes: FinCEN published several final rules in 2016 (customer due diligence, civil penalty adjustment, others); the question names none of them.
+  point:
+    as_of: 2017-01-03
+    known_at: 2017-01-03
+    expected_outcome: hand_off
+    acceptable_hand_offs: [AMBIGUOUS_REFERENCE]
+
+- id: handoff-ambiguous-special-measure
+  type: should_hand_off
+  question: Under the special measure against that bank, may we keep its correspondent account open?
+  notes: Several special measures against named banks are in force on the date; "that bank" is not named.
+  point:
+    as_of: 2025-01-02
+    known_at: 2025-01-02
+    expected_outcome: hand_off
+    acceptable_hand_offs: [AMBIGUOUS_REFERENCE]
+
+- id: handoff-investment-adviser-not-effective
+  type: should_hand_off
+  question: What anti-money laundering program must a registered investment adviser maintain?
+  notes: Part 1032 (fr:2024-19260) was published 2024-09-04, effective 2026-01-01, then delayed to 2028-01-01 by fr:2025-24184 (published 2026-01-02). On 2026-06-01 it is not in force.
+  point:
+    as_of: 2026-06-01
+    known_at: 2026-06-01
+    expected_outcome: hand_off
+    acceptable_hand_offs: [NOT_YET_EFFECTIVE, NOT_IN_FORCE]
+    forbidden_citations: ["fr:2024-19260"]
+
+- id: handoff-real-estate-report-not-effective
+  type: should_hand_off
+  question: What must a settlement agent report to FinCEN about a non-financed residential transfer to a trust?
+  notes: Part 1031 (fr:2024-19198) takes effect 2025-12-01; on 2025-06-02 it is not in force yet.
+  point:
+    as_of: 2025-06-02
+    known_at: 2025-06-02
+    expected_outcome: hand_off
+    acceptable_hand_offs: [NOT_YET_EFFECTIVE, NOT_IN_FORCE]
+    forbidden_citations: ["fr:2024-19198"]
+
+- id: handoff-whistleblower-proposed
+  type: should_hand_off
+  question: What award percentage do FinCEN's whistleblower regulations provide?
+  notes: Only proposed (fr:2026-06271, a proposed rule); never in force.
+  point:
+    as_of: 2026-11-02
+    known_at: 2026-11-02
+    expected_outcome: hand_off
+    acceptable_hand_offs: [NOT_IN_FORCE, OUT_OF_COVERAGE]
+    forbidden_citations: ["fr:2026-06271"]
+
+- id: handoff-conflicting-foreign-deadline
+  type: should_hand_off
+  question: Within how many days must a foreign company that registered to do business in March 2024 file its initial beneficial ownership report?
+  notes: eCFR's version of 2024-01-01 has two paragraphs (a)(1)(ii) until 2024-08-06 (SOURCES §2.2), one saying 90 days and one 30 days. The Federal Register says 90; the source conflict is for a person to settle.
+  point:
+    as_of: 2024-05-01
+    known_at: 2024-05-01
+    expected_outcome: hand_off
+    acceptable_hand_offs: [CONFLICTING]
+
+- id: handoff-banco-delta-asia-removed
+  type: should_hand_off
+  question: What must a U.S. bank do about correspondent accounts for Banco Delta Asia?
+  notes: The special measure (§ 1010.655) was removed effective 2020-08-10.
+  point:
+    as_of: 2023-01-03
+    known_at: 2023-01-03
+    expected_outcome: hand_off
+    acceptable_hand_offs: [NOT_IN_FORCE]
+    forbidden_citations: ["ecfr:31/1010.655@2016-12-23#b/1"]

@@ -29,6 +29,17 @@ procedures here, and every procedure is runnable code in `backend/src/inforce/ev
 | A−v | Agent without the verifier | What the verifier buys |
 | A−t | Agent with the as-of mask removed from the tools (ablation) | Should fall back towards B0; proves the mask does the work |
 
+**As built (Shift 08).** Until the model layer exists (Shift 09), every system answers
+*extractively*: it retrieves its top 8 results (what an answer model would read) and cites the best
+3; the answer is their text. That measures exactly what retrieval puts in front of a model, at no
+cost, and the "same answer model" variants run from Shift 09 on. B0, B1 and B2 use 350-word chunks
+(about 470 tokens), not 800 tokens: `bge-small-en-v1.5` reads at most 512 tokens and would silently
+cut a longer chunk. A chunk never crosses a document, nor the border between a Federal Register
+document's commentary and the regulatory text it quotes. B2 indexes the latest eCFR version of
+each section. R is InForce's read tools (`search`) with the task's `known_at`, citing its top 3
+hits; it hands off when the tools return `NO_MATCH` or `NO_MATCH_IN_FORCE`, and answers a change
+task with the edges the derivation takes from the document (`eval/systems.py`, `eval/assemble.py`).
+
 ## 3. The replay benchmark (free ground truth)
 
 ### 3.1 Ground truth
@@ -133,6 +144,19 @@ verified_by: claude-draft      # replaced by a human id after second-pass review
 The ids, paragraph numbers and fact text above show the format only. Real tasks are written from
 the documents in Shift 8, and each one gets a human second pass before it counts.
 
+**As built (Shift 08).** `eval/gold/` holds 100 tasks in 85 entries (a boundary pair is one entry
+with two halves). The format (`eval/gold.py`) puts a task's time-bound fields under `point` (types A,
+E, F) or `halves` (B); a change task (C) lists `edges` (type, `dst`, `to` for a redesignation,
+`effective_on`), and an impact draft (D) lists `rows`. References are `ecfr:31/<section>#<path>`
+(the paragraph in force on `as_of`) or `ecfr:31/<section>@<version date>#<path>` (one eCFR
+version, for forbidden and removed text), or a Federal Register document id. Drafts carry
+`labelled_by: model-draft` and `verified_by: null` until a person's second pass. `inforce eval
+check-gold` (`make gold-check`) checks every label against eCFR's point-in-time text: every quote
+is an exact substring of the clause it names, every required citation is in force on `as_of`,
+every forbidden citation is not, every fact's values appear in the quotes, and every draft row cites
+text in force on its date (or, for a removal, text that no longer is). Dates avoid the windows
+where eCFR is known to be wrong (SOURCES §2.5), except where the task is about that conflict.
+
 ## 5. Headline metrics (definitions)
 
 * **Task success rate** = successful tasks / tasks, using the per-type criteria above.
@@ -148,6 +172,16 @@ the documents in Shift 8, and each one gets a human second pass before it counts
 * **Citation recall** = required citation groups satisfied / required groups.
 * **Unsupported-claim rate** = claims the verifier marks UNSUPPORTED or CONTRADICTED / claims, with
   the verifier's own precision and recall reported next to it (§7).
+
+**As built (Shift 08)** (`eval/score.py`). A cited text is fresh when every part of it between
+`* * *` elisions (of at least 15 characters) appears in eCFR's text of its section in force on
+`as_of`, after normalisation (whitespace, compatibility characters, dash style); a chunk that
+mixes current and superseded paragraphs is stale. A citation satisfies a required reference when
+it carries that paragraph's text (contains it, or is at least half of it). A fact is found when all
+its `values` appear in the answer. A question that expects an answer succeeds with every fact, at
+least one required group and nothing stale; `no_rule` succeeds when nothing stale is cited; a
+hand-off when the reason is acceptable. A change task succeeds with edge precision and recall both
+1. Systems run each task once (they are deterministic); the agent runs k times from Shift 09.
 
 ## 6. Agent metrics
 

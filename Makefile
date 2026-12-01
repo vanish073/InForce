@@ -1,4 +1,4 @@
-.PHONY: help setup check lint format typecheck test test-mongo ingest parse load report graph graph-load embed serve \
+.PHONY: help setup check lint format typecheck test test-mongo ingest parse load report graph graph-load embed gold-check eval serve \
 	ground-truth mongo-up mongo-down web-setup web-check web-dev web-e2e web-e2e-corpus image image-run
 
 MONGO_TEST_URI ?= mongodb://localhost:27017/?replicaSet=rs0&directConnection=true
@@ -46,6 +46,13 @@ graph-load:      ## The same, and write edges and derived versions to MongoDB (n
 
 embed:           ## Embed the derived clauses into MongoDB (a cache; after `make graph-load`)
 	cd backend && uv run inforce embed
+
+gold-check:      ## Check every gold task's labels against eCFR's point-in-time text
+	cd backend && uv run inforce eval check-gold --data-dir ../data --gold ../eval/gold
+
+eval:            ## Run B0, B1, B2 and R on the gold set; write the report, baselines and README scoreboard
+	cd backend && uv run inforce eval run --data-dir ../data --gold ../eval/gold \
+		--reports ../eval/reports --baselines ../eval/baselines --readme ../README.md
 
 serve:           ## Run the read API on :8000 over MongoDB (needs `make mongo-up` and `make load`)
 	cd backend && uv run inforce serve --port 8000

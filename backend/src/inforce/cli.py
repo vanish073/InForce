@@ -322,6 +322,77 @@ def _cmd_embed(args: argparse.Namespace) -> int:
     return 0
 
 
+def _git_sha() -> str:
+    import subprocess
+
+    def git(*args: str) -> str:
+        done = subprocess.run(["git", *args], capture_output=True, text=True, check=False)
+        return done.stdout.strip()
+
+    sha = git("rev-parse", "--short=12", "HEAD") or "unknown"
+    return f"{sha}-dirty" if git("status", "--porcelain") else sha
+
+
+def _cmd_eval_check(args: argparse.Namespace) -> int:
+    from inforce.eval import gold
+    from inforce.eval.labels import Labels
+
+    tasks = gold.load(Path(args.gold))
+    labels = Labels.from_data(_data_dir(args.data_dir))
+    problems = [p for task in tasks for p in gold.check(task, labels)]
+    counted = sum(2 if t.type == "boundary_pair" else 1 for t in tasks)
+    print(f"gold tasks:     {counted} ({len(tasks)} entries)")
+    for problem in problems:
+        print(f"PROBLEM {problem}")
+    unverified = sum(1 for t in tasks if t.verified_by is None)
+    print(f"awaiting a person's second pass: {unverified} of {len(tasks)} entries")
+    return 1 if problems else 0
+
+
+def _cmd_eval_run(args: argparse.Namespace) -> int:
+    from inforce.eval import assemble, gold, report, run, systems
+    from inforce.eval.labels import Labels
+    from inforce.graph.build import read_inputs
+
+    data_dir = _data_dir(args.data_dir)
+    tasks = gold.load(Path(args.gold))
+    labels = Labels.from_data(data_dir)
+    problems = [p for task in tasks for p in gold.check(task, labels)]
+    if problems:
+        print(
+            "error: the gold set does not match eCFR; run `inforce eval check-gold`",
+            file=sys.stderr,
+        )
+        return 1
+    embedder = FastEmbedder(threads=None)
+    wanted = [name.strip() for name in args.systems.split(",") if name.strip()]
+    chosen: list[systems.System] = []
+    edges: dict[str, run.EdgeSource] = {}
+    if any(name in wanted for name in ("B0", "B1", "B2")):
+        chosen += [s for s in assemble.chunk_systems(data_dir, embedder) if s.name in wanted]
+    if "R" in wanted:
+        inputs = read_inputs(data_dir)
+        chosen.append(assemble.rules_system(data_dir, embedder, inputs))
+        edges["R"] = assemble.rule_edges(inputs)
+    result = run.run(tasks, chosen, labels, edges=edges)
+    result.update({
+        "date": date.today().isoformat(), "git_sha": _git_sha(),
+        "tasks": sum(2 if t.type == "boundary_pair" else 1 for t in tasks), "entries": len(tasks),
+        "cite": systems.CITE, "depth": systems.DEPTH, "chunk_words": systems.CHUNK_WORDS,
+        "embedder": embedder.model,
+    })  # fmt: skip
+    json_path, md_path = report.write(result, Path(args.reports))
+    print(f"wrote {json_path} and {md_path}")
+    if args.baselines:
+        for path in report.write_baselines(result, Path(args.baselines)):
+            print(f"wrote {path}")
+    if args.readme:
+        report.update_readme(result, Path(args.readme))
+        print(f"updated the scoreboard in {args.readme}")
+    print(report.scoreboard(result))
+    return 0
+
+
 def _cmd_serve(args: argparse.Namespace) -> int:
     import uvicorn
 
@@ -409,6 +480,21 @@ def build_parser() -> argparse.ArgumentParser:
     report.add_argument("--data-dir", help="default: $INFORCE_DATA_DIR or ./data")
     report.add_argument("--out", default="eval/parse_quality")
     report.set_defaults(handler=_cmd_report)
+
+    evaluate = commands.add_parser("eval", help="the gold set and the eval runner")
+    eval_commands = evaluate.add_subparsers(dest="action", required=True)
+    check_gold = eval_commands.add_parser("check-gold", help="check every gold label against eCFR")
+    check_gold.add_argument("--data-dir", help="default: $INFORCE_DATA_DIR or ./data")
+    check_gold.add_argument("--gold", default="eval/gold")
+    check_gold.set_defaults(handler=_cmd_eval_check)
+    eval_run = eval_commands.add_parser("run", help="run the systems on the gold set and report")
+    eval_run.add_argument("--data-dir", help="default: $INFORCE_DATA_DIR or ./data")
+    eval_run.add_argument("--gold", default="eval/gold")
+    eval_run.add_argument("--systems", default="B0,B1,B2,R")
+    eval_run.add_argument("--reports", default="eval/reports")
+    eval_run.add_argument("--baselines", help="also write eval/baselines/<system>.json here")
+    eval_run.add_argument("--readme", help="also update the scoreboard in this README")
+    eval_run.set_defaults(handler=_cmd_eval_run)
 
     truth = commands.add_parser("ground-truth", help="freeze or verify the eCFR ground truth")
     truth_commands = truth.add_subparsers(dest="action", required=True)

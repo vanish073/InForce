@@ -1,0 +1,148 @@
+# Type D: impact drafts (EVALUATION §4): what a new rule changes for one kind of institution. Each
+# row's citations are checked against eCFR: a new or changed obligation cites text in force on its
+# effective date; a removed one cites the text it ends (with that version's date), which is no
+# longer in force then. Scored from the agent's drafts (Shift 12).
+
+- id: impact-domestic-llc-boi-ifr
+  type: impact_draft
+  question: What does the March 2025 interim final rule change for a Delaware LLC formed in 2023 with two U.S. owners?
+  document: "fr:2025-05199"
+  known_at: 2025-03-26
+  profile: A limited liability company formed in Delaware in 2023, owned by two United States citizens, with no exemption.
+  rows:
+    - change: removed
+      obligation: File an initial beneficial ownership report not later than January 1, 2025.
+      applies_to: domestic reporting companies created before January 1, 2024
+      effective_from: 2025-03-26
+      citations: ["ecfr:31/1010.380@2024-10-18#a/1/iii"]
+    - change: changed
+      obligation: Only entities formed under the law of a foreign country and registered to do business in a State are reporting companies; a domestic LLC is not one.
+      applies_to: entities created in the United States
+      effective_from: 2025-03-26
+      citations: ["ecfr:31/1010.380#c/1/ii"]
+
+- id: impact-foreign-company-boi-ifr
+  type: impact_draft
+  question: What does the March 2025 interim final rule change for a foreign company registered to do business in Texas in 2023?
+  document: "fr:2025-05199"
+  known_at: 2025-03-26
+  profile: A company formed in Germany, registered to do business in Texas in 2023, with German and U.S. beneficial owners.
+  rows:
+    - change: changed
+      obligation: File the initial report no later than April 25, 2025 (instead of January 1, 2025).
+      applies_to: entities that became reporting companies before March 26, 2025
+      effective_from: 2025-03-26
+      citations: ["ecfr:31/1010.380#a/1/ii"]
+    - change: new
+      obligation: Do not report United States persons who are beneficial owners.
+      applies_to: reporting companies
+      effective_from: 2025-03-26
+      citations: ["ecfr:31/1010.380#d/4/i"]
+
+- id: impact-identifier-holder-2026
+  type: impact_draft
+  question: What does the August 2026 beneficial ownership revision change for a U.S. citizen who holds a FinCEN identifier?
+  document: "fr:2026-16576"
+  known_at: 2026-08-14
+  profile: A United States citizen who obtained a FinCEN identifier in 2024 and is a company applicant for a foreign reporting company.
+  rows:
+    - change: changed
+      obligation: Updating or correcting FinCEN identifier information is required only of individuals who are not United States persons.
+      applies_to: individuals with a FinCEN identifier
+      effective_from: 2026-08-14
+      citations: ["ecfr:31/1010.380#b/4/iii/A"]
+    - change: new
+      obligation: United States persons are exempt from providing beneficial ownership information as company applicants too.
+      applies_to: United States persons who are beneficial owners or company applicants
+      effective_from: 2026-08-14
+      citations: ["ecfr:31/1010.380#b/5/ii"]
+    - change: removed
+      obligation: The earlier exemption limited to beneficial owners is replaced.
+      applies_to: United States persons
+      effective_from: 2026-08-14
+      citations: ["ecfr:31/1010.380@2025-03-26#d/4/ii"]
+
+- id: impact-msb-penalty-2022
+  type: impact_draft
+  question: What does the January 2022 inflation adjustment change for a money transmitter?
+  document: "fr:2022-01284"
+  known_at: 2022-01-24
+  profile: A licensed money transmitter registered with FinCEN as a money services business.
+  rows:
+    - change: changed
+      obligation: The maximum civil penalty for failing to register as a money transmitting business rises to $9,250.
+      applies_to: money transmitting businesses
+      effective_from: 2022-01-24
+      citations: ["ecfr:31/1010.821#table-1"]
+
+- id: impact-bank-al-huda
+  type: impact_draft
+  question: What does the Al-Huda Bank special measure require of an FDIC-insured bank with foreign correspondent accounts?
+  document: "fr:2024-14415"
+  known_at: 2024-07-03
+  profile: An FDIC-insured commercial bank maintaining correspondent accounts for foreign banks.
+  rows:
+    - change: new
+      obligation: Do not open or maintain a correspondent account for, or on behalf of, Al-Huda Bank.
+      applies_to: covered financial institutions
+      effective_from: 2024-08-02
+      citations: ["ecfr:31/1010.663#b/1"]
+    - change: new
+      obligation: Take reasonable steps not to process transactions involving Al-Huda Bank through foreign correspondent accounts.
+      applies_to: covered financial institutions
+      effective_from: 2024-08-02
+      citations: ["ecfr:31/1010.663#b/2"]
+
+- id: impact-broker-dealer-huione
+  type: impact_draft
+  question: What does the Huione Group special measure require of a registered broker-dealer?
+  document: "fr:2025-19571"
+  known_at: 2025-10-16
+  profile: A broker-dealer registered with the SEC that maintains accounts for foreign financial institutions.
+  rows:
+    - change: new
+      obligation: Do not open or maintain a correspondent account for, or on behalf of, Huione Group.
+      applies_to: covered financial institutions
+      effective_from: 2025-11-17
+      citations: ["ecfr:31/1010.664#b/1"]
+    - change: new
+      obligation: Take reasonable steps not to process transactions involving Huione Group.
+      applies_to: covered financial institutions
+      effective_from: 2025-11-17
+      citations: ["ecfr:31/1010.664#b/2"]
+
+- id: impact-gas-utility-exemption
+  type: impact_draft
+  question: What does the October 2024 public utility update change for a regulated natural gas utility defined under 26 U.S.C. 7701(a)(33)(D)?
+  document: "fr:2024-23920"
+  known_at: 2024-10-18
+  profile: A regulated natural gas distribution utility within 26 U.S.C. 7701(a)(33)(D), formed in 2024.
+  rows:
+    - change: changed
+      obligation: Regulated public utilities defined in 26 U.S.C. 7701(a)(33)(D) are exempt from beneficial ownership reporting.
+      applies_to: regulated public utilities
+      effective_from: 2024-10-18
+      citations: ["ecfr:31/1010.380#c/2/xvi"]
+
+- id: impact-uninsured-bank-2020
+  type: impact_draft
+  question: What does the 2020 rule change for a state-chartered bank that lacks a federal functional regulator?
+  document: "fr:2020-20325"
+  known_at: 2020-09-15
+  profile: A state-chartered private bank without federal deposit insurance or a federal functional regulator.
+  rows:
+    - change: new
+      obligation: Maintain an anti-money laundering program that complies with §§ 1010.610 and 1010.620 and includes internal controls.
+      applies_to: banks lacking a federal functional regulator
+      effective_from: 2020-11-16
+      citations: ["ecfr:31/1020.210#b", "ecfr:31/1020.210#b/2/i"]
+    - change: changed
+      obligation: Implement a written Customer Identification Program as part of the AML compliance program.
+      applies_to: banks required to have an AML compliance program
+      effective_from: 2020-11-16
+      citations: ["ecfr:31/1020.220#a/1"]
+    - change: removed
+      obligation: The temporary exemption from the AML program requirement for banks lacking a federal functional regulator ends.
+      applies_to: banks lacking a federal functional regulator
+      effective_from: 2020-11-16
+      citations: ["ecfr:31/1010.205@2020-09-15#b/2"]

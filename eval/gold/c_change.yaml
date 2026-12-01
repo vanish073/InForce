@@ -1,0 +1,146 @@
+# Type C: change tasks (EVALUATION §4). A new rule arrives: what does it amend, and from when?
+# Gold edges are read by hand from each rule's amendatory instructions and DATES statement, and
+# typed as DESIGN §8.1 says (as built): adding or revising a whole section is `supersedes`,
+# removing or reserving one is `withdraws`; revising a paragraph, its heading or reserving it is
+# `amends_substitute`; adding one `amends_insert`; removing one `amends_delete`; a redesignation
+# `consolidates_into` (from `dst` to `to`). A dst without a path is the whole section (or its
+# heading).
+
+- id: change-dandong-special-measure
+  type: change_task
+  question: What does the Bank of Dandong final rule change in 31 CFR, and from when?
+  document: "fr:2017-24238"
+  known_at: 2017-11-08
+  notes: 'DATES: "This final rule is effective December 8, 2017." Instruction 2 adds § 1010.660.'
+  edges:
+    - {type: supersedes, dst: "ecfr:31/1010.660", effective_on: 2017-12-08}
+
+- id: change-iran-fifth-special-measure
+  type: change_task
+  question: What does the fifth special measure against Iran change in 31 CFR, and from when?
+  document: "fr:2019-23697"
+  known_at: 2019-11-04
+  notes: 'DATES: "This final rule is effective November 14, 2019." Instruction 2 adds § 1010.661.'
+  edges:
+    - {type: supersedes, dst: "ecfr:31/1010.661", effective_on: 2019-11-14}
+
+- id: change-banco-delta-asia-repeal
+  type: change_task
+  question: What does the repeal of the Banco Delta Asia special measure change, and from when?
+  document: "fr:2020-17143"
+  known_at: 2020-08-10
+  notes: 'DATES: "Effective August 10, 2020." Instruction 2: "Section 1010.655 is removed."'
+  edges:
+    - {type: withdraws, dst: "ecfr:31/1010.655", effective_on: 2020-08-10}
+
+- id: change-banks-without-federal-regulator
+  type: change_task
+  question: What does the 2020 rule for banks lacking a federal functional regulator amend, and from when?
+  document: "fr:2020-20325"
+  known_at: 2020-09-15
+  notes: 'DATES: "Effective Date: November 16, 2020." The compliance date (March 15, 2021) is not the effective date.'
+  edges:
+    - {type: amends_delete, dst: "ecfr:31/1010.205#b/1/vi", effective_on: 2020-11-16}
+    - {type: consolidates_into, dst: "ecfr:31/1010.205#b/1/vii", to: "ecfr:31/1010.205#b/1/vi", effective_on: 2020-11-16}
+    - {type: consolidates_into, dst: "ecfr:31/1010.205#b/1/viii", to: "ecfr:31/1010.205#b/1/vii", effective_on: 2020-11-16}
+    - {type: consolidates_into, dst: "ecfr:31/1010.205#b/1/ix", to: "ecfr:31/1010.205#b/1/viii", effective_on: 2020-11-16}
+    - {type: amends_substitute, dst: "ecfr:31/1010.205#b/2", effective_on: 2020-11-16}
+    - {type: amends_substitute, dst: "ecfr:31/1010.205#b/3", effective_on: 2020-11-16}
+    - {type: amends_substitute, dst: "ecfr:31/1010.605#e/1/i", effective_on: 2020-11-16}
+    - {type: amends_delete, dst: "ecfr:31/1010.605#e/1/ii", effective_on: 2020-11-16}
+    - {type: amends_delete, dst: "ecfr:31/1010.605#e/1/iii", effective_on: 2020-11-16}
+    - {type: amends_delete, dst: "ecfr:31/1010.605#e/1/iv", effective_on: 2020-11-16}
+    - {type: amends_delete, dst: "ecfr:31/1010.605#e/1/v", effective_on: 2020-11-16}
+    - {type: amends_delete, dst: "ecfr:31/1010.605#e/1/vi", effective_on: 2020-11-16}
+    - {type: amends_delete, dst: "ecfr:31/1010.605#e/1/vii", effective_on: 2020-11-16}
+    - {type: consolidates_into, dst: "ecfr:31/1010.605#e/1/viii", to: "ecfr:31/1010.605#e/1/ii", effective_on: 2020-11-16}
+    - {type: consolidates_into, dst: "ecfr:31/1010.605#e/1/ix", to: "ecfr:31/1010.605#e/1/iii", effective_on: 2020-11-16}
+    - {type: consolidates_into, dst: "ecfr:31/1010.605#e/1/x", to: "ecfr:31/1010.605#e/1/iv", effective_on: 2020-11-16}
+    - {type: amends_delete, dst: "ecfr:31/1020.100#b", effective_on: 2020-11-16}
+    - {type: amends_delete, dst: "ecfr:31/1020.100#d", effective_on: 2020-11-16}
+    - {type: consolidates_into, dst: "ecfr:31/1020.100#c", to: "ecfr:31/1020.100#b", effective_on: 2020-11-16}
+    - {type: supersedes, dst: "ecfr:31/1020.210", effective_on: 2020-11-16}
+    - {type: amends_substitute, dst: "ecfr:31/1020.220", effective_on: 2020-11-16}
+    - {type: amends_substitute, dst: "ecfr:31/1020.220#a/1", effective_on: 2020-11-16}
+
+- id: change-orders-section-1010-370
+  type: change_task
+  question: What does the 2021 rule on orders imposing additional reporting and recordkeeping change?
+  document: "fr:2021-24602"
+  known_at: 2021-11-15
+  notes: 'DATES: "Effective Date: November 15, 2021." Revises the heading, (a), (b) and (d)(1); adds (e).'
+  edges:
+    - {type: amends_substitute, dst: "ecfr:31/1010.370", effective_on: 2021-11-15}
+    - {type: amends_substitute, dst: "ecfr:31/1010.370#a", effective_on: 2021-11-15}
+    - {type: amends_substitute, dst: "ecfr:31/1010.370#b", effective_on: 2021-11-15}
+    - {type: amends_substitute, dst: "ecfr:31/1010.370#d/1", effective_on: 2021-11-15}
+    - {type: amends_insert, dst: "ecfr:31/1010.370#e", effective_on: 2021-11-15}
+
+- id: change-fbar-penalty-section
+  type: change_task
+  question: What does the 2021 rule on FBAR civil penalties change in § 1010.820?
+  document: "fr:2021-27623"
+  known_at: 2021-12-23
+  notes: 'DATES: "The final rule is effective December 23, 2021."'
+  edges:
+    - {type: amends_delete, dst: "ecfr:31/1010.820#g", effective_on: 2021-12-23}
+    - {type: consolidates_into, dst: "ecfr:31/1010.820#h", to: "ecfr:31/1010.820#g", effective_on: 2021-12-23}
+    - {type: consolidates_into, dst: "ecfr:31/1010.820#i", to: "ecfr:31/1010.820#h", effective_on: 2021-12-23}
+
+- id: change-boi-access-rule
+  type: change_task
+  question: What does the beneficial ownership information access rule change, and from when?
+  document: "fr:2023-27973"
+  known_at: 2023-12-22
+  notes: 'DATES: "These rules are effective February 20, 2024." eCFR shows § 1010.955 as a placeholder from December 22, 2023.'
+  edges:
+    - {type: amends_substitute, dst: "ecfr:31/1010.950", effective_on: 2024-02-20}
+    - {type: amends_substitute, dst: "ecfr:31/1010.950#a", effective_on: 2024-02-20}
+    - {type: supersedes, dst: "ecfr:31/1010.955", effective_on: 2024-02-20}
+
+- id: change-al-huda-special-measure
+  type: change_task
+  question: What does the Al-Huda Bank special measure change in 31 CFR, and from when?
+  document: "fr:2024-14415"
+  known_at: 2024-07-03
+  notes: 'DATES: "This final rule is effective August 2, 2024."'
+  edges:
+    - {type: supersedes, dst: "ecfr:31/1010.663", effective_on: 2024-08-02}
+
+- id: change-public-utility-exemption
+  type: change_task
+  question: What does the 2024 public utility update to the beneficial ownership rule change, and from when?
+  document: "fr:2024-23920"
+  known_at: 2024-10-18
+  notes: 'DATES reads "This rule is October 18, 2024." (the word "effective" is missing); read as effective on publication.'
+  edges:
+    - {type: amends_substitute, dst: "ecfr:31/1010.380#c/2/xvi", effective_on: 2024-10-18}
+
+- id: change-reserve-civil-penalty-section
+  type: change_task
+  question: What does the 2025 "Eliminating Unnecessary Regulations" rule change in 31 CFR Chapter X?
+  document: "fr:2025-06353"
+  known_at: 2025-04-15
+  notes: 'A direct final rule: "effective June 16, 2025 without further action, unless significant adverse comment is received". Instruction 5 (§§ 31.211–31.216) is outside Chapter X.'
+  edges:
+    - {type: withdraws, dst: "ecfr:31/1010.820", effective_on: 2025-06-16}
+
+- id: change-huione-special-measure
+  type: change_task
+  question: What does the Huione Group special measure change in 31 CFR, and from when?
+  document: "fr:2025-19571"
+  known_at: 2025-10-16
+  notes: 'DATES: "This final rule is effective November 17, 2025." The instruction reads "Add 1010.664" without the section sign.'
+  edges:
+    - {type: supersedes, dst: "ecfr:31/1010.664", effective_on: 2025-11-17}
+
+- id: change-boi-2026-revision
+  type: change_task
+  question: What does the August 2026 beneficial ownership revision change, and from when?
+  document: "fr:2026-16576"
+  known_at: 2026-08-14
+  notes: 'DATES: "This rule is effective August 14, 2026."'
+  edges:
+    - {type: amends_substitute, dst: "ecfr:31/1010.380#b/4/iii/A", effective_on: 2026-08-14}
+    - {type: amends_insert, dst: "ecfr:31/1010.380#b/5", effective_on: 2026-08-14}
+    - {type: amends_delete, dst: "ecfr:31/1010.380#d/4", effective_on: 2026-08-14}

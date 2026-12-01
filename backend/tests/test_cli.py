@@ -159,6 +159,35 @@ def test_embed_fills_the_cache_once(
     assert cli.main(["embed", "--embedder", "none"]) == 2
 
 
+def test_eval_check_gold_checks_labels_against_ecfr(
+    fixture_corpus: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """§ 1010.380 as of 2024-01-01 is a real fixture text: one consistent task, one that is not."""
+    good = """
+- id: fixture-boi
+  type: as_of_question
+  question: By when must a company that existed before 2024 file?
+  point:
+    as_of: 2024-03-01
+    known_at: 2024-03-01
+    must_include: [{fact: "January 1, 2025", values: ["not later than January 1, 2025"]}]
+    required_citations: [["ecfr:31/1010.380#a/1/iii"]]
+    evidence:
+      - clause: "ecfr:31/1010.380#a/1/iii"
+        quote: "shall file a report not later than January 1, 2025."
+"""
+    gold = tmp_path / "gold"
+    gold.mkdir()
+    (gold / "a.yaml").write_text(good, encoding="utf-8")
+    args = ["eval", "check-gold", "--data-dir", str(fixture_corpus), "--gold", str(gold)]
+    assert cli.main(args) == 0
+    assert "gold tasks:     1 (1 entries)" in capsys.readouterr().out
+    (gold / "a.yaml").write_text(good.replace("January 1, 2025.", "January 1, 2026."),
+                                 encoding="utf-8")  # fmt: skip
+    assert cli.main(args) == 1
+    assert "PROBLEM fixture-boi: the quote is not in" in capsys.readouterr().out
+
+
 def test_serve_reads_its_port_and_build_from_the_environment(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

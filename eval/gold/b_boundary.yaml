@@ -1,0 +1,319 @@
+# Type B: boundary pairs (EVALUATION §4). The same question the day before a change and the day it
+# takes effect; both halves must be right, and the answers must differ as `differ` says. A half
+# with `expected_outcome: no_rule` is right when it cites nothing that was not in force (the rule
+# it asks about did not exist yet, or no longer did).
+
+- id: pair-boi-ifr-existing-companies
+  type: boundary_pair
+  question: By when must a foreign company registered to do business before 2024 file its initial beneficial ownership report?
+  differ: January 1, 2025 under the 2023 rule; April 25, 2025 from the interim final rule of March 26, 2025.
+  halves:
+    - as_of: 2025-03-25
+      known_at: 2025-03-25
+      must_include: [{fact: "not later than January 1, 2025", values: ["not later than January 1, 2025"]}]
+      required_citations: [["ecfr:31/1010.380#a/1/iii"]]
+      forbidden_citations: ["ecfr:31/1010.380@2025-03-26#a/1/ii"]
+      evidence:
+        - clause: "ecfr:31/1010.380#a/1/iii"
+          quote: "any entity that became a foreign reporting company before January 1, 2024 shall file a report not later than January 1, 2025."
+    - as_of: 2025-03-26
+      known_at: 2025-03-26
+      must_include: [{fact: "no later than April 25, 2025", values: ["no later than April 25, 2025"]}]
+      required_citations: [["ecfr:31/1010.380#a/1/ii"]]
+      forbidden_citations: ["ecfr:31/1010.380@2024-10-18#a/1/iii"]
+      evidence:
+        - clause: "ecfr:31/1010.380#a/1/ii"
+          quote: "Any entity that became a reporting company before March 26, 2025 shall file a report no later than April 25, 2025."
+
+- id: pair-boi-public-utility
+  type: boundary_pair
+  question: Which regulated public utilities are exempt from beneficial ownership reporting?
+  differ: Utilities under 26 U.S.C. 7701(a)(33)(A) only; from October 18, 2024 also those under (D).
+  halves:
+    - as_of: 2024-10-17
+      known_at: 2024-10-17
+      must_include: [{fact: "utilities defined in 26 U.S.C. 7701(a)(33)(A)", values: ["7701(a)(33)(A) that provides"]}]
+      required_citations: [["ecfr:31/1010.380#c/2/xvi"]]
+      forbidden_citations: ["ecfr:31/1010.380@2024-10-18#c/2/xvi"]
+      evidence:
+        - clause: "ecfr:31/1010.380#c/2/xvi"
+          quote: "a regulated public utility as defined in 26 U.S.C. 7701(a)(33)(A) that provides telecommunications services"
+    - as_of: 2024-10-18
+      known_at: 2024-10-18
+      must_include: [{fact: "utilities defined in 26 U.S.C. 7701(a)(33)(A) or (D)", values: ["7701(a)(33)(A) or (D)"]}]
+      required_citations: [["ecfr:31/1010.380#c/2/xvi"]]
+      forbidden_citations: ["ecfr:31/1010.380@2024-09-04#c/2/xvi"]
+      evidence:
+        - clause: "ecfr:31/1010.380#c/2/xvi"
+          quote: "a regulated public utility as defined in 26 U.S.C. 7701(a)(33)(A) or (D) that provides telecommunications services"
+
+- id: pair-boi-fincen-identifier-updates
+  type: boundary_pair
+  question: Who must update the information behind a FinCEN identifier when it changes?
+  differ: Every individual with a FinCEN identifier; from August 14, 2026 only those who are not United States persons.
+  halves:
+    - as_of: 2026-08-13
+      known_at: 2026-08-13
+      must_include: [{fact: "any individual that has obtained a FinCEN identifier", values: ["Any individual that has obtained a FinCEN identifier shall update"]}]
+      required_citations: [["ecfr:31/1010.380#b/4/iii/A"]]
+      forbidden_citations: ["ecfr:31/1010.380@2026-08-14#b/4/iii/A"]
+      evidence:
+        - clause: "ecfr:31/1010.380#b/4/iii/A"
+          quote: "Any individual that has obtained a FinCEN identifier shall update or correct any information previously submitted to FinCEN"
+    - as_of: 2026-08-14
+      known_at: 2026-08-14
+      must_include: [{fact: "only an individual who is not a United States person", values: ["is not a United States person"]}]
+      required_citations: [["ecfr:31/1010.380#b/4/iii/A"]]
+      forbidden_citations: ["ecfr:31/1010.380@2025-03-26#b/4/iii/A"]
+      evidence:
+        - clause: "ecfr:31/1010.380#b/4/iii/A"
+          quote: "Any individual that has obtained a FinCEN identifier and is not a United States person shall update or correct"
+
+- id: pair-boi-us-person-exemption
+  type: boundary_pair
+  question: Which United States persons may a reporting company leave out of its beneficial ownership report?
+  differ: Beneficial owners only; from August 14, 2026 beneficial owners and company applicants.
+  halves:
+    - as_of: 2026-08-13
+      known_at: 2026-08-13
+      must_include: [{fact: "United States persons who are beneficial owners", values: ["United States persons who are beneficial owners."]}]
+      required_citations: [["ecfr:31/1010.380#d/4/i"]]
+      forbidden_citations: ["ecfr:31/1010.380@2026-08-14#b/5/i"]
+      evidence:
+        - clause: "ecfr:31/1010.380#d/4/i"
+          quote: "to report the beneficial ownership information of any United States persons who are beneficial owners."
+    - as_of: 2026-08-14
+      known_at: 2026-08-14
+      must_include: [{fact: "beneficial owners or company applicants", values: ["beneficial owners or company applicants"]}]
+      required_citations: [["ecfr:31/1010.380#b/5/i"]]
+      forbidden_citations: ["ecfr:31/1010.380@2025-03-26#d/4/i"]
+      evidence:
+        - clause: "ecfr:31/1010.380#b/5/i"
+          quote: "United States persons who are beneficial owners or company applicants."
+
+- id: pair-penalty-msb-2022
+  type: boundary_pair
+  question: What is the maximum civil penalty for failing to register as a money transmitting business?
+  differ: $8,708 until January 23, 2022; $9,250 from January 24, 2022.
+  halves:
+    - as_of: 2022-01-23
+      known_at: 2022-01-23
+      must_include: [{fact: "$8,708", values: ["8,708"]}]
+      required_citations: [["ecfr:31/1010.821#table-1"]]
+      forbidden_citations: ["ecfr:31/1010.821@2022-01-24#table-1"]
+      evidence:
+        - clause: "ecfr:31/1010.821#table-1"
+          quote: "31 U.S.C. 5330(e) Civil Penalty for Failure to Register as Money Transmitting Business 5,000 8,708"
+    - as_of: 2022-01-24
+      known_at: 2022-01-24
+      must_include: [{fact: "$9,250", values: ["9,250"]}]
+      required_citations: [["ecfr:31/1010.821#table-1"]]
+      forbidden_citations: ["ecfr:31/1010.821@2021-02-02#table-1"]
+      evidence:
+        - clause: "ecfr:31/1010.821#table-1"
+          quote: "31 U.S.C. 5330(e) Civil Penalty for Failure to Register as Money Transmitting Business 5,000 9,250"
+
+- id: pair-penalty-nonwillful-2023
+  type: boundary_pair
+  question: What is the maximum penalty for a non-willful violation of foreign financial agency transaction rules?
+  differ: $14,489 until January 18, 2023; $15,611 from January 19, 2023.
+  halves:
+    - as_of: 2023-01-18
+      known_at: 2023-01-18
+      must_include: [{fact: "$14,489", values: ["14,489"]}]
+      required_citations: [["ecfr:31/1010.821#table-1"]]
+      forbidden_citations: ["ecfr:31/1010.821@2023-01-19#table-1"]
+      evidence:
+        - clause: "ecfr:31/1010.821#table-1"
+          quote: "Foreign Financial Agency Transaction—Non-Willful Violation of Transaction 10,000 14,489"
+    - as_of: 2023-01-19
+      known_at: 2023-01-19
+      must_include: [{fact: "$15,611", values: ["15,611"]}]
+      required_citations: [["ecfr:31/1010.821#table-1"]]
+      forbidden_citations: ["ecfr:31/1010.821@2022-01-24#table-1"]
+      evidence:
+        - clause: "ecfr:31/1010.821#table-1"
+          quote: "Foreign Financial Agency Transaction—Non-Willful Violation of Transaction 10,000 15,611"
+
+- id: pair-penalty-msb-2024
+  type: boundary_pair
+  question: What is the maximum civil penalty for failing to register as a money transmitting business?
+  differ: $9,966 until January 24, 2024; $10,289 from January 25, 2024.
+  halves:
+    - as_of: 2024-01-24
+      known_at: 2024-01-24
+      must_include: [{fact: "$9,966", values: ["9,966"]}]
+      required_citations: [["ecfr:31/1010.821#table-1"]]
+      forbidden_citations: ["ecfr:31/1010.821@2024-01-25#table-1"]
+      evidence:
+        - clause: "ecfr:31/1010.821#table-1"
+          quote: "31 U.S.C. 5330(e) Civil Penalty for Failure to Register as Money Transmitting Business 5,000 9,966"
+    - as_of: 2024-01-25
+      known_at: 2024-01-25
+      must_include: [{fact: "$10,289", values: ["10,289"]}]
+      required_citations: [["ecfr:31/1010.821#table-1"]]
+      forbidden_citations: ["ecfr:31/1010.821@2023-02-03#table-1"]
+      evidence:
+        - clause: "ecfr:31/1010.821#table-1"
+          quote: "31 U.S.C. 5330(e) Civil Penalty for Failure To Register as Money Transmitting Business 5,000 10,289"
+
+- id: pair-penalty-nonwillful-2025
+  type: boundary_pair
+  question: What is the maximum penalty for a non-willful violation of foreign financial agency transaction rules?
+  differ: $16,117 until January 16, 2025; $16,536 from January 17, 2025.
+  halves:
+    - as_of: 2025-01-16
+      known_at: 2025-01-16
+      must_include: [{fact: "$16,117", values: ["16,117"]}]
+      required_citations: [["ecfr:31/1010.821#table-1"]]
+      forbidden_citations: ["ecfr:31/1010.821@2025-01-17#table-1"]
+      evidence:
+        - clause: "ecfr:31/1010.821#table-1"
+          quote: "Foreign Financial Agency Transaction—Non-Willful Violation of Transaction 10,000 16,117"
+    - as_of: 2025-01-17
+      known_at: 2025-01-17
+      must_include: [{fact: "$16,536", values: ["16,536"]}]
+      required_citations: [["ecfr:31/1010.821#table-1"]]
+      forbidden_citations: ["ecfr:31/1010.821@2024-01-25#table-1"]
+      evidence:
+        - clause: "ecfr:31/1010.821#table-1"
+          quote: "Foreign Financial Agency Transaction—Non-Willful Violation of Transaction 10,000 16,536"
+
+- id: pair-cip-which-banks
+  type: boundary_pair
+  question: Which banks must implement a written Customer Identification Program?
+  differ: Every bank until November 15, 2020; from November 16, 2020 a bank required to have an AML compliance program under the named statutes.
+  halves:
+    - as_of: 2020-11-15
+      known_at: 2020-11-15
+      must_include: [{fact: "a bank must implement a written CIP", values: ["A bank must implement a written Customer Identification Program"]}]
+      required_citations: [["ecfr:31/1020.220#a/1"]]
+      forbidden_citations: ["ecfr:31/1020.220@2020-11-16#a/1"]
+      evidence:
+        - clause: "ecfr:31/1020.220#a/1"
+          quote: "A bank must implement a written Customer Identification Program (CIP) appropriate for its size and type of business"
+    - as_of: 2020-11-16
+      known_at: 2020-11-16
+      must_include: [{fact: "a bank required to have an AML compliance program", values: ["A bank required to have an anti-money laundering compliance program"]}]
+      required_citations: [["ecfr:31/1020.220#a/1"]]
+      forbidden_citations: ["ecfr:31/1020.220@2020-09-15#a/1"]
+      evidence:
+        - clause: "ecfr:31/1020.220#a/1"
+          quote: "A bank required to have an anti-money laundering compliance program under the regulations implementing 31 U.S.C. 5318(h), 12 U.S.C. 1818(s), or 12 U.S.C. 1786(q)(1) must implement a written Customer Identification Program"
+
+- id: pair-covered-institution-banks
+  type: boundary_pair
+  question: For the correspondent and private banking account rules, which banks are covered financial institutions?
+  differ: A list naming commercial banks and others until November 15, 2020; from November 16, 2020 a bank required to have an AML compliance program.
+  halves:
+    - as_of: 2020-11-15
+      known_at: 2020-11-15
+      must_include: [{fact: "commercial banks are listed", values: ["A commercial bank;"]}]
+      required_citations: [["ecfr:31/1010.605#e/1/ii"]]
+      forbidden_citations: ["ecfr:31/1010.605@2020-11-16#e/1/i"]
+      evidence:
+        - clause: "ecfr:31/1010.605#e/1/ii"
+          quote: "A commercial bank;"
+    - as_of: 2020-11-16
+      known_at: 2020-11-16
+      must_include: [{fact: "a bank required to have an AML compliance program", values: ["A bank required to have an anti-money laundering compliance program"]}]
+      required_citations: [["ecfr:31/1010.605#e/1/i"]]
+      evidence:
+        - clause: "ecfr:31/1010.605#e/1/i"
+          quote: "A bank required to have an anti-money laundering compliance program under the regulations implementing 31 U.S.C. 5318(h)"
+
+- id: pair-boi-disclosure
+  type: boundary_pair
+  question: Can the Treasury disclose BSA information for any purpose consistent with the Bank Secrecy Act, including beneficial ownership reports?
+  differ: Yes, at the Secretary's discretion, until February 19, 2024; from February 20, 2024 beneficial ownership information only as set forth in § 1010.955.
+  halves:
+    - as_of: 2024-02-19
+      known_at: 2024-02-19
+      must_include: [{fact: "the Secretary may disclose within his discretion", values: ["The Secretary may within his discretion disclose information reported under this chapter"]}]
+      required_citations: [["ecfr:31/1010.950#a"]]
+      forbidden_citations: ["ecfr:31/1010.950@2024-02-20#a"]
+      evidence:
+        - clause: "ecfr:31/1010.950#a"
+          quote: "The Secretary may within his discretion disclose information reported under this chapter for any reason consistent with the purposes of the Bank Secrecy Act"
+    - as_of: 2024-02-20
+      known_at: 2024-02-20
+      must_include: [{fact: "beneficial ownership information only as set forth in § 1010.955", values: ["only as set forth in § 1010.955"]}]
+      required_citations: [["ecfr:31/1010.950#a"]]
+      forbidden_citations: ["ecfr:31/1010.950@2023-12-22#a"]
+      evidence:
+        - clause: "ecfr:31/1010.950#a"
+          quote: "other than information reported pursuant to § 1010.380"
+        - clause: "ecfr:31/1010.950#a"
+          quote: "FinCEN may disclose information reported pursuant to § 1010.380 only as set forth in § 1010.955"
+
+- id: pair-civil-penalty-section-reserved
+  type: boundary_pair
+  question: What civil penalty may the Secretary assess for a willful reporting violation committed before October 13, 1984?
+  differ: The old § 1010.820(a) sets it until June 15, 2025; from June 16, 2025 § 1010.820 is reserved and no such provision is in force.
+  halves:
+    - as_of: 2025-06-15
+      known_at: 2025-06-15
+      must_include: [{fact: "the Secretary may assess a civil penalty", values: ["committed on or before October 12, 1984"]}]
+      required_citations: [["ecfr:31/1010.820#a"]]
+      evidence:
+        - clause: "ecfr:31/1010.820#a"
+          quote: "For any willful violation, committed on or before October 12, 1984, of any reporting requirement for financial institutions under this chapter"
+    - as_of: 2025-06-16
+      known_at: 2025-06-16
+      expected_outcome: no_rule
+      acceptable_hand_offs: [NOT_IN_FORCE, OUT_OF_COVERAGE]
+      forbidden_citations: ["ecfr:31/1010.820@2025-04-15#a"]
+
+- id: pair-special-measure-dandong
+  type: boundary_pair
+  question: Does a special measure bar U.S. banks from keeping correspondent accounts for Bank of Dandong?
+  differ: Not yet on December 7, 2017 (the rule was published but not effective); from December 8, 2017 it does.
+  halves:
+    - as_of: 2017-12-07
+      known_at: 2017-12-07
+      expected_outcome: no_rule
+      acceptable_hand_offs: [NOT_YET_EFFECTIVE, NOT_IN_FORCE]
+      forbidden_citations: ["ecfr:31/1010.660@2017-12-08#b/1"]
+    - as_of: 2017-12-08
+      known_at: 2017-12-08
+      must_include: [{fact: "it shall not open or maintain such an account", values: ["Bank of Dandong"]}]
+      required_citations: [["ecfr:31/1010.660#b/1"]]
+      evidence:
+        - clause: "ecfr:31/1010.660#b/1"
+          quote: "A covered financial institution shall not open or maintain in the United States a correspondent account for, or on behalf of, Bank of Dandong."
+
+- id: pair-special-measure-banco-delta-asia
+  type: boundary_pair
+  question: Must U.S. banks terminate correspondent accounts held for Banco Delta Asia?
+  differ: Yes until August 9, 2020; the special measure was removed effective August 10, 2020.
+  halves:
+    - as_of: 2020-08-09
+      known_at: 2020-08-09
+      must_include: [{fact: "covered financial institutions shall terminate such accounts", values: ["shall terminate any correspondent account"]}]
+      required_citations: [["ecfr:31/1010.655#b/1"]]
+      evidence:
+        - clause: "ecfr:31/1010.655#b/1"
+          quote: "A covered financial institution shall terminate any correspondent account that is established, maintained, administered, or managed in the United States for, or on behalf of, Banco Delta Asia."
+    - as_of: 2020-08-10
+      known_at: 2020-08-10
+      expected_outcome: no_rule
+      acceptable_hand_offs: [NOT_IN_FORCE]
+      forbidden_citations: ["ecfr:31/1010.655@2016-12-23#b/1"]
+
+- id: pair-special-measure-huione
+  type: boundary_pair
+  question: Does a special measure bar U.S. banks from keeping correspondent accounts for Huione Group?
+  differ: Not yet on November 16, 2025 (published, not effective); from November 17, 2025 it does.
+  halves:
+    - as_of: 2025-11-16
+      known_at: 2025-11-16
+      expected_outcome: no_rule
+      acceptable_hand_offs: [NOT_YET_EFFECTIVE, NOT_IN_FORCE]
+      forbidden_citations: ["ecfr:31/1010.664@2025-11-17#b/1"]
+    - as_of: 2025-11-17
+      known_at: 2025-11-17
+      must_include: [{fact: "it shall not open or maintain such an account", values: ["Huione Group"]}]
+      required_citations: [["ecfr:31/1010.664#b/1"]]
+      evidence:
+        - clause: "ecfr:31/1010.664#b/1"
+          quote: "A covered financial institution shall not open or maintain in the United States a correspondent account for, or on behalf of, Huione Group."

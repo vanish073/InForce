@@ -10,6 +10,7 @@ dependencies = [
     "httpx>=0.28",
     "numpy>=2.1",
     "pymongo>=4.10",
+    "pyyaml>=6.0",
     "rapidfuzz>=3.10",
     "uvicorn>=0.32",
 ]
@@ -25,6 +26,7 @@ dev = [
   "pytest>=8.3",
   "ruff>=0.8",
   "scipy>=1.14",
+  "types-pyyaml>=6.0",
 ]
 
 [build-system]
