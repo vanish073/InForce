@@ -399,7 +399,10 @@ def _cmd_eval_run(args: argparse.Namespace) -> int:
             except ConfigError as error:
                 print(f"error: {error}", file=sys.stderr)
                 return 2
-            agent = AgentSystem(gateway, context)
+            sandbox = None
+            if any(t.type == "injection_canary" for t in tasks):
+                sandbox = assemble.canary_sandbox(data_dir, embedder, inputs)
+            agent = AgentSystem(gateway, context, sandbox=sandbox)
             chosen.append(agent)
     result = run.run(tasks, chosen, labels, edges=edges)
     if agent is not None:

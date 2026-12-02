@@ -262,7 +262,7 @@ def test_a_spent_step_budget_asks_for_a_terminal_tool_then_hands_off() -> None:
     result = run(gw, Budget(steps=1))
     assert (result.status, result.hand_off) == (HANDED_OFF, HandOff.BUDGET_EXHAUSTED)
     assert len(adapter.sent) == 2  # one call past the budget, to let it finish
-    assert any(e["event"] == "budget" for e in result.events)
+    assert any(e["payload"].get("purpose") == "budget" for e in result.events)
 
 
 def test_the_warning_still_lets_the_model_finish() -> None:

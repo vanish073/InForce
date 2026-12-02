@@ -1,7 +1,8 @@
-"""The agent loop, by hand (DESIGN §12): a short state machine with explicit budgets.
+"""The agent loop, by hand (DESIGN §12): a short state machine with explicit budgets, logged
+step by step so a crashed run resumes where it stopped.
 
-One run: the frozen system prompt and tool set, the task in the first user message, then model
-call → tool calls → results until a terminal tool ends it. Every exit is a clean outcome:
+One run: the task's frozen system prompt and tool set, the task in the first user message, then
+model call → tool calls → results until a terminal tool ends it. Every exit is a clean outcome:
 
 * ``submit_answer`` whose citations name clauses this run read, with verbatim quotes → answered.
   An answer that fails that check comes back to the model as a tool error.
@@ -12,17 +13,31 @@ call → tool calls → results until a terminal tool ends it. Every exit is a c
   failure → ``PROVIDER_ERROR``; a refusal → ``MODEL_REFUSAL``.
 * A reply with no tool call is nudged once; a second → ``PROTOCOL``.
 
-The history is append-only (thinking blocks stay valid). Durable run logs and segment rollover
-are Shift 10; here the events stay in memory, in the result.
+**Durable** (decision 2). Each model reply is appended to the run log before any of its tool calls
+runs, and the tool results (with what they added to the evidence ledger) right after. ``Run.run``
+first replays the log: it rebuilds the message history byte for byte, the budgets spent and the
+evidence, then continues. A reply whose tools had not all been logged is acted on again without a
+new model call; write tools are idempotent per step, so nothing is staged twice.
+
+**Segments** (decision 3). The history inside a segment is append-only. When a call's prompt passes
+``segment_tokens``, the run continues in a new conversation seeded with the task, the evidence
+ledger (every clause read, with its interval and text) and a work log of the calls so far. Both
+are built from the run's own records, never by a model, so no evidence is summarised away and a
+rollover replays exactly.
+
+A tool outside the task's own set is refused before anything runs: the as-of task cannot stage,
+whatever a document tells it (DESIGN §15).
 """
 
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass, field
+from collections.abc import Callable
+from dataclasses import asdict, dataclass, field
 from datetime import date
-from typing import Any
+from typing import Any, Protocol
 
+from inforce.agent.runlog import RUNNING, RunLog
 from inforce.agent.tools import (
     AS_OF_TOOLS,
     BUDGET_SPENT,
@@ -34,8 +49,10 @@ from inforce.agent.tools import (
     HandOff,
     prompt_hash,
 )
+from inforce.agent.write import STAGE_EDGE, WRITE_NAMES, stage_edge
 from inforce.domain.ids import normalize_text
 from inforce.llm.gateway import Gateway
+from inforce.llm.ledger import Entry, Ledger
 from inforce.llm.types import (
     CassetteMiss,
     Message,
@@ -46,12 +63,18 @@ from inforce.llm.types import (
     StopReason,
     ToolCall,
     ToolResult,
+    ToolSpec,
+    Usage,
 )
 from inforce.tools.read import ReadContext, call
 
 ANSWERED = "answered"
 HANDED_OFF = "handed_off"
 QUOTE_MIN = 8  # characters: a shorter quote proves nothing
+SEGMENT_TOKENS = 60_000  # a prompt above this starts a new segment
+EXCERPT = 600  # characters of each clause in a segment's seed
+
+type Checkpoint = Callable[[str], None]
 
 
 @dataclass(frozen=True, slots=True)
@@ -61,17 +84,46 @@ class Budget:
     wall_seconds: float = 600.0  # of model calls: a free tier can take 45 s a call
 
 
+class Task(Protocol):
+    @property
+    def kind(self) -> str: ...
+    @property
+    def known_at(self) -> date: ...
+    @property
+    def system(self) -> str: ...
+    @property
+    def tools(self) -> tuple[ToolSpec, ...]: ...
+    def render(self) -> str: ...
+    def spec(self) -> dict[str, Any]: ...
+
+
 @dataclass(frozen=True, slots=True)
 class AsOfTask:
     question: str
     as_of: date
     known_at: date
 
+    @property
+    def kind(self) -> str:
+        return "ask"
+
+    @property
+    def system(self) -> str:
+        return SYSTEM
+
+    @property
+    def tools(self) -> tuple[ToolSpec, ...]:
+        return AS_OF_TOOLS
+
     def render(self) -> str:
         return (
             f"Question: {self.question}\n"
             f"As of: {self.as_of.isoformat()} (answer with the law in force on this date)"
         )
+
+    def spec(self) -> dict[str, Any]:
+        return {"kind": self.kind, "question": self.question, "as_of": self.as_of.isoformat(),
+                "known_at": self.known_at.isoformat()}  # fmt: skip
 
 
 @dataclass(slots=True)
@@ -107,7 +159,24 @@ class RunResult:
     calls: list[dict[str, Any]]  # the ledger: provider, models, tokens, cost of each call
     totals: dict[str, Any]
     evidence: list[Evidence]
+    run_id: str = "run"
+    proposals: list[str] = field(default_factory=list)  # ids this run staged
+    refused_tools: list[str] = field(default_factory=list)  # calls outside the task's tools
+    tool_inputs: list[dict[str, Any]] = field(default_factory=list)  # every call, as made
+    segments: int = 1
     events: list[dict[str, Any]] = field(default_factory=list)
+
+    def to_json(self) -> dict[str, Any]:
+        body = asdict(self)
+        del body["events"]
+        return body
+
+    @classmethod
+    def from_json(cls, body: dict[str, Any], events: list[dict[str, Any]]) -> RunResult:
+        fields = dict(body)
+        fields["citations"] = [Citation(**c) for c in body["citations"]]
+        fields["evidence"] = [Evidence(**e) for e in body["evidence"]]
+        return cls(**fields, events=events)
 
 
 _ASCII = str.maketrans({"\u2010": "-", "\u2011": "-", "\u2012": "-", "\u2018": "'",
@@ -150,35 +219,158 @@ def compact(envelope: dict[str, Any]) -> dict[str, Any]:
     return {**envelope, "data": data}
 
 
+def _summary(name: str, envelope: dict[str, Any]) -> str:
+    """One line of the work log: what a call returned, without its text."""
+    error = envelope.get("error")
+    if isinstance(error, dict):
+        return f"error {error.get('code') or error.get('reason')}"
+    if isinstance(error, str):
+        return f"rejected: {error}"
+    data = envelope.get("data")
+    if not isinstance(data, dict):
+        return "accepted" if envelope.get("accepted") else "done"
+    if name == "search":
+        return f"{len(data['hits'])} hits: " + ", ".join(h["citation"] for h in data["hits"])
+    if name == "fetch_clause":
+        return f"read {data['citation']} ({data['clause_id']})"
+    if name == "outline":
+        return f"{len(data['entries'])} entries of {data['section']}"
+    if name == "resolve_reference":
+        return "candidates: " + ", ".join(c["ref"] for c in data["candidates"][:5])
+    if name == "history":
+        return f"{len(data['versions'])} versions, {len(data['edges'])} edges"
+    if name == STAGE_EDGE:
+        return f"staged {data['proposal_id']}"
+    return "done"
+
+
+def response_json(response: Response) -> dict[str, Any]:
+    return {
+        "text": response.text,
+        "tool_calls": [{"id": c.id, "name": c.name, "input": c.input} for c in response.tool_calls],
+        "stop_reason": str(response.stop_reason),
+        "usage": asdict(response.usage),
+        "provider": response.provider,
+        "model": response.model,
+        "native": list(response.native),
+        "fallback": response.fallback,
+        "refusal_category": response.refusal_category,
+    }
+
+
+def response_from(body: dict[str, Any]) -> Response:
+    return Response(
+        text=body["text"],
+        tool_calls=tuple(ToolCall(c["id"], c["name"], c["input"]) for c in body["tool_calls"]),
+        stop_reason=StopReason(body["stop_reason"]),
+        usage=Usage(**body["usage"]),
+        provider=body["provider"],
+        model=body["model"],
+        native=tuple(body["native"]),
+        fallback=body["fallback"],
+        refusal_category=body["refusal_category"],
+    )
+
+
 class Run:
     def __init__(
         self,
         gateway: Gateway,
         context: ReadContext,
-        task: AsOfTask,
+        task: Task,
         budget: Budget,
+        *,
+        log: RunLog | None = None,
+        segment_tokens: int | None = None,
+        checkpoint: Checkpoint | None = None,
     ) -> None:
+        """``segment_tokens``: the prompt size that starts a new segment; by default the planner
+        route's own setting (a provider with a small per-request limit), else SEGMENT_TOKENS."""
         self.gateway = gateway
         self.reader = context.at(task.known_at)  # known_at is context, never a tool input
         self.task = task
         self.budget = budget
-        self.tools = AS_OF_TOOLS
+        self.log = log or RunLog.memory()
+        routes = gateway.provider.routes
+        configured = routes["planner"].segment_tokens if "planner" in routes else None
+        self.segment_tokens = segment_tokens or configured or SEGMENT_TOKENS
+        self.checkpoint = checkpoint or (lambda _: None)
+        self.tools = task.tools
+        self.tool_names = frozenset(t.name for t in self.tools)
         self.messages: list[Message] = [Message(role="user", text=task.render())]
         self.evidence: dict[str, Evidence] = {}
-        self.events: list[dict[str, Any]] = []
+        self.entries: list[Entry] = []
         self.steps = 0
         self.tool_calls = 0
-        self.first_call = len(gateway.ledger.entries)  # a gateway may serve several runs
+        self.nudged = False
+        self.warned_at: int | None = None  # the step count when the budget warning went out
+        self.refused: list[str] = []
+        self.tool_inputs: list[dict[str, Any]] = []
+        self.work: list[str] = []
+        self.segments = 1
+        self._pending: Response | None = None  # a logged reply not yet acted on
+        self._outcome: dict[str, Any] | None = None  # a logged terminal outcome not yet finished
+        self._result: RunResult | None = None
+
+    # -- the log --------------------------------------------------------------------------------
+
+    def _append(self, kind: str, payload: dict[str, Any]) -> None:
+        self.log.append(kind, payload)
+        self.checkpoint(kind)
+
+    def _replay(self) -> None:
+        """Rebuild the state of a run from its log (nothing in it is run again)."""
+        for event in self.log.events:
+            kind, payload = event["type"], event["payload"]
+            if kind == "run_started":
+                if payload["task"] != self.task.spec():
+                    raise ValueError(f"run {self.log.run_id} is a run of another task")
+            elif kind == "model_call":
+                response = response_from(payload["response"])
+                self.entries.append(Entry(**payload["entry"]))
+                self.steps = payload["step"]
+                self.messages.append(response.message())
+                self._pending = response
+            elif kind == "message":
+                self.messages.append(Message(role=payload["role"], text=payload["text"]))
+                if payload["purpose"] == "nudge":
+                    self.nudged = True
+                    self._pending = None
+                elif payload["purpose"] == "budget":
+                    self.warned_at = payload["at_step"]
+            elif kind == "tool_results":
+                self._pending = None
+                self._apply_results(payload)
+            elif kind == "segment":
+                self.messages = [Message(role="user", text=payload["seed"])]
+                self.segments = payload["segment"]
+            elif kind == "finished":
+                self._result = RunResult.from_json(payload["result"], self.log.events)
+
+    def _apply_results(self, payload: dict[str, Any]) -> None:
+        """A step's logged results, applied to the state (in a run, and on replay alike)."""
+        self.tool_calls += len(payload["results"])
+        for item in payload["evidence"]:
+            self.evidence[item["clause_id"]] = Evidence(**item)
+        self.refused += payload["refused"]
+        self.tool_inputs += payload["inputs"]
+        self.work += payload["work"]
+        if payload["outcome"] is not None:
+            self._outcome = payload["outcome"]
+            return
+        results = [ToolResult(r["tool_use_id"], r["content"], r["is_error"])
+                   for r in payload["results"]]  # fmt: skip
+        self.messages.append(Message(role="user", tool_results=results))
 
     # -- budgets --------------------------------------------------------------------------------
 
     def _cost(self) -> float:
-        return sum(e.cost_usd for e in self.gateway.ledger.entries[self.first_call :])
+        return sum(e.cost_usd for e in self.entries)
 
     def _seconds(self) -> float:
         """Wall time, counted as the model calls' durations (recorded ones under replay), so a
         replayed run stops exactly where the recorded one did; the local tools take milliseconds."""
-        return sum(e.seconds for e in self.gateway.ledger.entries[self.first_call :])
+        return sum(e.seconds for e in self.entries)
 
     def _spent(self) -> str | None:
         if self.steps >= self.budget.steps:
@@ -192,7 +384,7 @@ class Run:
 
     # -- tools ----------------------------------------------------------------------------------
 
-    def _record(self, tool: str, envelope: dict[str, Any]) -> None:
+    def _record(self, tool: str, envelope: dict[str, Any], changed: list[str]) -> None:
         data = envelope.get("data")
         if not isinstance(data, dict):
             return
@@ -200,6 +392,7 @@ class Run:
             self.evidence[data["clause_id"]] = Evidence(
                 data["clause_id"], data["citation"], data["interval"], data["text"], True
             )
+            changed.append(data["clause_id"])
         elif tool == "search":
             for hit in data["hits"]:
                 known = self.evidence.get(hit["clause_id"])
@@ -208,6 +401,16 @@ class Run:
                         hit["clause_id"], hit["citation"], hit["interval"], hit["snippet"],
                         not hit["truncated"],
                     )  # fmt: skip
+                    changed.append(hit["clause_id"])
+
+    def _quote_problem(self, clause_id: str, quote: str) -> str | None:
+        seen = self.evidence.get(clause_id)
+        if seen is None:
+            return f"{clause_id} was not read in this run: search or fetch_clause it first"
+        if len(quote.strip()) < QUOTE_MIN or _norm(quote) not in _norm(seen.text):
+            hint = "" if seen.complete else " (only a snippet was read: fetch_clause it)"
+            return f"the quote for {clause_id} is not in its text{hint}"
+        return None
 
     def _check_answer(self, payload: dict[str, Any]) -> tuple[list[Citation], str | None]:
         """The answer's citations, or the reason they fail (sent back as a tool error)."""
@@ -224,119 +427,210 @@ class Run:
             clause_id, quote = item.get("clause_id"), item.get("quote")
             if not isinstance(clause_id, str) or not isinstance(quote, str):
                 return [], "each citation is {clause_id, quote}"
-            seen = self.evidence.get(clause_id)
-            if seen is None:
-                return [], f"{clause_id} was not read in this run: search or fetch_clause it first"
-            if len(quote.strip()) < QUOTE_MIN or _norm(quote) not in _norm(seen.text):
-                hint = "" if seen.complete else " (only a snippet was read: fetch_clause it)"
-                return [], f"the quote for {clause_id} is not in its text{hint}"
+            problem = self._quote_problem(clause_id, quote)
+            if problem is not None:
+                return [], problem
+            seen = self.evidence[clause_id]
             citations.append(Citation(clause_id, seen.citation, quote.strip(), seen.interval))
         return citations, None
 
-    def _execute(self, tool_call: ToolCall) -> tuple[ToolResult, dict[str, Any] | None]:
-        """Run one call; the second value is the terminal outcome it produced, if any."""
-        self.tool_calls += 1
+    def _execute(
+        self, tool_call: ToolCall, changed: list[str]
+    ) -> tuple[dict[str, Any], dict[str, Any] | None]:
+        """Run one call: its envelope, and the terminal outcome it produced, if any."""
         payload = _without_nulls(tool_call.input)
-        if tool_call.name == SUBMIT:
+        name = tool_call.name
+        if name not in self.tool_names:
+            return {"tool": name, "error": f"there is no tool named {name} in this task"}, None
+        if name == SUBMIT:
             citations, problem = self._check_answer(payload)
             if problem is not None:
-                return ToolResult(tool_call.id, json.dumps({"error": problem}), True), None
+                return {"error": problem}, None
             outcome = {"status": ANSWERED, "answer": payload["answer"].strip(),
-                       "citations": citations}  # fmt: skip
-            return ToolResult(tool_call.id, json.dumps({"accepted": True})), outcome
-        if tool_call.name == HAND_OFF:
+                       "citations": [asdict(c) for c in citations]}  # fmt: skip
+            return {"accepted": True}, outcome
+        if name == HAND_OFF:
             reason = payload.get("reason")
             if reason not in [str(h) for h in MODEL_HAND_OFFS]:
-                error = {"error": f"reason must be one of {[str(h) for h in MODEL_HAND_OFFS]}"}
-                return ToolResult(tool_call.id, json.dumps(error), True), None
+                return {"error": f"reason must be one of {[str(h) for h in MODEL_HAND_OFFS]}"}, None
             outcome = {"status": HANDED_OFF, "hand_off": reason,
                        "explanation": str(payload.get("explanation") or "")}  # fmt: skip
-            return ToolResult(tool_call.id, json.dumps({"accepted": True})), outcome
-        envelope = call(self.reader, tool_call.name, payload)
-        self._record(tool_call.name, envelope)
-        content = json.dumps(compact(envelope), ensure_ascii=False, separators=(",", ":"))
-        return ToolResult(tool_call.id, content, "error" in envelope), None
+            return {"accepted": True}, outcome
+        if name in WRITE_NAMES:
+            return stage_edge(self.log.store, self.log.run_id, self.steps, payload,
+                              self._quote_problem), None  # fmt: skip
+        envelope = call(self.reader, name, payload)
+        self._record(name, envelope, changed)
+        return envelope, None
+
+    def _act(self, response: Response) -> RunResult | None:
+        """Everything a logged reply leads to, up to the next model call."""
+        if response.stop_reason is StopReason.REFUSAL:
+            category = response.refusal_category or "unspecified"
+            return self._hand_off(HandOff.MODEL_REFUSAL, f"refused ({category})")
+        if not response.tool_calls:
+            if response.stop_reason is StopReason.PAUSE:
+                return None  # a paused turn: send it back as is to continue
+            if self.nudged:
+                return self._hand_off(HandOff.PROTOCOL, "two replies without a tool call")
+            self.nudged = True
+            self.messages.append(Message(role="user", text=NUDGE))
+            self._append("message", {"role": "user", "text": NUDGE, "purpose": "nudge"})
+            return None
+        results: list[dict[str, Any]] = []
+        work: list[str] = []
+        inputs: list[dict[str, Any]] = []
+        refused: list[str] = []
+        changed: list[str] = []
+        outcome: dict[str, Any] | None = None
+        for index, tool_call in enumerate(response.tool_calls):  # parallel: one message back
+            envelope, terminal = self._execute(tool_call, changed)
+            if tool_call.name not in self.tool_names:
+                refused.append(tool_call.name)
+            content = json.dumps(compact(envelope), ensure_ascii=False, separators=(",", ":"))
+            results.append({"tool_use_id": tool_call.id, "content": content,
+                            "is_error": "error" in envelope})  # fmt: skip
+            inputs.append({"step": self.steps, "name": tool_call.name, "input": tool_call.input})
+            args = json.dumps(_without_nulls(tool_call.input), ensure_ascii=False)
+            work.append(f"step {self.steps}: {tool_call.name}({args[:160]}) → "
+                        f"{_summary(tool_call.name, envelope)[:200]}")  # fmt: skip
+            if terminal is not None and outcome is None:
+                outcome = terminal
+            self.checkpoint(f"tool:{index}")
+        payload = {
+            "step": self.steps, "results": results, "work": work, "inputs": inputs,
+            "refused": refused, "outcome": outcome,
+            "evidence": [asdict(self.evidence[c]) for c in dict.fromkeys(changed)],
+        }  # fmt: skip
+        self.log.append("tool_results", payload)
+        # Applied from the logged payload, so a run and its replay hold the same state.
+        self.tool_calls += len(results)
+        self.refused += refused
+        self.tool_inputs += inputs
+        self.work += work
+        self.checkpoint("tool_results")
+        if outcome is not None:
+            return self._finish(**outcome)
+        self.messages.append(Message(role="user", tool_results=[
+            ToolResult(str(r["tool_use_id"]), str(r["content"]), bool(r["is_error"]))
+            for r in results
+        ]))  # fmt: skip
+        last = self.entries[-1]
+        prompt = last.input_tokens + last.cache_read_tokens + last.cache_write_tokens
+        if prompt > self.segment_tokens:
+            self._rollover()
+        return None
+
+    def _seed(self) -> str:
+        lines = [
+            self.task.render(), "",
+            "This run continues in a new conversation: the earlier one grew too long. Below is "
+            "everything read so far and the calls made. Cite clauses by clause_id, quoting their "
+            "text; fetch_clause any you need in full.", "", "Evidence read so far:",
+        ]  # fmt: skip
+        for e in self.evidence.values():
+            until = e.interval.get("valid_until") or "further notice"
+            part = "" if e.complete else " (a search snippet)"
+            lines.append(f"- {e.clause_id} | {e.citation} | in force {e.interval['valid_from']} "
+                         f"to {until}{part} | {e.text[:EXCERPT]}")  # fmt: skip
+        lines += ["", "Work so far:", *(f"- {w}" for w in self.work)]
+        return "\n".join(lines)
+
+    def _rollover(self) -> None:
+        seed = self._seed()
+        self.segments += 1
+        self.messages = [Message(role="user", text=seed)]
+        self._append("segment", {"segment": self.segments, "seed": seed})
 
     # -- the loop -------------------------------------------------------------------------------
 
     def _finish(self, status: str, **fields: Any) -> RunResult:
-        entries = self.gateway.ledger.entries[self.first_call :]
-        mine = type(self.gateway.ledger)(list(entries))
-        self.events.append({"event": "finish", "status": status,
-                            "hand_off": fields.get("hand_off")})  # fmt: skip
-        return RunResult(
+        ledger = Ledger(list(self.entries))
+        result = RunResult(
             status=status,
             answer=fields.get("answer"),
-            citations=fields.get("citations", []),
+            citations=[Citation(**c) for c in fields.get("citations", [])],
             hand_off=fields.get("hand_off"),
             explanation=fields.get("explanation", ""),
             steps=self.steps,
             tool_calls=self.tool_calls,
             provider=self.gateway.label,
-            prompt_hash=prompt_hash(SYSTEM, self.tools),
-            calls=mine.rows(),
-            totals=mine.totals(),
+            prompt_hash=prompt_hash(self.task.system, self.tools),
+            calls=ledger.rows(),
+            totals=ledger.totals(),
             evidence=list(self.evidence.values()),
-            events=self.events,
+            run_id=self.log.run_id,
+            proposals=[p["_id"] for p in self.log.proposals()],
+            refused_tools=list(self.refused),
+            tool_inputs=list(self.tool_inputs),
+            segments=self.segments,
         )
+        self.log.append("finished", {"result": result.to_json()})
+        self.log.finish({"status": status, "hand_off": result.hand_off, "totals": result.totals,
+                         "steps": result.steps, "proposals": len(result.proposals)})  # fmt: skip
+        result.events = self.log.events
+        self._result = result
+        return result
 
     def _hand_off(self, reason: HandOff, explanation: str) -> RunResult:
         return self._finish(HANDED_OFF, hand_off=str(reason), explanation=explanation)
 
     def _model(self) -> Response:
-        request = Request(route="planner", system=SYSTEM, tools=self.tools,
+        request = Request(route="planner", system=self.task.system, tools=self.tools,
                           messages=tuple(self.messages))  # fmt: skip
         response = self.gateway.call(request)
+        entry = self.gateway.ledger.entries[-1]
         self.steps += 1
-        self.events.append({
-            "event": "model_call", "stop": str(response.stop_reason), "model": response.model,
-            "tool_calls": [c.name for c in response.tool_calls],
-        })  # fmt: skip
+        self.entries.append(entry)
+        self.messages.append(response.message())
+        self._append("model_call", {"step": self.steps, "response": response_json(response),
+                                    "entry": asdict(entry)})  # fmt: skip
         return response
 
-    def run(self) -> RunResult:
-        nudged = False
-        warned = False
-        while True:
-            spent = self._spent()
-            if spent is not None:
-                if warned:
-                    return self._hand_off(HandOff.BUDGET_EXHAUSTED, f"budget spent: {spent}")
+    def _step(self) -> RunResult | None:
+        spent = self._spent()
+        if spent is not None:
+            if self.warned_at is not None and self.steps > self.warned_at:
+                return self._hand_off(HandOff.BUDGET_EXHAUSTED, f"budget spent: {spent}")
+            if self.warned_at is None:
+                self.warned_at = self.steps
                 self.messages.append(Message(role="system", text=BUDGET_SPENT))
-                self.events.append({"event": "budget", "spent": spent})
-                warned = True
-            try:
-                response = self._model()
-            except CassetteMiss:
-                raise  # replay has no recording: a broken test, never hidden as a hand-off
-            except QuotaExceeded as error:
-                return self._hand_off(HandOff.PROVIDER_QUOTA, str(error))
-            except ProviderError as error:
-                return self._hand_off(HandOff.PROVIDER_ERROR, str(error))
-            if response.stop_reason is StopReason.REFUSAL:
-                category = response.refusal_category or "unspecified"
-                return self._hand_off(HandOff.MODEL_REFUSAL, f"refused ({category})")
-            self.messages.append(response.message())
-            if not response.tool_calls:
-                if response.stop_reason is StopReason.PAUSE:
-                    continue  # a paused turn: send it back as is to continue
-                if nudged:
-                    return self._hand_off(HandOff.PROTOCOL, "two replies without a tool call")
-                self.messages.append(Message(role="user", text=NUDGE))
-                nudged = True
-                continue
-            results: list[ToolResult] = []
-            outcome: dict[str, Any] | None = None
-            for tool_call in response.tool_calls:  # parallel calls: one user message back
-                result, terminal = self._execute(tool_call)
-                results.append(result)
-                if terminal is not None and outcome is None:
-                    outcome = terminal
-            self.events.append({"event": "tool_results",
-                                "errors": sum(r.is_error for r in results)})  # fmt: skip
-            if outcome is not None:
-                return self._finish(**outcome)
-            self.messages.append(Message(role="user", tool_results=results))
+                self._append("message", {"role": "system", "text": BUDGET_SPENT,
+                                         "purpose": "budget", "at_step": self.steps,
+                                         "spent": spent})  # fmt: skip
+        try:
+            response = self._model()
+        except CassetteMiss:
+            raise  # replay has no recording: a broken test, never hidden as a hand-off
+        except QuotaExceeded as error:
+            return self._hand_off(HandOff.PROVIDER_QUOTA, str(error))
+        except ProviderError as error:
+            return self._hand_off(HandOff.PROVIDER_ERROR, str(error))
+        return self._act(response)
+
+    def run(self) -> RunResult:
+        self._replay()
+        if self._result is not None:
+            return self._result  # finished before: the same result, nothing run again
+        if not self.log.events:
+            self.log.save_run({"kind": self.task.kind, "input": self.task.spec(),
+                               "status": RUNNING, "provider": self.gateway.label,
+                               "prompt_hash": prompt_hash(self.task.system, self.tools),
+                               })  # fmt: skip
+            self._append("run_started", {"task": self.task.spec(), "provider": self.gateway.label,
+                                         "budget": asdict(self.budget),
+                                         "segment_tokens": self.segment_tokens})  # fmt: skip
+        if self._outcome is not None:
+            return self._finish(**self._outcome)  # its terminal call was logged, not finished
+        if self._pending is not None:
+            pending, self._pending = self._pending, None
+            done = self._act(pending)  # its tools had not all been logged: act on it again
+            if done is not None:
+                return done
+        while True:
+            done = self._step()
+            if done is not None:
+                return done
 
 
 def answer(

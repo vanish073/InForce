@@ -8,7 +8,7 @@ import pytest
 
 from inforce.store.base import DuplicateKeyError, MemoryStore, Store, WriteStats
 from inforce.store.mongo import MongoStore
-from inforce.store.schema import CLAUSE_VERSIONS, COLLECTIONS, DOCUMENTS, INDEXES
+from inforce.store.schema import CLAUSE_VERSIONS, COLLECTIONS, DOCUMENTS, INDEXES, RUN_EVENTS
 
 
 def clause(doc_id: str, path: str, text: str, order: int) -> dict[str, Any]:
@@ -43,6 +43,21 @@ def test_insert_only_fields_survive_later_upserts(store: Store) -> None:
     assert store.get(DOCUMENTS, "a") == {
         "_id": "a", "x": 1, "validity": [{"recorded_at": "2026-11-15"}], "first_recorded_at": None,
     }  # fmt: skip
+
+
+def test_append_inserts_new_rows_and_never_changes_existing_ones(store: Store) -> None:
+    store.ensure_indexes()
+    first = {"_id": "run-1/00000000", "run_id": "run-1", "seq": 0, "type": "run_started"}
+    result = store.append(RUN_EVENTS, [first])
+    assert (result.inserted, result.unchanged) == (1, 0)
+    replay = {**first, "type": "something else"}  # a replayed write of the same event
+    result = store.append(RUN_EVENTS, [replay, {**first, "_id": "run-1/00000001", "seq": 1}])
+    assert (result.inserted, result.unchanged) == (1, 1)
+    assert store.get(RUN_EVENTS, "run-1/00000000") == first  # untouched
+    with pytest.raises(DuplicateKeyError):  # the (run_id, seq) index: one event per step
+        store.append(RUN_EVENTS, [{**first, "_id": "another-id"}])
+    with pytest.raises(ValueError, match="_id"):
+        store.append(RUN_EVENTS, [{"run_id": "x", "seq": 9}])
 
 
 def test_rows_need_a_string_id(store: Store) -> None:

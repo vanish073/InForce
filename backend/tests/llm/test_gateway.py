@@ -212,6 +212,17 @@ def test_estimates_are_calibrated_from_real_counts() -> None:
     limiter.acquire(1500)  # 750 after calibration: within the limit, not refused
 
 
+def test_a_reply_allowance_is_reserved_then_settled() -> None:
+    clock = Clock()
+    limiter = Limiter(QuotaPolicy(tokens_per_minute=8000, max_wait=10), clock, clock.sleep)
+    handle = limiter.acquire(5000, reserve=2048)  # 7048 reserved, as the provider counts it
+    with pytest.raises(QuotaExceeded, match="would wait"):
+        limiter.acquire(1500, reserve=2048)  # 7048 + 3548 > 8000 until the minute passes
+    limiter.settle(handle, 5300, prompt=5100)  # the real count: prompt 5100, reply 200
+    assert limiter.calibrated(5000) == 5100  # only the prompt calibrates the estimate
+    limiter.acquire(500, reserve=2048)  # 5300 + 2558 <= 8000: room once settled
+
+
 def test_old_calls_are_pruned() -> None:
     clock = Clock()
     limiter = Limiter(QuotaPolicy(requests_per_day=2), clock, clock.sleep)

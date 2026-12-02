@@ -96,6 +96,10 @@ class Store(Protocol):
 
     def delete_documents(self, doc_ids: Iterable[str]) -> WriteStats: ...
 
+    def append(self, collection: str, rows: Sequence[Mapping[str, Any]]) -> WriteStats:
+        """Insert rows whose ``_id`` is new; leave existing rows untouched (``unchanged``)."""
+        ...
+
     def delete_ids(self, collection: str, ids: Iterable[str]) -> WriteStats: ...
 
     def ids(self, collection: str) -> set[str]: ...
@@ -221,6 +225,17 @@ class MemoryStore:
                 continue
             self._put(collection, merged)
             stats.updated += 1
+        return stats
+
+    def append(self, collection: str, rows: Sequence[Mapping[str, Any]]) -> WriteStats:
+        stats = WriteStats()
+        for row in rows:
+            row_id = _require_id(row)
+            if row_id in self.data[collection]:
+                stats.unchanged += 1
+                continue
+            self._put(collection, copy.deepcopy(dict(row)))
+            stats.inserted += 1
         return stats
 
     def replace_clauses(

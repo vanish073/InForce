@@ -168,12 +168,16 @@ class OpenAICompatibleAdapter:
                     raise ProviderError(f"openai_compatible: connection failed: {error}") from error
                 self._sleep(2.0 * (attempt + 1))
                 continue
+            if response.status_code == 413:  # larger than the provider allows one request
+                raise QuotaExceeded(f"openai_compatible: request too large for {self.base_url}")
             if response.status_code == 429:
                 wait = _retry_after(response.headers.get("retry-after"))
                 if wait is None:
                     wait = _retry_delay(response)
                 if wait is None or wait > self._max_retry_wait or attempt == RETRIES:
-                    raise QuotaExceeded(f"openai_compatible: rate limited by {self.base_url}")
+                    raise QuotaExceeded(
+                        f"openai_compatible: rate limited by {self.base_url}: {response.text[:300]}"
+                    )
                 self._sleep(wait)
                 continue
             if response.status_code >= 500 and attempt < RETRIES:

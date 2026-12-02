@@ -128,6 +128,30 @@ class MongoStore:
             stats.unchanged += result.matched_count - result.modified_count
         return stats
 
+    def append(self, collection: str, rows: Sequence[Mapping[str, Any]]) -> WriteStats:
+        stats = WriteStats()
+        for start in range(0, len(rows), _BATCH):
+            batch = rows[start : start + _BATCH]
+            for row in batch:
+                if not isinstance(row.get("_id"), str) or not row["_id"]:
+                    raise ValueError("every row needs a non-empty string _id")
+            updates = [
+                UpdateOne({"_id": r["_id"]},
+                          {"$setOnInsert": {k: v for k, v in r.items() if k != "_id"}},
+                          upsert=True)
+                for r in batch
+            ]  # fmt: skip
+            try:
+                result = self.db[collection].bulk_write(updates, ordered=True)
+            except BulkWriteError as error:
+                codes = {e.get("code") for e in error.details.get("writeErrors", [])}
+                if 11000 in codes:
+                    raise DuplicateKeyError(f"{collection}: {error.details}") from error
+                raise
+            stats.inserted += result.upserted_count
+            stats.unchanged += len(batch) - result.upserted_count
+        return stats
+
     def replace_clauses(
         self, doc_id: str, rows: Sequence[Mapping[str, Any]], on_insert: Mapping[str, Any]
     ) -> WriteStats:

@@ -18,7 +18,12 @@ DERIVED_CLAUSES = "derived_clauses"
 DERIVED = (EDGES, SECTION_VERSIONS, DERIVED_CLAUSES)
 # Written by ``inforce embed`` (Shift 07): a cache, keyed by model and text, never rewritten.
 EMBEDDINGS = "embeddings"
-COLLECTIONS = (DOCUMENTS, CLAUSE_VERSIONS, FETCH_LOG, *DERIVED, EMBEDDINGS)
+# Written by agent runs (Shift 10): the run, its append-only event log, and what it staged.
+RUNS = "runs"
+RUN_EVENTS = "run_events"
+PROPOSALS = "proposals"
+AGENT = (RUNS, RUN_EVENTS, PROPOSALS)
+COLLECTIONS = (DOCUMENTS, CLAUSE_VERSIONS, FETCH_LOG, *DERIVED, EMBEDDINGS, *AGENT)
 
 
 @dataclass(frozen=True, slots=True)
@@ -66,6 +71,13 @@ INDEXES: dict[str, tuple[Index, ...]] = {
         Index("first_recorded_at", (("first_recorded_at", 1),)),
     ),
     EMBEDDINGS: (Index("model", (("model", 1),)),),
+    RUNS: (Index("status_finished", (("status", 1), ("finished_at", 1))),),
+    # One row per (run, seq): appending an event twice is a no-op (DESIGN §5, §12).
+    RUN_EVENTS: (Index("run_seq", (("run_id", 1), ("seq", 1)), unique=True),),
+    PROPOSALS: (
+        Index("idempotency_key", (("idempotency_key", 1),), unique=True),
+        Index("run", (("run_id", 1),)),
+    ),
     DERIVED_CLAUSES: (
         Index("lineage", (("lineage_id", 1),)),  # a clause's history
         Index("section_path", (("section", 1), ("path", 1))),

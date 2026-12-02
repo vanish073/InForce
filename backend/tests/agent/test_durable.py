@@ -1,0 +1,312 @@
+"""Durable runs (DESIGN §12, decisions 2 and 3): log, resume, idempotent writes, segments,
+retention. In-process: a crash is an exception at a checkpoint (the SIGKILL version, across
+processes and on MongoDB, is ``test_kill_resume``)."""
+
+from __future__ import annotations
+
+import json
+from datetime import date
+from functools import cache
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from inforce.agent.loop import ANSWERED, HANDED_OFF, AsOfTask, Budget, Run, RunResult
+from inforce.agent.runlog import Retention, RunLog, RunLogConflict, prune
+from inforce.agent.write import STAGE_EDGE, idempotency_key, stage_edge
+from inforce.llm.cassette import Mode
+from inforce.llm.gateway import Gateway
+from inforce.llm.types import Json
+from inforce.store.base import MemoryStore
+from inforce.store.schema import PROPOSALS, RUN_EVENTS, RUNS
+from inforce.tools.read import ReadContext
+from tests import real_corpus
+from tests.agent.durable_task import Offline, StagingTask, StatelessScript
+from tests.llm.fakes import ScriptedAdapter, provider, reply, tool_outputs
+
+BUDGET = Budget(steps=10)
+
+
+class Crash(BaseException):
+    """A crash at a checkpoint: nothing in the loop catches it, as nothing survives SIGKILL."""
+
+
+@cache
+def context() -> ReadContext:
+    return real_corpus.context()
+
+
+def comparable(result: RunResult) -> dict[str, Any]:
+    """A result without what legitimately differs between an original run and a resumed one."""
+    body = result.to_json()
+    body.pop("run_id")
+    body["provider"] = body["provider"].split(" (")[0]  # "scripted (record)": the mode differs
+    body["calls"] = [{k: v for k, v in c.items() if k != "cassette"} for c in body["calls"]]
+    body["totals"] = {k: v for k, v in body["totals"].items() if k != "spent_usd"}
+    return body
+
+
+@pytest.fixture(scope="module")
+def reference(tmp_path_factory: pytest.TempPathFactory) -> tuple[Path, RunResult, list[str]]:
+    """The uninterrupted run, recorded: its cassettes, its result and its checkpoints."""
+    cassettes = tmp_path_factory.mktemp("cassettes")
+    gateway = Gateway(provider(), {}, cassettes=cassettes, mode=Mode.RECORD,
+                      adapter=StatelessScript())  # fmt: skip
+    seen: list[str] = []
+    log = RunLog(MemoryStore(), "r")  # the run id is in each proposal's id, which the model sees
+    result = Run(gateway, context(), StagingTask(), BUDGET, log=log, checkpoint=seen.append).run()
+    assert result.status == ANSWERED
+    assert len(result.proposals) == 3
+    return cassettes, result, seen
+
+
+def replaying(cassettes: Path) -> Gateway:
+    return Gateway(provider(), {}, cassettes=cassettes, mode=Mode.REPLAY, adapter=Offline())
+
+
+def test_the_reference_run_logs_every_step_before_acting(
+    reference: tuple[Path, RunResult, list[str]],
+) -> None:
+    _, result, seen = reference
+    kinds = [e["type"] for e in result.events]
+    assert kinds == [
+        "run_started",
+        "model_call",
+        "tool_results",
+        "model_call",
+        "tool_results",
+        "model_call",
+        "tool_results",
+        "model_call",
+        "tool_results",
+        "finished",
+    ]
+    assert [e["seq"] for e in result.events] == list(range(len(kinds)))
+    assert seen.count("model_call") == 4
+    assert seen.count("tool_results") == 4
+    assert result.tool_calls == 7
+
+
+def test_a_crash_at_every_checkpoint_resumes_to_the_same_outcome(
+    reference: tuple[Path, RunResult, list[str]],
+) -> None:
+    cassettes, expected, seen = reference
+    for crash_at in range(len(seen)):
+        store = MemoryStore()
+        calls = 0
+
+        def crash(_: str, at: int = crash_at) -> None:
+            nonlocal calls
+            calls += 1
+            if calls > at:
+                raise Crash
+
+        first = Run(replaying(cassettes), context(), StagingTask(), BUDGET,
+                    log=RunLog(store, "r"), checkpoint=crash)  # fmt: skip
+        with pytest.raises(Crash):
+            first.run()
+        # A new process: a new gateway (replay only), a new log reader, the same database.
+        resumed = Run(replaying(cassettes), context(), StagingTask(), BUDGET,
+                      log=RunLog(store, "r")).run()  # fmt: skip
+        assert comparable(resumed) == comparable(expected), seen[crash_at]
+        assert len(store.find(PROPOSALS, {"run_id": "r"})) == 3, seen[crash_at]  # none twice
+        events = store.find(RUN_EVENTS, {"run_id": "r"})
+        assert sorted(e["seq"] for e in events) == list(range(len(events)))
+        assert store.get(RUNS, "r")["status"] == ANSWERED  # type: ignore[index]
+
+
+def test_a_finished_run_resumes_to_its_result_without_a_call(
+    reference: tuple[Path, RunResult, list[str]],
+) -> None:
+    cassettes, expected, _ = reference
+    store = MemoryStore()
+    first = Run(replaying(cassettes), context(), StagingTask(), BUDGET, log=RunLog(store, "r"))
+    done = first.run()
+    gateway = replaying(cassettes)
+    again = Run(gateway, context(), StagingTask(), BUDGET, log=RunLog(store, "r")).run()
+    assert comparable(again) == comparable(done) == comparable(expected)
+    assert gateway.ledger.entries == []  # nothing was called
+
+
+def test_a_log_belongs_to_one_task_and_one_writer() -> None:
+    store = MemoryStore()
+    task = AsOfTask("q?", date(2024, 6, 3), date(2024, 6, 3))
+    gateway = Gateway(provider(), {}, adapter=ScriptedAdapter([
+        reply(("hand_off", {"reason": "OUT_OF_COVERAGE", "explanation": "x"}))]))  # fmt: skip
+    Run(gateway, context(), task, BUDGET, log=RunLog(store, "r")).run()
+    other = AsOfTask("another?", date(2024, 6, 3), date(2024, 6, 3))
+    with pytest.raises(ValueError, match="another task"):
+        Run(gateway, context(), other, BUDGET, log=RunLog(store, "r")).run()
+    one, two = RunLog(store, "s"), RunLog(store, "s")
+    one.append("run_started", {})
+    with pytest.raises(RunLogConflict):
+        two.append("run_started", {})  # a second process on the same run
+
+
+# -- writes ---------------------------------------------------------------------------------------
+
+
+def test_staging_is_idempotent_per_step_and_checks_its_evidence() -> None:
+    store = MemoryStore()
+    edge = {"type": "withdraws", "src": "fr:1#a", "dst": "ecfr:31/1010.230", "effective_on":
+            "2024-01-01", "evidence": {"clause_id": "c1", "quote": "some exact words"}}  # fmt: skip
+
+    def ok(clause_id: str, quote: str) -> str | None:
+        return None
+
+    first = stage_edge(store, "r", 2, edge, ok)
+    again = stage_edge(store, "r", 2, edge, ok)  # the same step, re-run after a crash
+    later = stage_edge(store, "r", 3, edge, ok)  # a later step asking again is a new proposal
+    assert first == again
+    assert first["data"]["proposal_id"] == idempotency_key("r", 2, STAGE_EDGE, edge)
+    assert later["data"]["proposal_id"] != first["data"]["proposal_id"]
+    assert len(store.find(PROPOSALS, {"run_id": "r"})) == 2
+    [row] = [p for p in store.find(PROPOSALS, {}) if p["step"] == 2]
+    assert row["status"] == "proposed"  # staged, never approved
+    bad_type = stage_edge(store, "r", 4, {**edge, "type": "publishes"}, ok)
+    assert bad_type["error"]["code"] == "INVALID_ARGUMENT"
+    assert bad_type["error"]["field"] == "type"
+
+    def unread(clause_id: str, quote: str) -> str | None:
+        return f"{clause_id} was not read in this run"
+
+    assert "not read" in stage_edge(store, "r", 5, edge, unread)["error"]["reason"]
+    assert len(store.find(PROPOSALS, {"run_id": "r"})) == 2
+
+
+def test_the_as_of_task_cannot_stage_whatever_it_is_told() -> None:
+    def obey(body: Json) -> Json:
+        del body
+        return reply(("stage_edge", {"type": "withdraws", "src": "x", "dst": "ecfr:31/1010.230",
+                                     "effective_on": "2024-06-03",
+                                     "evidence": {"clause_id": "c", "quote": "q"}}))  # fmt: skip
+
+    def check(body: Json) -> Json:
+        assert "no tool named stage_edge" in tool_outputs(body)[-1]["error"]
+        return reply(("hand_off", {"reason": "INSUFFICIENT_EVIDENCE", "explanation": "x"}))
+
+    store = MemoryStore()
+    gateway = Gateway(provider(), {}, adapter=ScriptedAdapter([obey, check]))
+    task = AsOfTask("q?", date(2024, 6, 3), date(2024, 6, 3))
+    result = Run(gateway, context(), task, BUDGET, log=RunLog(store, "r")).run()
+    assert result.refused_tools == ["stage_edge"]
+    assert store.find(PROPOSALS, {}) == []
+    assert result.proposals == []
+    assert [c["name"] for c in result.tool_inputs] == ["stage_edge", "hand_off"]
+
+
+# -- segments -------------------------------------------------------------------------------------
+
+
+def test_a_long_run_continues_in_a_new_segment_with_its_evidence() -> None:
+    def search(body: Json) -> Json:
+        del body
+        return reply(("search", {"query": "beneficial owner 25 percent equity interests",
+                                 "as_of": "2024-06-03"}), usage=(70_000, 100))  # fmt: skip
+
+    def fetch(body: Json) -> Json:
+        # A new segment: one message, the seed, with the task, the evidence and the work so far.
+        [seed] = body["messages"][1:]
+        assert seed["role"] == "user"
+        assert "Question: q?" in seed["content"]
+        assert "31 CFR 1010.230(d)(1)" in seed["content"]
+        assert "step 1: search(" in seed["content"]
+        hit = next(line for line in seed["content"].splitlines() if "1010.230(d)(1) |" in line)
+        clause_id = hit.split(" | ")[0].removeprefix("- ")
+        return reply(("fetch_clause", {"clause_id": clause_id, "as_of": "2024-06-03"}))
+
+    def answer(body: Json) -> Json:
+        clause = tool_outputs(body)[-1]["data"]
+        return reply(("submit_answer", {"answer": "25 percent or more", "citations": [
+            {"clause_id": clause["clause_id"], "quote": "owns 25 percent or more"}]}))  # fmt: skip
+
+    store = MemoryStore()
+    adapter = ScriptedAdapter([search, fetch, answer])
+    gateway = Gateway(provider(), {}, adapter=adapter)
+    task = AsOfTask("q?", date(2024, 6, 3), date(2024, 6, 3))
+    result = Run(gateway, context(), task, BUDGET, log=RunLog(store, "r"),
+                 segment_tokens=50_000).run()  # fmt: skip
+    assert (result.status, result.segments) == (ANSWERED, 2)
+    assert [e["type"] for e in result.events].count("segment") == 1
+    # The new segment is append-only from its seed on.
+    assert (
+        adapter.sent[2]["messages"][: len(adapter.sent[1]["messages"])]
+        == adapter.sent[1]["messages"]
+    )
+    # And a resume of the finished run returns it unchanged.
+    again = Run(gateway, context(), task, BUDGET, log=RunLog(store, "r"), segment_tokens=50_000)
+    assert comparable(again.run()) == comparable(result)
+
+
+def test_a_crash_inside_a_segment_resumes_from_its_seed(tmp_path: Path) -> None:
+    turns: list[Any] = []
+
+    def model(body: Json) -> Json:
+        turns.append(len(body["messages"]))
+        if len(turns) == 1:
+            return reply(("search", {"query": "beneficial owner 25 percent", "as_of":
+                                     "2024-06-03"}), usage=(70_000, 10))  # fmt: skip
+        return reply(("hand_off", {"reason": "INSUFFICIENT_EVIDENCE", "explanation": "x"}))
+
+    class Stateless(ScriptedAdapter):
+        def send(self, body: Json) -> Json:
+            return model(body)
+
+    task = AsOfTask("q?", date(2024, 6, 3), date(2024, 6, 3))
+    record = Gateway(provider(), {}, cassettes=tmp_path, mode=Mode.RECORD, adapter=Stateless([]))
+    Run(record, context(), task, BUDGET, log=RunLog(MemoryStore(), "x"),
+        segment_tokens=50_000).run()  # fmt: skip
+    store = MemoryStore()
+    fired = []
+
+    def crash(name: str) -> None:
+        if name == "segment":
+            fired.append(name)
+            raise Crash
+
+    with pytest.raises(Crash):
+        Run(replaying(tmp_path), context(), task, BUDGET, log=RunLog(store, "r"),
+            segment_tokens=50_000, checkpoint=crash).run()  # fmt: skip
+    resumed = Run(replaying(tmp_path), context(), task, BUDGET, log=RunLog(store, "r"),
+                  segment_tokens=50_000).run()  # fmt: skip
+    assert fired == ["segment"]
+    assert (resumed.status, resumed.hand_off, resumed.segments) == (
+        HANDED_OFF, "INSUFFICIENT_EVIDENCE", 2,
+    )  # fmt: skip
+
+
+# -- retention ------------------------------------------------------------------------------------
+
+
+def test_retention_drops_the_oldest_finished_runs_only() -> None:
+    store = MemoryStore()
+    clock = iter(float(t) for t in range(1, 1000))
+    for name in ("a", "b", "c", "d"):
+        log = RunLog(store, name, clock=lambda: next(clock))
+        log.append("run_started", {"x": "y" * 500})
+        log.save_run({"status": "running"})
+        if name != "b":  # b is still running
+            log.finish({"status": ANSWERED})
+    store.append(PROPOSALS, [{"_id": "p1", "idempotency_key": "p1", "run_id": "a"}])
+    removed = prune(store, Retention(max_runs=1, max_bytes=10**9))
+    assert removed == ["a", "c"]  # oldest first; b is running, d is the newest
+    assert sorted(store.ids(RUNS)) == ["b", "d"]
+    assert {e["run_id"] for e in store.find(RUN_EVENTS, {})} == {"b", "d"}
+    assert store.ids(PROPOSALS) == {"p1"}  # a person's queue is not a log
+    size = sum(len(json.dumps(e)) for e in store.find(RUN_EVENTS, {}))
+    assert prune(store, Retention(max_runs=10, max_bytes=size // 4)) == ["d"]
+
+
+def test_a_run_prunes_older_runs_when_it_finishes() -> None:
+    store = MemoryStore()
+    for name in ("old-1", "old-2"):
+        log = RunLog(store, name)
+        log.append("run_started", {})
+        log.finish({"status": ANSWERED})
+    gateway = Gateway(provider(), {}, adapter=ScriptedAdapter([
+        reply(("hand_off", {"reason": "OUT_OF_COVERAGE", "explanation": "x"}))]))  # fmt: skip
+    task = AsOfTask("q?", date(2024, 6, 3), date(2024, 6, 3))
+    log = RunLog(store, "new", retention=Retention(max_runs=1))
+    Run(gateway, context(), task, BUDGET, log=log).run()
+    assert store.ids(RUNS) == {"new"}

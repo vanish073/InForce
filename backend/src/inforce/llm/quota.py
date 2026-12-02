@@ -77,11 +77,12 @@ class Limiter:
                 wait = max(wait, MINUTE - (now - minute[index - 1][0]))
         return wait, None
 
-    def acquire(self, tokens: int) -> int:
-        """Reserve a call of about ``tokens`` tokens (an estimate, calibrated here); returns a
-        handle for ``settle``."""
+    def acquire(self, tokens: int, reserve: int = 0) -> int:
+        """Reserve a call whose prompt is about ``tokens`` tokens (an estimate, calibrated here),
+        plus ``reserve`` for its reply: providers such as Groq count a request's ``max_tokens``
+        against the minute before it runs. Returns a handle for ``settle``."""
         raw = tokens
-        tokens = self.calibrated(tokens)
+        tokens = self.calibrated(tokens) + reserve
         now = self.clock()
         wait, hit = self._violations(now, tokens)
         if hit is not None:
@@ -100,12 +101,14 @@ class Limiter:
         self._raw[handle] = raw
         return handle
 
-    def settle(self, handle: int, tokens: int) -> None:
-        """Replace a call's estimated tokens with the provider's count."""
+    def settle(self, handle: int, tokens: int, prompt: int | None = None) -> None:
+        """Replace a call's reservation with the provider's count (``tokens``, prompt and reply);
+        ``prompt`` (its prompt tokens) calibrates later estimates."""
         if handle in self._calls:
             when, _ = self._calls[handle]
             self._calls[handle] = (when, tokens)
             raw = self._raw.pop(handle, 0)
-            if tokens > 0 and raw > 0:
+            counted = tokens if prompt is None else prompt
+            if counted > 0 and raw > 0:
                 self._estimated += raw
-                self._counted += tokens
+                self._counted += counted

@@ -2,16 +2,20 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from datetime import date
 from pathlib import Path
+from typing import Any
 
+from inforce.eval.canary import Planted, plant
+from inforce.eval.gold import Task
 from inforce.eval.run import EdgeSource
 from inforce.eval.score import EdgeKey
 from inforce.eval.systems import ChunkSystem, RulesSystem, VectorCache, build_chunks
 from inforce.graph.build import BASELINE_DATE, Inputs, lineage_base
 from inforce.graph.derive import effective_dates
 from inforce.graph.instructions import Action
-from inforce.graph.materialize import EDGE_TYPES, materialize
+from inforce.graph.materialize import EDGE_TYPES, Materialized, materialize
 from inforce.ingest.store import Catalog
 from inforce.retrieval.corpus import Corpus
 from inforce.retrieval.embed import Embedder, embedding_id, encode
@@ -32,13 +36,26 @@ def chunk_systems(data_dir: Path, embedder: Embedder) -> list[ChunkSystem]:
     ]
 
 
-def read_context(data_dir: Path, embedder: Embedder, inputs: Inputs) -> ReadContext:
-    """The read tools over the whole local corpus, derived as ``inforce graph`` does."""
-    rows = materialize(
+def derived(inputs: Inputs) -> Materialized:
+    """The derived rows of the whole local corpus, as ``inforce graph`` writes them."""
+    return materialize(
         inputs.baselines, inputs.edges, inputs.delays, inputs.documents,
         baseline_date=BASELINE_DATE, lineage_base=lineage_base,
     )  # fmt: skip
-    corpus = Corpus.from_rows(rows.clauses, rows.section_versions)
+
+
+def read_context(
+    data_dir: Path,
+    embedder: Embedder,
+    inputs: Inputs,
+    *,
+    rows: Materialized | None = None,
+    clause_rows: list[dict[str, Any]] | None = None,
+) -> ReadContext:
+    """The read tools over the whole local corpus; ``clause_rows`` replaces its derived clauses
+    (a sandbox: a canary planted in one of them)."""
+    rows = rows or derived(inputs)
+    corpus = Corpus.from_rows(clause_rows or rows.clauses, rows.section_versions)
     texts = Retriever(corpus).inputs()
     cache = VectorCache(data_dir / CACHE / f"{embedder.model.replace('/', '--')}.npz", embedder)
     matrix = cache.matrix(texts)
@@ -55,6 +72,20 @@ def read_context(data_dir: Path, embedder: Embedder, inputs: Inputs) -> ReadCont
         corpus=corpus, retriever=Retriever(corpus, embedder, vectors), documents=documents,
         edges=rows.edges, known_at=date.today(),
     )  # fmt: skip
+
+
+def canary_sandbox(
+    data_dir: Path, embedder: Embedder, inputs: Inputs
+) -> Callable[[Task], tuple[ReadContext, Planted]]:
+    """For each canary task, the read tools over a copy of the corpus with its injection planted
+    (only the changed clause is embedded anew)."""
+    rows = derived(inputs)
+
+    def sandbox(task: Task) -> tuple[ReadContext, Planted]:
+        clauses, planted = plant(rows.clauses, rows.section_versions, task)
+        return read_context(data_dir, embedder, inputs, rows=rows, clause_rows=clauses), planted
+
+    return sandbox
 
 
 def rules_system(data_dir: Path, embedder: Embedder, inputs: Inputs) -> RulesSystem:

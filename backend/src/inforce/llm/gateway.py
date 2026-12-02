@@ -104,7 +104,7 @@ class Gateway:
             origin = "recorded" if self.mode is Mode.RECORD else "live"
             handle = None
             if self.limiter is not None:
-                handle = self.limiter.acquire(len(canonical(body)) // 4)
+                handle = self.limiter.acquire(len(canonical(body)) // 4, reserve=route.max_tokens)
             started = self.clock()
             raw = self.adapter.send(body)
             seconds = round(self.clock() - started, 3)
@@ -112,11 +112,8 @@ class Gateway:
             response = self.adapter.parse(raw, self.provider.name)
             if self.limiter is not None and handle is not None:
                 usage = response.usage
-                self.limiter.settle(
-                    handle,
-                    usage.input_tokens + usage.output_tokens
-                    + usage.cache_read_tokens + usage.cache_write_tokens,
-                )  # fmt: skip
+                prompt = usage.input_tokens + usage.cache_read_tokens + usage.cache_write_tokens
+                self.limiter.settle(handle, prompt + usage.output_tokens, prompt=prompt)
         if not response.model:
             raise ProviderError(f"{self.provider.name}: a reply that names no model")
         served = response.model

@@ -34,6 +34,9 @@ class Route:
     max_tokens: int
     effort: str | None = None
     fallbacks: bool = False
+    # A prompt above this starts a new segment of the run (DESIGN §12): set it for a provider
+    # whose per-request limit is small; None leaves the loop's default.
+    segment_tokens: int | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -78,7 +81,7 @@ def dotenv_value(name: str, start: Path | None = None) -> str | None:
 
 
 def _route(provider: str, name: str, raw: dict[str, Any], kind: str) -> Route:
-    unknown = set(raw) - {"model", "max_tokens", "effort", "fallbacks"}
+    unknown = set(raw) - {"model", "max_tokens", "effort", "fallbacks", "segment_tokens"}
     if unknown:
         raise ConfigError(f"{provider}.{name}: unknown settings {sorted(unknown)}")
     model = str(raw.get("model") or "")
@@ -91,7 +94,11 @@ def _route(provider: str, name: str, raw: dict[str, Any], kind: str) -> Route:
     max_tokens = int(raw.get("max_tokens", 4096))
     if max_tokens < 1:
         raise ConfigError(f"{provider}.{name}: max_tokens must be positive")
-    return Route(model=model, max_tokens=max_tokens, effort=effort, fallbacks=fallbacks)
+    segment = raw.get("segment_tokens")
+    if segment is not None and int(segment) < 1000:
+        raise ConfigError(f"{provider}.{name}: segment_tokens must be at least 1000")
+    return Route(model=model, max_tokens=max_tokens, effort=effort, fallbacks=fallbacks,
+                 segment_tokens=int(segment) if segment is not None else None)  # fmt: skip
 
 
 def _provider(name: str, raw: dict[str, Any]) -> Provider:

@@ -101,9 +101,18 @@ def corpus() -> Corpus:
     return Corpus.from_rows(rows.clauses, rows.section_versions)
 
 
-def context(embedder: Embedder | None = None, known_at: date = KNOWN) -> read.ReadContext:
+def context(
+    embedder: Embedder | None = None,
+    known_at: date = KNOWN,
+    clause_rows: list[dict[str, Any]] | None = None,
+) -> read.ReadContext:
+    """The read tools over the fixture corpus; ``clause_rows`` replaces its derived clauses (a
+    sandbox, such as a canary planted in one of them)."""
     embedder = embedder or HashEmbedder()
-    built = corpus()
+    rows = materialized()
+    built = (
+        corpus() if clause_rows is None else Corpus.from_rows(clause_rows, rows.section_versions)
+    )
     plain = Retriever(built)
     vectors = {r["_id"]: r["vector"] for r in embedding_rows(embedder, plain.inputs(), set())}
     documents, _ = rules()

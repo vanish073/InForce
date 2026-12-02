@@ -59,8 +59,8 @@ eval:            ## Run B0, B1, B2 and R on the gold set; write the report, base
 PROVIDER ?= replay
 CASSETTES ?= replay
 
-agent-record:    ## Record the agent's fixture runs (PROVIDER=groq; key in .env) for CI to replay
-	cd backend && INFORCE_LLM_RECORD=1 INFORCE_LLM_PROVIDER=$(PROVIDER) uv run pytest tests/agent/test_recorded.py
+agent-record:    ## Record the agent's fixture runs and canaries (PROVIDER=groq; key in .env) for CI
+	cd backend && INFORCE_LLM_RECORD=1 INFORCE_LLM_PROVIDER=$(PROVIDER) uv run pytest tests/agent/test_recorded.py tests/agent/test_canaries.py
 
 eval-agent:      ## Run the agent (A) on the gold as-of questions (PROVIDER, CASSETTES, TASKS=id,id)
 	cd backend && uv run inforce eval run --data-dir ../data --gold ../eval/gold --systems A \

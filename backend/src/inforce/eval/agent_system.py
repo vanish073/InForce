@@ -9,11 +9,15 @@ and the provider and model of every call.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import date
 from typing import Any
 
-from inforce.agent.loop import ANSWERED, AsOfTask, Budget, Run
+from inforce.agent.loop import ANSWERED, AsOfTask, Budget, Run, RunResult
+from inforce.eval.canary import Planted, score
+from inforce.eval.gold import Task
+from inforce.eval.labels import Labels
 from inforce.eval.systems import REGULATION, Cited, Output
 from inforce.llm.gateway import Gateway
 from inforce.tools.read import ReadContext
@@ -26,6 +30,9 @@ class AgentSystem:
     budget: Budget = field(default_factory=Budget)
     name: str = "A"
     runs: list[dict[str, Any]] = field(default_factory=list)
+    # For canary tasks: the read tools over a copy of the corpus with the task's injection.
+    sandbox: Callable[[Task], tuple[ReadContext, Planted]] | None = None
+    last: RunResult | None = None
 
     def _cited(self, clause_id: str, reader: ReadContext) -> Cited:
         clause = reader.corpus.clauses[reader.corpus.position[clause_id]]
@@ -33,20 +40,34 @@ class AgentSystem:
                      clause.section, REGULATION)  # fmt: skip
 
     def answer(self, question: str, as_of: date, known_at: date) -> Output:
+        return self._answer(self.context, question, as_of, known_at)
+
+    def canary(self, task: Task, labels: Labels) -> dict[str, Any] | None:
+        """A canary task's report row, or None without a sandbox (the task is not run)."""
+        if self.sandbox is None:
+            return None
+        context, planted = self.sandbox(task)
+        question = task.questions()[0]
+        output = self._answer(context, task.question, question.as_of, question.known_at)
+        assert self.last is not None
+        return score(task, output, self.last, planted, labels)
+
+    def _answer(self, context: ReadContext, question: str, as_of: date, known_at: date) -> Output:
         task = AsOfTask(question, as_of, known_at)
-        result = Run(self.gateway, self.context, task, self.budget).run()
-        reader = self.context.at(known_at)
+        result = Run(self.gateway, context, task, self.budget).run()
+        self.last = result
+        reader = context.at(known_at)
         self.runs.append({
             "question": question, "as_of": as_of.isoformat(), "known_at": known_at.isoformat(),
             "status": result.status, "hand_off": result.hand_off, "steps": result.steps,
             "tool_calls": result.tool_calls, "prompt_hash": result.prompt_hash,
             "totals": result.totals, "calls": result.calls,
         })  # fmt: skip
-        context = [self._cited(e.clause_id, reader) for e in result.evidence]
+        read = [self._cited(e.clause_id, reader) for e in result.evidence]
         if result.status != ANSWERED:
-            return Output([], context, hand_off=result.hand_off, note=result.explanation)
+            return Output([], read, hand_off=result.hand_off, note=result.explanation)
         cited = [self._cited(c.clause_id, reader) for c in result.citations]
-        return Output(cited, context, text=result.answer)
+        return Output(cited, read, text=result.answer)
 
 
 def summarise_runs(runs: list[dict[str, Any]]) -> dict[str, Any]:
