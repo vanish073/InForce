@@ -201,6 +201,17 @@ def test_token_wait_within_max_wait_sleeps() -> None:
     assert clock.slept == [pytest.approx(15.0)]
 
 
+def test_estimates_are_calibrated_from_real_counts() -> None:
+    clock = Clock()
+    limiter = Limiter(QuotaPolicy(tokens_per_minute=1000), clock, clock.sleep)
+    assert limiter.calibrated(800) == 800  # nothing settled yet
+    limiter.settle(limiter.acquire(400), 200)  # the provider counted half the estimate
+    limiter.settle(limiter.acquire(400), 200)
+    assert limiter.calibrated(800) == 400
+    clock.now += 61
+    limiter.acquire(1500)  # 750 after calibration: within the limit, not refused
+
+
 def test_old_calls_are_pruned() -> None:
     clock = Clock()
     limiter = Limiter(QuotaPolicy(requests_per_day=2), clock, clock.sleep)
@@ -231,7 +242,7 @@ def test_record_then_replay_is_identical_and_offline(tmp_path: Path) -> None:
     files = list((tmp_path / "scripted").rglob("*.json"))
     assert len(files) == 1
     saved = json.loads(files[0].read_text(encoding="utf-8"))
-    assert set(saved) == {"provider", "request", "response"}  # no headers, so no key
+    assert set(saved) == {"provider", "request", "response", "seconds"}  # no headers, so no key
     assert "test-key" not in files[0].read_text(encoding="utf-8")
 
     offline = ScriptedAdapter([])  # would raise if called
@@ -242,6 +253,10 @@ def test_record_then_replay_is_identical_and_offline(tmp_path: Path) -> None:
     assert player.ledger.entries[0].cassette == "replayed"
     assert player.ledger.cost_usd == recorder.ledger.cost_usd
     assert player.ledger.spent_usd == 0
+    assert (
+        player.ledger.entries[0].seconds == recorder.ledger.entries[0].seconds
+    )  # timed as recorded
+    assert saved["seconds"] == recorder.ledger.entries[0].seconds
 
 
 def test_a_replay_miss_is_an_error_never_a_call(tmp_path: Path) -> None:
@@ -267,19 +282,21 @@ def test_any_change_to_the_request_changes_the_key() -> None:
 
 def test_the_replay_provider_reads_the_recorded_providers_cassettes(tmp_path: Path) -> None:
     providers = cfg.load()
-    groq = Gateway(
-        providers["groq"],
+    source = providers["replay"].replays
+    assert source in providers
+    recorder = Gateway(
+        providers[source],
         providers,
         cassettes=tmp_path,
         mode=Mode.RECORD,
-        adapter=ScriptedAdapter([reply(text="recorded", model="openai/gpt-oss-120b")]),
+        adapter=ScriptedAdapter([reply(text="recorded", model="some-model")]),
     )
-    groq.call(request())  # fmt: skip
+    recorder.call(request())
     replay = Gateway(providers["replay"], providers, cassettes=tmp_path, mode=Mode.PASSTHROUGH)
     assert replay.mode is Mode.REPLAY  # whatever was asked: replay never calls out
-    assert replay.provider.name == "groq"
+    assert replay.provider.name == source
     assert replay.call(request()).text == "recorded"
-    assert replay.label == "groq (replay)"
+    assert replay.label == f"{source} (replay)"
 
 
 # -- the ledger ---------------------------------------------------------------------------------
@@ -481,6 +498,19 @@ def test_openai_body_and_history() -> None:
     assert body["tool_choice"] == "auto"
 
 
+def test_openai_tool_call_extras_go_back_unchanged() -> None:
+    adapter = OpenAICompatibleAdapter("https://x.invalid/v1", "k")
+    raw = reply(("search", {"query": "q"}))
+    signature = {"google": {"thought_signature": "c2ln"}}
+    raw["choices"][0]["message"]["tool_calls"][0]["extra_content"] = signature
+    turn = adapter.parse(raw, "gemini").message()
+    body = adapter.body(request(Message(role="user", text="Q"), turn),
+                        cfg.Route(model="m", max_tokens=10))  # fmt: skip
+    [call] = body["messages"][2]["tool_calls"]
+    assert call["extra_content"] == signature
+    assert call["id"] == "call_0"
+
+
 def test_openai_parse_maps_stops_and_bad_arguments() -> None:
     adapter = OpenAICompatibleAdapter("https://x.invalid/v1", "k")
     raw = reply(("search", {"query": "q"}), finish="stop", usage=(100, 5))
@@ -522,9 +552,38 @@ def test_openai_send_retries_short_waits_and_hands_off_long_ones() -> None:
     assert seen[0].url == "https://x.invalid/v1/chat/completions"
     assert seen[0].headers["authorization"] == "Bearer secret"
 
+    gemini_429 = [
+        {
+            "error": {
+                "code": 429,
+                "details": [
+                    {"@type": "type.googleapis.com/google.rpc.RetryInfo", "retryDelay": "23s"}
+                ],
+            }
+        }
+    ]
+    client, _ = _http(httpx.Response(429, json=gemini_429), ok)  # fmt: skip
+    slept.clear()
+    adapter = OpenAICompatibleAdapter("https://x.invalid/v1", "k", http=client, sleep=slept.append)
+    assert adapter.send({"model": "m"})["choices"][0]["message"]["content"] == "fine"
+    assert slept == [23.0]  # the wait read from the body
     client, _ = _http(httpx.Response(429, headers={"retry-after": "3600"}))
     adapter = OpenAICompatibleAdapter("https://x.invalid/v1", "k", http=client, sleep=slept.append)
     with pytest.raises(QuotaExceeded):
+        adapter.send({"model": "m"})
+    slip = {"error": {"code": "output_parse_failed", "message": "Parsing failed."}}
+    client, seen = _http(httpx.Response(400, json=slip), ok)
+    adapter = OpenAICompatibleAdapter("https://x.invalid/v1", "k", http=client, sleep=slept.append)
+    assert adapter.send({"model": "m"})["choices"][0]["message"]["content"] == "fine"
+    assert len(seen) == 2  # resampled once
+    listed = [{"error": {"code": 400, "message": "Invalid argument", "status": "INVALID"}}]
+    client, _ = _http(httpx.Response(400, json=listed))  # Gemini's shape: a list, not a slip
+    adapter = OpenAICompatibleAdapter("https://x.invalid/v1", "k", http=client, sleep=slept.append)
+    with pytest.raises(ProviderError, match="Invalid argument"):
+        adapter.send({"model": "m"})
+    client, _ = _http(*[httpx.Response(400, json=slip)] * 3)
+    adapter = OpenAICompatibleAdapter("https://x.invalid/v1", "k", http=client, sleep=slept.append)
+    with pytest.raises(ProviderError, match="output_parse_failed"):
         adapter.send({"model": "m"})
     client, _ = _http(httpx.Response(400, text="bad tool schema"))
     adapter = OpenAICompatibleAdapter("https://x.invalid/v1", "k", http=client, sleep=slept.append)

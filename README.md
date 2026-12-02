@@ -110,6 +110,8 @@ make mongo-up      # MongoDB single-node replica set on localhost:27017
 make load          # load documents, clause trees and the fetch log into MongoDB (idempotent)
 make test-mongo    # the test suite including the MongoDB tests
 make serve         # the read API on :8000
+make eval-agent    # the agent on the gold as-of questions, from recordings (PROVIDER=, CASSETTES=)
+make agent-record  # record the agent's test runs with a provider (PROVIDER=groq; key in .env)
 make web-setup     # install the workbench (locked)
 make web-dev       # the workbench on :5173, proxying /api to `make serve`
 make web-e2e       # build, Storybook, Playwright: viewer, scroll budget, axe on every route and story

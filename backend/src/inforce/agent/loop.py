@@ -19,9 +19,6 @@ are Shift 10; here the events stay in memory, in the result.
 from __future__ import annotations
 
 import json
-import re
-import time
-from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import date
 from typing import Any
@@ -37,6 +34,7 @@ from inforce.agent.tools import (
     HandOff,
     prompt_hash,
 )
+from inforce.domain.ids import normalize_text
 from inforce.llm.gateway import Gateway
 from inforce.llm.types import (
     CassetteMiss,
@@ -60,7 +58,7 @@ QUOTE_MIN = 8  # characters: a shorter quote proves nothing
 class Budget:
     steps: int = 12  # model calls
     cost_usd: float = 0.50
-    wall_seconds: float = 300.0
+    wall_seconds: float = 600.0  # of model calls: a free tier can take 45 s a call
 
 
 @dataclass(frozen=True, slots=True)
@@ -112,14 +110,44 @@ class RunResult:
     events: list[dict[str, Any]] = field(default_factory=list)
 
 
+_ASCII = str.maketrans({"\u2010": "-", "\u2011": "-", "\u2012": "-", "\u2018": "'",
+                        "\u2019": "'", "\u201c": '"', "\u201d": '"'})  # fmt: skip
+
+
 def _norm(text: str) -> str:
-    return re.sub(r"\s+", " ", text).strip().lower()
+    """For quote checks: models write odd spaces (U+202F), non-breaking hyphens and curly
+    quotes where the regulation has plain ones, and the reverse."""
+    return normalize_text(text).translate(_ASCII).lower()
 
 
 def _without_nulls(payload: dict[str, Any]) -> dict[str, Any]:
     """Absent optional arguments: strict schemas send null, and some models send an empty list
     (``"sections": []``), which would otherwise mean "search no section at all"."""
     return {k: v for k, v in payload.items() if v is not None and v != []}
+
+
+# Fields the model never needs: retrieval scores, ids it cannot use with these tools, and
+# fields the citation already carries. The evidence ledger keeps the full envelope's facts.
+_DROP = {
+    "search": {"scores", "section", "path"},
+    "fetch_clause": {"section", "section_version_id", "witness", "kind"},
+    "outline": {"section_version_id"},
+}
+
+
+def compact(envelope: dict[str, Any]) -> dict[str, Any]:
+    """A tool envelope as the model sees it: the same answer, fewer tokens (free tiers count
+    tokens per minute). Errors pass through whole."""
+    data = envelope.get("data")
+    drop = _DROP.get(str(envelope.get("tool")))
+    if not isinstance(data, dict) or not drop:
+        return envelope
+    if envelope["tool"] == "search":
+        data = {**data, "hits": [{k: v for k, v in h.items() if k not in drop}
+                                 for h in data["hits"]]}  # fmt: skip
+    else:
+        data = {k: v for k, v in data.items() if k not in drop}
+    return {**envelope, "data": data}
 
 
 class Run:
@@ -129,14 +157,11 @@ class Run:
         context: ReadContext,
         task: AsOfTask,
         budget: Budget,
-        *,
-        clock: Callable[[], float] = time.monotonic,
     ) -> None:
         self.gateway = gateway
         self.reader = context.at(task.known_at)  # known_at is context, never a tool input
         self.task = task
         self.budget = budget
-        self.clock = clock
         self.tools = AS_OF_TOOLS
         self.messages: list[Message] = [Message(role="user", text=task.render())]
         self.evidence: dict[str, Evidence] = {}
@@ -150,13 +175,19 @@ class Run:
     def _cost(self) -> float:
         return sum(e.cost_usd for e in self.gateway.ledger.entries[self.first_call :])
 
-    def _spent(self, started: float) -> str | None:
+    def _seconds(self) -> float:
+        """Wall time, counted as the model calls' durations (recorded ones under replay), so a
+        replayed run stops exactly where the recorded one did; the local tools take milliseconds."""
+        return sum(e.seconds for e in self.gateway.ledger.entries[self.first_call :])
+
+    def _spent(self) -> str | None:
         if self.steps >= self.budget.steps:
             return f"{self.steps} model calls"
         if self._cost() >= self.budget.cost_usd:
             return f"${self._cost():.4f}"
-        if self.clock() - started >= self.budget.wall_seconds:
-            return f"{self.clock() - started:.0f} s"
+        waited = self._seconds()
+        if waited >= self.budget.wall_seconds:
+            return f"{waited:.0f} s of model calls"
         return None
 
     # -- tools ----------------------------------------------------------------------------------
@@ -223,7 +254,7 @@ class Run:
             return ToolResult(tool_call.id, json.dumps({"accepted": True})), outcome
         envelope = call(self.reader, tool_call.name, payload)
         self._record(tool_call.name, envelope)
-        content = json.dumps(envelope, ensure_ascii=False, separators=(",", ":"))
+        content = json.dumps(compact(envelope), ensure_ascii=False, separators=(",", ":"))
         return ToolResult(tool_call.id, content, "error" in envelope), None
 
     # -- the loop -------------------------------------------------------------------------------
@@ -264,11 +295,10 @@ class Run:
         return response
 
     def run(self) -> RunResult:
-        started = self.clock()
         nudged = False
         warned = False
         while True:
-            spent = self._spent(started)
+            spent = self._spent()
             if spent is not None:
                 if warned:
                     return self._hand_off(HandOff.BUDGET_EXHAUSTED, f"budget spent: {spent}")

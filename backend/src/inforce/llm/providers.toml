@@ -26,7 +26,8 @@ effort = "low"
 max_tokens = 4096
 fallbacks = false  # claude-haiku-5-5 has no server-side fallback
 
-# Groq: https://console.groq.com/docs/rate-limits (base limits per model).
+# Groq: https://console.groq.com/docs/rate-limits (base limits per model). 8,000 tokens a minute
+# is less than one agent run sends after a few steps: runs wait, or hand off PROVIDER_QUOTA.
 [providers.groq]
 kind = "openai_compatible"
 base_url = "https://api.groq.com/openai/v1"
@@ -48,7 +49,9 @@ model = "openai/gpt-oss-20b"
 max_tokens = 1024
 
 # Google Gemini through its OpenAI-compatible endpoint (https://aistudio.google.com/docs/openai).
-# Free-tier limits are per project: see https://aistudio.google.com/rate-limit.
+# Free-tier limits are per project and model: see https://aistudio.google.com/rate-limit. On
+# 2026-12-02 gemini-3.5-flash (served as gemini-3.6-flash) allowed 5 requests a minute and 20 a day,
+# a few agent runs; gemini-3.8-flash answered 503 (busy).
 [providers.gemini]
 kind = "openai_compatible"
 base_url = "https://generativelanguage.googleapis.com/v1beta/openai"
@@ -56,14 +59,15 @@ api_key_env = "GEMINI_API_KEY"
 free_tier = true
 
 [providers.gemini.quota]
-requests_per_minute = 10
+requests_per_minute = 5
+requests_per_day = 20
 
 [providers.gemini.routes.planner]
-model = "gemini-3.8-flash"
+model = "gemini-3.5-flash"
 max_tokens = 4096
 
 [providers.gemini.routes.small]
-model = "gemini-3.8-flash"
+model = "gemini-3.5-flash"
 max_tokens = 1024
 
 [providers.openrouter]

@@ -75,6 +75,7 @@ class Entry:
     cost_usd: float
     request_hash: str
     cassette: str  # live | recorded | replayed
+    seconds: float = 0.0  # how long the call took (when recorded, for a replayed call)
 
 
 @dataclass(slots=True)
@@ -103,6 +104,7 @@ class Ledger:
             **{name: sum(getattr(e, name) for e in self.entries) for name in tokens},
             "models": sorted({f"{e.provider}/{e.model_served}" for e in self.entries}),
             "fallbacks": sum(e.fallback for e in self.entries),
+            "model_seconds": round(sum(e.seconds for e in self.entries), 3),
         }
 
     def rows(self) -> list[dict[str, Any]]:

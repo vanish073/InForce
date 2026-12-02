@@ -4,7 +4,8 @@ Free tiers limit requests and tokens per minute and per day. The gateway asks th
 every call: within a per-minute limit it waits (up to ``max_wait`` seconds) for the window to free
 up; a per-day limit, or a wait longer than that, raises ``QuotaExceeded``, and the run hands off
 with ``PROVIDER_QUOTA`` instead of failing halfway. Token counts before a call are an estimate
-(the request's size); after it, the provider's real counts replace the estimate.
+(the request's size, scaled by how past estimates compared with the provider's counts); after it,
+the provider's real count replaces the estimate.
 """
 
 from __future__ import annotations
@@ -35,6 +36,15 @@ class Limiter:
     sleep: Callable[[float], None] = time.sleep
     _calls: dict[int, tuple[float, int]] = field(default_factory=dict)  # id → (time, tokens)
     _next: int = 0
+    _raw: dict[int, int] = field(default_factory=dict)  # id → the uncalibrated estimate
+    _estimated: int = 0  # over settled calls: estimates, and the provider's counts
+    _counted: int = 0
+
+    def calibrated(self, estimate: int) -> int:
+        """An estimate scaled by how far past estimates were from the provider's counts."""
+        if self._estimated <= 0:
+            return estimate
+        return max(1, round(estimate * self._counted / self._estimated))
 
     def _window(self, now: float, span: float) -> list[tuple[float, int]]:
         return [(t, n) for t, n in self._calls.values() if now - t < span]
@@ -68,7 +78,10 @@ class Limiter:
         return wait, None
 
     def acquire(self, tokens: int) -> int:
-        """Reserve a call of about ``tokens`` tokens; returns a handle for ``settle``."""
+        """Reserve a call of about ``tokens`` tokens (an estimate, calibrated here); returns a
+        handle for ``settle``."""
+        raw = tokens
+        tokens = self.calibrated(tokens)
         now = self.clock()
         wait, hit = self._violations(now, tokens)
         if hit is not None:
@@ -80,9 +93,11 @@ class Limiter:
             now = self.clock()
         for key in [k for k, (t, _) in self._calls.items() if now - t >= DAY]:
             del self._calls[key]  # older than every window
+            self._raw.pop(key, None)
         handle = self._next
         self._next += 1
         self._calls[handle] = (now, tokens)
+        self._raw[handle] = raw
         return handle
 
     def settle(self, handle: int, tokens: int) -> None:
@@ -90,3 +105,7 @@ class Limiter:
         if handle in self._calls:
             when, _ = self._calls[handle]
             self._calls[handle] = (when, tokens)
+            raw = self._raw.pop(handle, 0)
+            if tokens > 0 and raw > 0:
+                self._estimated += raw
+                self._counted += tokens

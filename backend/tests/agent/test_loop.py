@@ -15,8 +15,9 @@ from typing import Any
 
 import pytest
 
-from inforce.agent.loop import ANSWERED, HANDED_OFF, AsOfTask, Budget, Run
+from inforce.agent.loop import ANSWERED, HANDED_OFF, AsOfTask, Budget, Run, _norm
 from inforce.agent.tools import AS_OF_TOOLS, BUDGET_SPENT, NUDGE, SYSTEM, HandOff, prompt_hash
+from inforce.domain.ids import normalize_text
 from inforce.llm import config as cfg
 from inforce.llm.anthropic_adapter import AnthropicAdapter
 from inforce.llm.cassette import Mode
@@ -135,6 +136,40 @@ def test_a_bad_citation_comes_back_as_a_tool_error(citation: Any, problem: str) 
     assert result.steps == 4
 
 
+def test_quotes_match_across_odd_spaces_hyphens_and_quote_marks() -> None:
+    def odd(body: Json) -> Json:
+        clause = tool_outputs(body)[-1]["data"]
+        quote = "relationship or\u00a0otherwise, owns 25\u202fpercent or more"
+        hyphen = "non\u2011breaking"
+        assert normalize_text(hyphen) != "non-breaking"  # NFKC alone does not fold it
+        assert _norm(hyphen) == "non-breaking"
+        assert _norm("\u201cbeneficial owner\u201d") == '"beneficial owner"'
+        return reply(("submit_answer", {"answer": "25 percent", "citations": [
+            {"clause_id": clause["clause_id"], "quote": quote}]}))  # fmt: skip
+
+    gw, _ = gateway([_search, _fetch_top, odd])
+    assert run(gw).status == ANSWERED
+
+
+def test_the_model_sees_compact_tool_results() -> None:
+    def check(body: Json) -> Json:
+        search = tool_outputs(body)[-1]["data"]
+        assert all(set(h) & {"scores", "section", "path"} == set() for h in search["hits"])
+        assert all({"clause_id", "citation", "snippet", "interval"} <= set(h)
+                   for h in search["hits"])  # fmt: skip
+        return _fetch_top(body)
+
+    def check_fetch(body: Json) -> Json:
+        clause = tool_outputs(body)[-1]["data"]
+        assert "witness" not in clause
+        assert "section_version_id" not in clause
+        assert {"clause_id", "citation", "text", "interval"} <= set(clause)
+        return _submit(body)
+
+    gw, _ = gateway([_search, check, check_fetch])
+    assert run(gw).status == ANSWERED
+
+
 def test_parallel_tool_calls_come_back_in_one_message() -> None:
     def both(body: Json) -> Json:
         del body
@@ -249,13 +284,16 @@ def test_cost_and_wall_time_budgets() -> None:
 
     now = [0.0]
 
-    def tick() -> float:
-        now[0] += 100.0
+    def tick() -> float:  # read twice per call: each model call takes 50 s
+        now[0] += 50.0
         return now[0]
 
-    gw, _ = gateway([_search, _search, _search])
-    result = run(gw, Budget(wall_seconds=250), clock=tick)
+    adapter = ScriptedAdapter([_search, _search, _search, _search])
+    gw = Gateway(provider(), {}, adapter=adapter, clock=tick)
+    result = run(gw, Budget(wall_seconds=100))
     assert result.hand_off == HandOff.BUDGET_EXHAUSTED
+    assert result.explanation == "budget spent: 150 s of model calls"
+    assert len(adapter.sent) == 3  # spent after two calls, one more to let it finish
 
 
 # -- providers ----------------------------------------------------------------------------------

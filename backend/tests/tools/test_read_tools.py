@@ -112,6 +112,9 @@ def test_resolve_reference_scores_candidates() -> None:
     }  # fmt: skip
     section = data("resolve_reference", {"text": "§ 1010.380(a)(1)"})
     assert section["candidates"][0]["ref"] == "31 CFR 1010.380(a)(1)"
+    bare = data("resolve_reference", {"text": "1010.380(a)(1)"})  # how models often write it
+    assert bare["candidates"][0]["ref"] == "31 CFR 1010.380(a)(1)"
+    assert error("resolve_reference", {"text": "1099.1"})["code"] == "UNKNOWN_REFERENCE"
     assert error("resolve_reference", {"text": "the moon treaty"})["code"] == "UNKNOWN_REFERENCE"
 
 

@@ -73,7 +73,9 @@ def context() -> ReadContext:
     return real_corpus.context()
 
 
+@cache
 def gateway() -> Gateway:
+    """One gateway for all the cases, so the quota limiter sees every call."""
     providers = cfg.load()
     if RECORDING:
         chosen = cfg.select(providers)  # INFORCE_LLM_PROVIDER

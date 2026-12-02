@@ -29,7 +29,7 @@ from inforce.llm.types import (
     Usage,
 )
 
-RETRIES = 2  # 5xx, connection failures, and a 429 whose Retry-After is short
+RETRIES = 2  # 5xx, connection failures, an unparsable generation, and a short 429 wait
 _STOPS = {
     "tool_calls": StopReason.TOOL_USE,
     "function_call": StopReason.TOOL_USE,
@@ -37,6 +37,17 @@ _STOPS = {
     "length": StopReason.MAX_TOKENS,
     "content_filter": StopReason.REFUSAL,
 }
+
+
+def _extras(native: list[Json] | None) -> dict[str, Json]:
+    """A provider's own fields on its tool calls, by call id, to send back unchanged: Gemini's
+    ``extra_content`` carries the thought signature it requires on the next request."""
+    extras: dict[str, Json] = {}
+    for item in native or []:
+        for call in item.get("tool_calls") or []:
+            if isinstance(call, dict) and "extra_content" in call:
+                extras[str(call.get("id"))] = {"extra_content": call["extra_content"]}
+    return extras
 
 
 def _messages(request: Request) -> list[Json]:
@@ -47,9 +58,11 @@ def _messages(request: Request) -> list[Json]:
         elif message.role == "assistant":
             turn: Json = {"role": "assistant", "content": message.text or None}
             if message.tool_calls:
+                extras = _extras(message.native)
                 turn["tool_calls"] = [
                     {"id": c.id, "type": "function",
-                     "function": {"name": c.name, "arguments": json.dumps(c.input, sort_keys=True)}}
+                     "function": {"name": c.name, "arguments": json.dumps(c.input, sort_keys=True)},
+                     **extras.get(c.id, {})}
                     for c in message.tool_calls
                 ]  # fmt: skip
             out.append(turn)
@@ -69,6 +82,38 @@ def _retry_after(value: str | None) -> float | None:
         return None
 
 
+def _retry_delay(response: httpx.Response) -> float | None:
+    """Gemini's wait, given in the body (``RetryInfo.retryDelay``, "23s") instead of a header."""
+    try:
+        body = response.json()
+    except ValueError:
+        return None
+    for item in body if isinstance(body, list) else [body]:
+        error = item.get("error") if isinstance(item, dict) else None
+        for detail in (error or {}).get("details") or [] if isinstance(error, dict) else []:
+            delay = detail.get("retryDelay") if isinstance(detail, dict) else None
+            if isinstance(delay, str) and delay.endswith("s"):
+                return _retry_after(delay[:-1])
+    return None
+
+
+# Groq's codes for a generation it could not parse into a message or tool call.
+SLIP_CODES = frozenset({"output_parse_failed", "tool_use_failed"})
+
+
+def _model_slip(response: httpx.Response) -> bool:
+    try:
+        body = response.json()
+    except ValueError:
+        return False
+    # Gemini sends a list of error objects; Groq and most others send one object.
+    for item in body if isinstance(body, list) else [body]:
+        error = item.get("error") if isinstance(item, dict) else None
+        if isinstance(error, dict) and error.get("code") in SLIP_CODES:
+            return True
+    return False
+
+
 class OpenAICompatibleAdapter:
     kind = "openai_compatible"
 
@@ -80,7 +125,7 @@ class OpenAICompatibleAdapter:
         http: httpx.Client | None = None,
         sleep: Callable[[float], None] = time.sleep,
         timeout: float = 120.0,
-        max_retry_wait: float = 30.0,
+        max_retry_wait: float = 65.0,  # a per-minute window always clears within a minute
     ) -> None:
         self.base_url = base_url.rstrip("/")
         self._api_key = api_key
@@ -125,6 +170,8 @@ class OpenAICompatibleAdapter:
                 continue
             if response.status_code == 429:
                 wait = _retry_after(response.headers.get("retry-after"))
+                if wait is None:
+                    wait = _retry_delay(response)
                 if wait is None or wait > self._max_retry_wait or attempt == RETRIES:
                     raise QuotaExceeded(f"openai_compatible: rate limited by {self.base_url}")
                 self._sleep(wait)
@@ -132,6 +179,8 @@ class OpenAICompatibleAdapter:
             if response.status_code >= 500 and attempt < RETRIES:
                 self._sleep(2.0 * (attempt + 1))
                 continue
+            if response.status_code == 400 and _model_slip(response) and attempt < RETRIES:
+                continue  # the model's output was not a valid tool call: a new sample usually is
             if response.status_code >= 400:
                 raise ProviderError(
                     f"openai_compatible: HTTP {response.status_code}: {response.text[:300]}"
@@ -172,4 +221,5 @@ class OpenAICompatibleAdapter:
             ),
             provider=provider,
             model=str(raw.get("model") or ""),
+            native=(message,),
         )

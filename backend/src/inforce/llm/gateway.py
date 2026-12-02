@@ -5,13 +5,16 @@ the quota limiter, calls the provider, saves the recording, and writes a ledger 
 provider and the model that served the call. The provider comes from configuration
 (``config.select``); nothing else in the code names one.
 
-Costs are the same whether a call is live or replayed: a replayed call is priced at what it cost
-when it was recorded, so budgets, and therefore runs, behave identically under replay.
+Costs and durations are the same whether a call is live or replayed: a replayed call is priced at
+what it cost, and timed at how long it took, when it was recorded, so budgets, and therefore runs,
+behave identically under replay.
 ``Ledger.spent_usd`` is what this process actually paid.
 """
 
 from __future__ import annotations
 
+import time
+from collections.abc import Callable
 from pathlib import Path
 from typing import Protocol
 
@@ -51,7 +54,9 @@ class Gateway:
         mode: Mode = Mode.PASSTHROUGH,
         adapter: Adapter | None = None,
         limiter: Limiter | None = None,
+        clock: Callable[[], float] = time.monotonic,
     ) -> None:
+        self.clock = clock
         self.selected = provider.name
         if provider.kind == "replay":
             assert provider.replays is not None
@@ -90,15 +95,20 @@ class Gateway:
     def call(self, request: Request) -> Response:
         route, body = self.body(request)
         key = request_hash(self.provider.name, body)
-        raw = self.cassette.lookup(key)
+        recorded = self.cassette.lookup(key)
         origin = "replayed"
-        if raw is None:
+        if recorded is not None:
+            raw, seconds = recorded
+            response = self.adapter.parse(raw, self.provider.name)
+        else:
             origin = "recorded" if self.mode is Mode.RECORD else "live"
             handle = None
             if self.limiter is not None:
                 handle = self.limiter.acquire(len(canonical(body)) // 4)
+            started = self.clock()
             raw = self.adapter.send(body)
-            self.cassette.save(key, self.provider.name, body, raw)
+            seconds = round(self.clock() - started, 3)
+            self.cassette.save(key, self.provider.name, body, raw, seconds)
             response = self.adapter.parse(raw, self.provider.name)
             if self.limiter is not None and handle is not None:
                 usage = response.usage
@@ -107,8 +117,6 @@ class Gateway:
                     usage.input_tokens + usage.output_tokens
                     + usage.cache_read_tokens + usage.cache_write_tokens,
                 )  # fmt: skip
-        else:
-            response = self.adapter.parse(raw, self.provider.name)
         if not response.model:
             raise ProviderError(f"{self.provider.name}: a reply that names no model")
         served = response.model
@@ -135,6 +143,7 @@ class Gateway:
                 cost_usd=round(price.cost(response.usage), 6),
                 request_hash=key,
                 cassette=origin,
+                seconds=seconds,
             )
         )
         return response

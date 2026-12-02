@@ -563,6 +563,8 @@ Decisions:
 * **`search` filters by `sections`**, not `doc_kinds` or `entity_types`: it searches the text in
   force, which is regulation text only. Federal Register documents are found with
   `resolve_reference` and appear in `history` as edges. Entity types wait for a classifier.
+* **A bare section number** given to `resolve_reference` ("1010.380(b)") is read as "§ 1010.380(b)"
+  (Shift 09: models write references that way, and the citation grammar needs a prefix).
 * **Errors.** A clause known never to have been in force is `WITHDRAWN_AS_OF` (with the reason) and
   its successors; a section or paragraph that exists at other times is `NOT_YET_EFFECTIVE` or
   `WITHDRAWN_AS_OF`; one that exists at no time known is `UNKNOWN_REFERENCE`, with
@@ -681,7 +683,9 @@ config, so we always know which recorded runs a change invalidates.
 * **Neutral types** (`llm.types`): messages, tool calls and results, usage, stop reasons. An
   assistant turn keeps its provider's own content blocks and the Anthropic adapter sends them back
   unchanged; the OpenAI-compatible adapter rebuilds turns from the neutral fields, since it has no
-  thinking blocks. Mid-run instructions are `role: "system"` messages in both formats.
+  thinking blocks, except a tool call's own `extra_content`, which it sends back by call id: Gemini
+  carries its thought signature there and rejects the next request without it. Mid-run
+  instructions are `role: "system"` messages in both formats.
 * **`anthropic`** (official SDK, `client.beta.messages.create`): adaptive thinking, the route's
   effort (`planner` medium, `small` low), strict tools with `tool_choice` left `auto`, a cache
   breakpoint on the frozen system prompt plus automatic caching of the growing history, and
@@ -693,24 +697,32 @@ config, so we always know which recorded runs a change invalidates.
   `small` (`claude-haiku-5-5`) has no server-side fallback and sends none.
 * **`openai_compatible`**: one HTTP adapter for Groq, Gemini, OpenRouter, Mistral, Cloudflare and
   NVIDIA. No strict mode, so the read tools' own validation answers bad arguments with
-  `INVALID_ARGUMENT`; unparsable arguments reach the tools as such. `content_filter` is a refusal;
-  a 429 is retried (up to twice) when the provider asks for a wait of 30 s or less, otherwise it is a quota
-  hand-off; 5xx and connection failures are retried twice.
+  `INVALID_ARGUMENT`; unparsable arguments reach the tools as such. `content_filter` is a refusal.
+  A 429 is retried (up to twice) when the provider asks for a wait of 65 s or less (a `Retry-After`
+  header, or Gemini's `retryDelay` in the body), otherwise it is a quota hand-off. A generation the
+  provider could not parse into a tool call (Groq's `output_parse_failed`, `tool_use_failed`) is
+  resampled up to twice. 5xx and connection failures are retried twice.
 * **Quota** (`llm.quota`): requests and tokens per minute and per day, client-side. A per-minute
   limit waits (up to 65 s); a per-day limit, or a longer wait, raises `QuotaExceeded` before the
-  call is made. Token counts are estimated from the request and corrected from the reply.
+  call is made. Token counts are estimated from the request's size, scaled by how earlier estimates
+  compared with the provider's counts, and corrected from the reply.
 * **Cassettes** (`llm.cassette`): the key is the SHA-256 of the canonical provider request (model,
   system, tools, messages, every parameter) and the provider's name; a recording holds the request
   and reply bodies, never headers. `replay` misses raise, and the loop re-raises them rather than
-  handing off. A replayed call is priced at what it cost when recorded, so budgets, and so the runs,
-  are identical under replay; `spent_usd` is what a process actually paid.
+  handing off. A replayed call is priced at what it cost, and timed at how long it took, when it was
+  recorded, so budgets, and so the runs, are identical under replay; `spent_usd` is what a process
+  actually paid.
 * **The loop** (`agent.loop`) follows the pseudocode above, with five tools for as-of questions
   (`search`, `fetch_clause`, `outline`, `resolve_reference`, `history`) and the two terminal tools.
   The evidence ledger records every clause read (whole text from `fetch_clause`, the snippet from
   `search`). `submit_answer` is accepted only when each citation names a clause read in this run
-  and its quote is in that clause's text; otherwise the reason goes back as a tool error. Null
-  arguments (strict schemas send them for absent optional fields) are dropped before a tool runs.
-  When a budget (12 model calls, $0.50, 300 s by default) is spent, one `role: "system"` message
+  and its quote is in that clause's text, compared after folding the spaces, hyphens and quote
+  marks models write differently; otherwise the reason goes back as a tool error. Null arguments
+  (strict schemas send them for absent optional fields) and empty lists (`"sections": []` would
+  otherwise search no section) are dropped before a tool runs. The model sees tool results without
+  retrieval scores, version ids and fields its citations already carry. Wall time is counted as the
+  model calls' durations (recorded ones under replay; the tools are local and take milliseconds).
+  When a budget (12 model calls, $0.50, 600 s by default) is spent, one `role: "system"` message
   asks for a terminal tool; the next reply without one ends the run with `BUDGET_EXHAUSTED`. The
   model's hand-off reasons are the gold set's (`OUT_OF_COVERAGE`, `NOT_IN_FORCE`,
   `NOT_YET_EFFECTIVE`, `AMBIGUOUS_REFERENCE`, `CONFLICTING`) plus `INSUFFICIENT_EVIDENCE`; the

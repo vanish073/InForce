@@ -376,6 +376,9 @@ def _kind(candidate: cit.Candidate) -> CandidateKind:
     return "part"
 
 
+BARE_SECTION = re.compile(r"10[0-9]{2}\.[0-9]+[a-z]?(?:\([0-9A-Za-z]+\))*")
+
+
 def resolve_reference(ctx: ReadContext, request: ResolveInput) -> ResolveOutput:
     documents = [d for d in ctx.documents if d.published_on <= ctx.known_at]
     sections = ctx.corpus.known_sections(ctx.known_at)
@@ -393,7 +396,10 @@ def resolve_reference(ctx: ReadContext, request: ResolveInput) -> ResolveOutput:
     )
     titles = {d.doc_id: d.title for d in documents}
     found: dict[str, Candidate] = {}
-    for reference in cit.find_citations(request.text):
+    text = request.text
+    if BARE_SECTION.fullmatch(text.strip()):
+        text = f"§ {text.strip()}"  # "1010.380(b)": a Chapter X section number on its own
+    for reference in cit.find_citations(text):
         candidates, _ = cit.resolve(reference, corpus)
         for c in candidates:
             candidate = Candidate(

@@ -47,23 +47,24 @@ class Cassette:
         assert self.directory is not None
         return self.directory / key[:2] / f"{key}.json"
 
-    def lookup(self, key: str) -> Json | None:
-        """The recorded reply, or None when the provider must be called."""
+    def lookup(self, key: str) -> tuple[Json, float] | None:
+        """The recorded reply and how long the call took, or None when the provider must be
+        called."""
         if self.mode is Mode.PASSTHROUGH:
             return None
         path = self._path(key)
         if path.exists():
-            recorded: Json = json.loads(path.read_text(encoding="utf-8"))["response"]
-            return recorded
+            record = json.loads(path.read_text(encoding="utf-8"))
+            return record["response"], float(record.get("seconds", 0.0))
         if self.mode is Mode.REPLAY:
             raise CassetteMiss(f"no recording for request {key[:12]} in {self.directory}")
         return None
 
-    def save(self, key: str, provider: str, body: Json, response: Json) -> None:
+    def save(self, key: str, provider: str, body: Json, response: Json, seconds: float) -> None:
         if self.mode is not Mode.RECORD:
             return
         path = self._path(key)
         path.parent.mkdir(parents=True, exist_ok=True)
-        record = {"provider": provider, "request": body, "response": response}
+        record = {"provider": provider, "request": body, "response": response, "seconds": seconds}
         path.write_text(json.dumps(record, indent=1, sort_keys=True, ensure_ascii=False) + "\n",
                         encoding="utf-8")  # fmt: skip
