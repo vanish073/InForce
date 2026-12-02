@@ -159,6 +159,15 @@ Each found by the first live runs, after every scripted test had passed:
   using it). An upsert whose fields are all insert-only sends `$set: {}`, which MongoDB rejects,
   though the in-memory store would accept it. *Fix:* a real `append` (`$setOnInsert`), tested on
   both stores. *Lesson:* the in-memory twin is only as good as the contract tests that run on both.
+* **A new segment started one request too late.** The rollover check looked at the *last* call's
+  prompt, but the next request also carries the new tool results, and ten search hits add about a
+  thousand tokens. A prompt just under Groq's limit became one over it, and the limiter refused it
+  (`a request of ~8043 tokens exceeds 8000 per minute`). *Found* by a canary run recorded live.
+  *Fix:* the check uses the request about to be sent: the larger of the last counted prompt and an
+  estimate of the next request (characters / 4), with Groq's limit at 5,200 to cover the estimate's
+  10% error. *Lesson:* the estimate had to be a pure function of the request. The limiter's
+  calibrated estimate was more accurate, but it exists only for live calls, so a replay would have
+  decided differently from its recording.
 
 ---
 

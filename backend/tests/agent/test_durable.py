@@ -14,10 +14,11 @@ import pytest
 
 from inforce.agent.loop import ANSWERED, HANDED_OFF, AsOfTask, Budget, Run, RunResult
 from inforce.agent.runlog import Retention, RunLog, RunLogConflict, prune
+from inforce.agent.tools import AS_OF_TOOLS, SYSTEM
 from inforce.agent.write import STAGE_EDGE, idempotency_key, stage_edge
 from inforce.llm.cassette import Mode
 from inforce.llm.gateway import Gateway
-from inforce.llm.types import Json
+from inforce.llm.types import Json, Message, Request
 from inforce.store.base import MemoryStore
 from inforce.store.schema import PROPOSALS, RUN_EVENTS, RUNS
 from inforce.tools.read import ReadContext
@@ -237,6 +238,28 @@ def test_a_long_run_continues_in_a_new_segment_with_its_evidence() -> None:
     # And a resume of the finished run returns it unchanged.
     again = Run(gateway, context(), task, BUDGET, log=RunLog(store, "r"), segment_tokens=50_000)
     assert comparable(again.run()) == comparable(result)
+
+
+def test_new_tool_results_alone_can_start_a_segment() -> None:
+    """The last prompt was small; the next request also carries ten search hits. The limit is
+    checked on the request about to be sent (Shift 10: Groq refused one the old rule allowed)."""
+    task = AsOfTask("q?", date(2024, 6, 3), date(2024, 6, 3))
+
+    def search(body: Json) -> Json:
+        del body
+        return reply(("search", {"query": "beneficial owner report", "as_of": "2024-06-03",
+                                 "k": 10}), usage=(300, 10))  # fmt: skip
+
+    def after(body: Json) -> Json:
+        assert len(body["messages"]) == 2  # system + the seed: a new segment
+        return reply(("hand_off", {"reason": "INSUFFICIENT_EVIDENCE", "explanation": "x"}))
+
+    gateway = Gateway(provider(), {}, adapter=ScriptedAdapter([search, after]))
+    first = gateway.estimate(Request("planner", SYSTEM, AS_OF_TOOLS,
+                                     (Message(role="user", text=task.render()),)))  # fmt: skip
+    result = Run(gateway, context(), task, BUDGET, segment_tokens=first + 300).run()
+    assert (result.status, result.segments) == (HANDED_OFF, 2)
+    assert result.calls[0]["input_tokens"] == 300  # the counted prompt was far below the limit
 
 
 def test_a_crash_inside_a_segment_resumes_from_its_seed(tmp_path: Path) -> None:

@@ -763,12 +763,16 @@ config, so we always know which recorded runs a change invalidates.
   `h(run_id, step, tool, payload)`, so re-running a step stages nothing twice. Nothing can approve
   or publish. A task's tool set is enforced before anything runs: a call to any other tool is
   refused and recorded (`refused_tools`), so the as-of task cannot stage whatever a document says.
-* **Segments.** After a step whose prompt passed `segment_tokens` (60,000 by default; a route can
+* **Segments.** When the next request would pass `segment_tokens` (60,000 by default; a route can
   set its own, as Groq's free tier must: it counts prompt plus `max_tokens` against 8,000 tokens a
-  minute), the run continues in a new conversation seeded with the task, every clause read (id,
-  citation, interval and up to 600 characters of text) and a work log of every call so far. The
-  seed is built from the run's records, not by a model: it costs nothing, it is exact, and a
-  rollover replays like any other step.
+  minute, so its limit is 5,200), the run continues in a new conversation seeded with the task,
+  every clause read (id, citation, interval and up to 600 characters of text) and a work log of
+  every call so far. The seed is built from the run's records, not by a model: it costs nothing, it
+  is exact, and a rollover replays like any other step. "The next request" is the larger of the last
+  prompt the provider counted and an estimate of the request about to go out (its characters divided
+  by 4, within about 10% of Groq's counts). The estimate is a pure function of the request, so the
+  decision replays exactly; the limiter's calibrated estimate would not, since replays make no live
+  calls.
 * **Retention.** When a run finishes, `prune` deletes the oldest finished runs and their events
   beyond 2,000 runs or 64 MB of events (an eighth of the free database, ADR-015). Running runs and
   proposals are never pruned.

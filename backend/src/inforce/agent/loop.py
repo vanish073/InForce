@@ -19,11 +19,11 @@ first replays the log: it rebuilds the message history byte for byte, the budget
 evidence, then continues. A reply whose tools had not all been logged is acted on again without a
 new model call; write tools are idempotent per step, so nothing is staged twice.
 
-**Segments** (decision 3). The history inside a segment is append-only. When a call's prompt passes
-``segment_tokens``, the run continues in a new conversation seeded with the task, the evidence
-ledger (every clause read, with its interval and text) and a work log of the calls so far. Both
-are built from the run's own records, never by a model, so no evidence is summarised away and a
-rollover replays exactly.
+**Segments** (decision 3). The history inside a segment is append-only. When the next request
+would pass ``segment_tokens``, the run continues in a new conversation seeded with the task, the
+evidence ledger (every clause read, with its interval and text) and a work log of the calls so far.
+Both are built from the run's own records, never by a model, so no evidence is summarised away and
+a rollover replays exactly.
 
 A tool outside the task's own set is refused before anything runs: the as-of task cannot stage,
 whatever a document tells it (DESIGN §15).
@@ -515,11 +515,19 @@ class Run:
             ToolResult(str(r["tool_use_id"]), str(r["content"]), bool(r["is_error"]))
             for r in results
         ]))  # fmt: skip
-        last = self.entries[-1]
-        prompt = last.input_tokens + last.cache_read_tokens + last.cache_write_tokens
-        if prompt > self.segment_tokens:
+        if self._next_prompt() > self.segment_tokens:
             self._rollover()
         return None
+
+    def _next_prompt(self) -> int:
+        """The size of the request about to be sent: at least the last prompt the provider
+        counted, and at least the estimate of the next one, which also carries the new tool
+        results (a search adds about a thousand tokens). Both replay exactly."""
+        last = self.entries[-1]
+        counted = last.input_tokens + last.cache_read_tokens + last.cache_write_tokens
+        upcoming = Request(route="planner", system=self.task.system, tools=self.tools,
+                           messages=tuple(self.messages))  # fmt: skip
+        return max(counted, self.gateway.estimate(upcoming))
 
     def _seed(self) -> str:
         lines = [

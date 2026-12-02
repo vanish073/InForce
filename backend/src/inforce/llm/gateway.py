@@ -92,6 +92,13 @@ class Gateway:
             )
         return route, self.adapter.body(request, route)
 
+    def estimate(self, request: Request) -> int:
+        """A request's size in tokens, from its body alone (characters / 4): the same in a run and
+        in its replay, so decisions taken on it replay exactly. Within about 10% of providers'
+        counts on this agent's requests."""
+        _, body = self.body(request)
+        return len(canonical(body)) // 4
+
     def call(self, request: Request) -> Response:
         route, body = self.body(request)
         key = request_hash(self.provider.name, body)

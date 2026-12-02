@@ -43,9 +43,10 @@ tokens_per_day = 200000
 [providers.groq.routes.planner]
 model = "openai/gpt-oss-120b"
 max_tokens = 2048
-# Groq counts a request as its prompt plus max_tokens against the 8,000 a minute: start a new
-# segment before a prompt reaches 8,000 - 2,048.
-segment_tokens = 5000
+# Groq counts a request as its prompt plus max_tokens against the 8,000 a minute. The segment
+# limit is checked on the next request's estimated size, which can be 10% under Groq's count:
+# 5,200 estimated is at most about 5,770 counted, and 5,770 + 2,048 stays under 8,000.
+segment_tokens = 5200
 
 [providers.groq.routes.small]
 model = "openai/gpt-oss-20b"
