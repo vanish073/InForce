@@ -19,7 +19,7 @@ follows the same routine:
 | 06 | M2 | Reference resolver + relation extraction + validity graph | ✅ done |
 | 07 | M2 | As-of retrieval + read tools + clause alignment diff | ✅ done |
 | 08 | M2 | Gold set + eval core + plain-RAG baseline measured | ✅ done |
-| 09 | M3 | LLM gateway (routing, caching, cost ledger, cassettes) + agent loop | ☐ |
+| 09 | M3 | LLM gateway (routing, caching, cost ledger, cassettes) + agent loop | ✅ done |
 | 10 | M3 | Durable run log + resume + context segments + injection canaries | ☐ |
 | 11 | M3 | Verifier + as-of questions end to end + customer-discovery kit | ☐ |
 | 12 | M4 | Change runs + impact drafts + review backend + SSE streaming | ☐ |
