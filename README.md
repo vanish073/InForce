@@ -97,6 +97,7 @@ API, or replay of recorded runs (the default, needing no key).
 * [Decisions](docs/DECISIONS.md): architecture decision records
 * [Sources](docs/SOURCES.md): licence and access terms, the APIs, and what we verified
 * [Roadmap](docs/ROADMAP.md): the 17 shifts
+* [Bugs and findings](docs/BUGS.md): what went wrong, how each was found, and the lesson
 
 ## Developing
 

@@ -1,0 +1,206 @@
+# Bugs and findings, for learning
+
+Everything that went wrong, or turned out to be different from what we assumed, from Shift 01 to
+Shift 10: what happened, how it was found, what fixed it, and the lesson. It has four parts:
+
+1. what the **sources** got wrong (the eCFR and the Federal Register: data, not our code);
+2. what the **model providers** taught us (free tiers behave differently from their docs);
+3. **our bugs**, shift by shift;
+4. **process mistakes**: errors in how the work was done, caught before they shipped.
+
+Most were found by a check that already existed: a test that compares with a brute-force oracle, a
+property test, a replay that fails on any difference, or a real run. Where that is so, it says so,
+because it is the main lesson.
+
+---
+
+## 1. The sources
+
+Full details in [SOURCES.md](SOURCES.md) §2.2, §2.5 and §3.1. Policy throughout: **source text is
+never corrected**. Each problem is recorded with its path, and the derivation follows the Federal
+Register.
+
+### eCFR compilation errors (found by the parser, Shift 03)
+* **Unclosed markers.** § 1010.380 has `(<I>2</I> The reorganization …`: eCFR lost a closing
+  parenthesis when converting the Federal Register's italic run `<E T="03">(2)</E>`. It occurs 8
+  times, from 2024-01-01 to 2026-08-14. *Found* because the parser never drops text and reports
+  every anomaly. *Fix:* the parser accepts the marker and reports `unclosed_marker`.
+* **A paragraph kept after it was replaced.** On 2024-01-01, § 1010.380(a)(1) holds both the new
+  `(ii)` and the 2022 `(ii)` that 88 FR 83499 had revised. eCFR kept both until 2024-08-06.
+  *Lesson:* eCFR is not the law on some days, so it can be ground truth only with known exceptions
+  (EVALUATION §3.2).
+
+### eCFR's history differs from the law (found by the derivation check, Shift 06)
+Rebuilding every section from the 2016 baseline and the Federal Register, then comparing with each
+later eCFR version: 52 of 71 versions match exactly, and all 19 others are explained.
+* **Text before it takes effect, or history rewritten.** eCFR's § 1010.821 version of 2019-10-04
+  prints a penalty table "assessed on or after February 19, 2020". The table of 2019-10-10 is in
+  no eCFR version at all.
+* **Late.** Part 1031 takes effect 2025-12-01, but eCFR shows it from 2025-12-03.
+* **Self-corrected errors with no rule behind them:** a stray ` />` after footnote markers
+  (2020-09-03 to 2020-09-15), and "SARB" for "SAR" fixed silently in 2018.
+* **Placeholders** ("1010.380 xxx") mean "known, not yet in force". This is the valid-time vs.
+  knowledge-time split of ADR-002, and the ground truth must treat it that way.
+* *Lesson:* never grade with a single source. The check fails the run on any disagreement it
+  cannot explain.
+
+### The Federal Register
+* **The agency listing misses rules.** Listing FinCEN's documents by agency missed three rules that
+  change Chapter X. *Fix:* the corpus lists documents by CFR part as well (Shift 06).
+* **Filters silently ignored.** An API filter it does not know is ignored, not rejected, so a typo
+  returns everything. *Fix:* the adapters check that each response really was filtered (Shift 02).
+* **Pretty-printed XML** puts inline elements on their own lines (`(A)(⏎ 1⏎ )`). *Fix:* the
+  parser removes exactly the indentation, then checks that no character was lost (Shift 04).
+* **Drafting slips in quoted regulatory text:** roman markers where italic ones belong, a missing
+  parenthesis, skipped and repeated markers. Each is reported, never fixed (SOURCES §3.1).
+
+### The regulation itself
+* **Ten cross-references point nowhere** in the text in force. Examples: § 1010.605 still cites
+  (e)(1)(viii)–(x), removed in 2020; § 1031.320 cites (j)(1)(ii), but (j)(1) has no
+  subparagraphs. *Found* by the citation resolver (Shift 06).
+
+---
+
+## 2. The model providers (Shifts 09 and 10)
+
+What the free tiers do differs from what their pages say. Each item was found by a real run.
+
+| Provider | What happened | What we do now |
+|---|---|---|
+| Groq | Some generations come back as HTTP 400 `output_parse_failed`: Groq could not parse them into a tool call (the failed text began with the model's reasoning). | Resample up to twice. |
+| Groq | 8,000 tokens per minute counts the prompt **plus `max_tokens`**, before the call runs. Our limiter counted only tokens used, so it saw room that Groq did not. | Reserve `max_tokens` up front, then settle to the real count. |
+| Groq | A single request over 8,000 tokens is HTTP 413 "Request too large". | A quota hand-off, and Groq's planner rolls over to a new segment at 5,000 tokens. |
+| Groq | 200,000 tokens per day, refilling slowly: a handful of agent runs. | Record once, replay forever: the cassettes. |
+| Gemini | It rejects the next request unless each tool call's thought signature (`extra_content`) is sent back. | Send a provider's own tool-call fields back, matched by call id. |
+| Gemini | Errors come as a JSON **list**, not an object. Our parser assumed an object and crashed. | Accept both. |
+| Gemini | The wait time is in the body (`retryDelay: "23s"`), not a `Retry-After` header. | Read either. |
+| Gemini | 5 requests per minute and **20 per day** per model; `gemini-3.5-flash` is served as `gemini-3.6-flash`; the newest model answered 503 "busy" on each try. | Quotas in configuration; the ledger records the model that served each call. |
+| All | Models quote with narrow no-break spaces (U+202F), non-breaking hyphens and curly quotes, so a correct quote failed our exact check. | Fold those characters on both sides before comparing. |
+| All | A model sends `"sections": []` for "no filter"; our tool read it as "search no section" and found nothing. | An empty list counts as absent. |
+
+*Lessons:* treat a provider's documentation as a hypothesis; log the provider's own error text
+(we first dropped it and could not tell a per-minute limit from a per-day one); keep the paid and
+free paths behind one interface, so the lesson lands in one adapter.
+
+---
+
+## 3. Our bugs, shift by shift
+
+### Shift 01: domain core
+* **Invisible characters changed content hashes.** A soft hyphen, zero-width space, word joiner or
+  BOM made identical clauses hash differently. *Fix:* `normalize_text` removes them. *Lesson:*
+  settle normalisation before storing anything, because every content id depends on it.
+* **CI did not run on the first push** to the new repository. *Fix:* the workflow can be started
+  by hand (`workflow_dispatch`), and every push is checked for a run.
+
+### Shift 05: workbench
+Found while making all 342 section versions render and a 10,000-clause document scroll without long
+tasks:
+* the row cache was hashed per row on every render;
+* range renders blocked the main thread (now time-sliced transitions);
+* a skeleton animation repainted every frame;
+* scroll anchoring broke when a batch of rows landed above the viewport, and at the end of the list;
+* deep links caused a request waterfall.
+
+*Lesson:* measure with the browser's own instruments (Long Tasks API, long-animation-frame
+attribution), not by feel. A slow laptop's whole-browser freezes are not app work, so CI measures
+too.
+
+### Shift 07: retrieval, read tools, diff
+* **SciPy cost 48 MB to import for one function** (the Hungarian assignment), in a 512 MB
+  container. *Fix:* our own NumPy implementation; SciPy stays in the tests as its oracle.
+* **Embedding the corpus took 1.6 GB** with fastembed's default batches. *Fix:* batches of 8: 600
+  MB, under four minutes.
+* **Clauses with no text ranked first** on their citation alone; a hit could read "(image-3)".
+  *Fix:* a clause without text is never a hit, and citations skip internal path segments.
+* **The diff's exact pass paired repeated texts** such as "[Reserved]" across a section. *Fix:*
+  only a text found exactly once on each side is an anchor.
+* **Path validation rejected real paths** like `text-1`. *Found* by the property test, not by
+  reading code.
+* **FastAPI could not resolve a type** defined inside `create_app` (a forward reference). *Fix:*
+  defined at module level.
+* **The TypeScript exporter produced an empty interface for an enum.** *Fix:* enums become string
+  unions.
+
+### Shift 08: gold set and eval
+* **The eval's vector cache was keyed under another file name** than the one the chunks were
+  embedded into, so a run began embedding everything again. *Fix:* one name; the caches merged.
+* **A YAML flow mapping split a fact at its comma.** *Fix:* facts are quoted. `check-gold` checks
+  every fact against eCFR's text, which is how it was caught.
+
+### Shift 09: gateway and agent loop
+Each found by the first live runs, after every scripted test had passed:
+* **A socket leaked on every call:** a new HTTP client per call, never closed. *Found* through
+  pytest's unraisable-exception warnings, which fail the run.
+* **`resolve_reference("1010.380")` found nothing:** the citation grammar needs "§" or "31 CFR",
+  but models write the bare number.
+* **A wall-time budget on the real clock would make replays diverge** (found by thinking through a
+  slow Gemini run before recording anything): a replayed run, which takes milliseconds, would not
+  stop where the recording did, and would run past its recordings. *Fix:*
+  wall time counts each call's recorded duration. *Lesson:* anything a replay depends on must be
+  in the recording.
+* **The limiter's token estimate ran high** and refused a request the provider would have taken.
+  *Fix:* calibrated from the provider's counts.
+* **CI: the memory test failed at 452 MB against a 450 MB budget, but the server uses 405 MB.**
+  The probe read `ru_maxrss`, which on Linux survives the fork-and-exec that starts a process, so
+  it reported the *test runner's* peak whenever that was larger. Shift 09's new tests made pytest
+  bigger and exposed it. *Found* by measuring before blaming anything: the Shift 08 code under the
+  same test on CI read 423 MB, locally both read 405 MB, and a child of a 600 MB parent reported
+  611 MB against its own 9 MB. *Fix:* the probe reads its own `VmHWM`; the budget did not change.
+  *Lesson:* when a number moves, check that you are measuring the right thing before you optimise.
+* **CI: an accessibility test failed with "Axe is already running."** Storybook's a11y add-on runs
+  axe when a story renders, and axe allows one run at a time. *Fix:* wait for that run to finish,
+  retrying on that one error only.
+
+### Shift 10: durable runs and canaries
+*(In progress on 2026-12-02: this code lands on `main` with Shift 10.)*
+
+* **An append built on upsert would have failed on MongoDB** (caught by reading the store before
+  using it). An upsert whose fields are all insert-only sends `$set: {}`, which MongoDB rejects,
+  though the in-memory store would accept it. *Fix:* a real `append` (`$setOnInsert`), tested on
+  both stores. *Lesson:* the in-memory twin is only as good as the contract tests that run on both.
+
+---
+
+## 4. Process mistakes (caught before they shipped)
+
+* **Wrong numbers in docs.** Shift 08's first draft gave R's citation count as 216 (the report
+  says 225), and quoted its overall success rate (61%) as if it were the as-of questions' rate
+  (60%). Both were caught by rereading the report before committing. *Lesson:* copy numbers from
+  the report, never from memory.
+* **A test that checked the wrong thing.** A canary test planted a quote with a hyphen ("legal-
+  entity") that the regulation does not have, so it failed for the test's own reason. Another
+  used the single letter "C" as a canary, which occurs in any text. *Lesson:* when a new test
+  fails, suspect the test first and check against the data.
+* **A test clock off by two.** The wall-time test assumed one clock read per call; there are two.
+* **Run ids differed between a recording and its replays.** The run id is part of each proposal's
+  id, which the model sees, so the replays missed. That was correct behaviour, and the test was
+  fixed.
+* **Recordings deleted that were still needed.** Clearing a cassette directory to re-record lost
+  calls that had not changed. The committed ones came back from git; the rest had to be recorded
+  again, against a daily token limit. *Lesson:* re-record only what a change invalidates; the
+  cassettes say which.
+* **A config change invalidated recordings.** Lowering Groq's segment limit changed every run whose
+  prompt passed 5,000 tokens. The cassettes caught it as misses on replay, never as a silent
+  difference, and the affected runs were found by reading each recording's prompt size.
+* **Escapes turned into characters.** Writing a file turned `"‐"` escapes into the literal
+  characters. The linter caught it.
+* **A reformatter broke text replacements** in scripts that edited code by exact match. *Lesson:*
+  format after editing, not between edits.
+* **Unrelated files edited by accident** (comment widths in three tests). Reverted before commit;
+  the diff is read before every commit.
+
+---
+
+## What the checks caught, and how
+
+| Check | What it caught |
+|---|---|
+| Never drop text; report every anomaly (parser) | eCFR's compilation errors |
+| Derivation vs. eCFR, failing on anything unexplained | eCFR's history errors; missing rules |
+| Property tests against brute-force oracles | path validation; timeline and interval logic |
+| Gold labels checked against eCFR's text | a YAML fact split at its comma |
+| Memory budget test | SciPy's import cost; later, measuring the wrong process |
+| Cassettes: a replay miss is an error | config changes that alter requests; mismatched run ids |
+| Kill at every checkpoint, resume, compare | proves resume and idempotent writes (no bug found) |
+| Real runs with free models | every provider finding in part 2, and five agent bugs |
