@@ -198,6 +198,28 @@ Switching provider is configuration only (test). Budget exhaustion and quota exh
 clean hand-offs (`BUDGET_EXHAUSTED`, `PROVIDER_QUOTA`) (tests). The cost per run, and the provider
 and model of every call, are recorded.
 
+**Result.** Built as DESIGN §12.1 describes: `llm/` (neutral types; `anthropic`, `openai_compatible`
+and `replay` adapters; `providers.toml`; quota limiter; cost ledger; cassettes) and `agent/` (the
+loop and its tool set). Provider switching is a test: the same task runs unchanged through the
+Groq and Anthropic wire formats chosen by name in the shipped configuration, and each run records
+its own provider and model. Budget, quota, provider failure, refusal and protocol slips each end in
+a clean hand-off (tests). Recorded with Groq's free tier (`openai/gpt-oss-120b`, $0): four runs on
+the fixture corpus, replayed by CI with no key (`tests/agent/test_recorded.py`; one question asked
+on both sides of the 2025-03-26 rule answers "January 1, 2025" before and "April 25, 2025" after,
+each citing the paragraph in force), and five gold as-of questions on the full corpus
+(`eval/reports/2026-12-02-d4e31079d03f-agent.md`, replayed from `eval/cassettes/`): all five
+answered with the required citation and no stale one, 4.8 model calls a run. Five is a sample, not
+a score: Groq's free tier allows 8,000 tokens a minute and 200,000 a day, a handful of runs, and
+Gemini's 20 requests a day per model. The full gold run, against the baselines, is Shift 11's. The
+paid route is built and tested with recorded replies only; it has not been called (no key).
+Found on the way, all by the live runs: the HTTP client leaked a socket per call; a model sending
+`"sections": []` searched no section at all; models quote with narrow no-break spaces and
+non-breaking hyphens, so a correct quote failed the check; Gemini requires its thought signatures
+back and sends errors as a list; the limiter's token estimate ran high and refused a request Groq
+would have taken; a wall-time budget on the real clock would have made replays run past the end of
+their recordings, so wall time is now the recorded model-call time; `resolve_reference` did not
+read a bare "1010.380".
+
 ## Shift 10: Durable runs and context management (M3)
 
 **Build.** The append-only `run_events` log with an idempotent `(run_id, seq)` index, byte-exact

@@ -182,6 +182,10 @@ its `values` appear in the answer. A question that expects an answer succeeds wi
 least one required group and nothing stale; `no_rule` succeeds when nothing stale is cited; a
 hand-off when the reason is acceptable. A change task succeeds with edge precision and recall both
 1. Systems run each task once (they are deterministic); the agent runs k times from Shift 09.
+Shift 09's sample ran it once per question (k = 1, five as-of questions, recorded with a free tier):
+free-tier quotas allow a handful of runs a day. Repeats come with the full run in Shift 11. The
+agent's answer is its own text (facts are looked for there) and its citations carry the cited
+clauses' whole text (`eval/agent_system.py`).
 
 ## 6. Agent metrics
 

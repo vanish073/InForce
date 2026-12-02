@@ -1,0 +1,751 @@
+{
+ "tasks": 5,
+ "systems": {
+  "A": {
+   "summary": {
+    "tasks": 5,
+    "task_success": 1.0,
+    "task_success_ci95": [
+     1.0,
+     1.0
+    ],
+    "success_by_type": {
+     "as_of_question": 1.0
+    },
+    "outputs_with_citations": 5,
+    "stale_citation_rate_output": 0.0,
+    "stale_citation_rate_output_ci95": [
+     0.0,
+     0.0
+    ],
+    "citations": 5,
+    "stale_citation_rate_citation": 0.0,
+    "commentary_citations": 0,
+    "unlabelled_citations": 0,
+    "stale_in_context": 0.0,
+    "citation_recall": 1.0,
+    "hand_offs": 0
+   },
+   "not_run": {},
+   "results": [
+    {
+     "task": "boi-existing-company-2025",
+     "type": "as_of_question",
+     "success": true,
+     "questions": [
+      {
+       "as_of": "2025-06-02",
+       "expected": "answer",
+       "hand_off": null,
+       "classes": [
+        "fresh"
+       ],
+       "context_classes": [
+        "fresh",
+        "fresh",
+        "fresh",
+        "fresh",
+        "fresh",
+        "fresh",
+        "fresh",
+        "fresh",
+        "fresh",
+        "fresh"
+       ],
+       "groups": 1,
+       "groups_satisfied": 1,
+       "facts": 1,
+       "facts_found": 1,
+       "success": true,
+       "cited": [
+        "dc_f8a178ee24608e86b9e224f956017344"
+       ]
+      }
+     ]
+    },
+    {
+     "task": "cdd-ownership-prong",
+     "type": "as_of_question",
+     "success": true,
+     "questions": [
+      {
+       "as_of": "2018-06-01",
+       "expected": "answer",
+       "hand_off": null,
+       "classes": [
+        "fresh"
+       ],
+       "context_classes": [
+        "fresh",
+        "fresh",
+        "fresh",
+        "fresh",
+        "fresh",
+        "fresh",
+        "fresh",
+        "fresh",
+        "fresh",
+        "fresh"
+       ],
+       "groups": 1,
+       "groups_satisfied": 1,
+       "facts": 1,
+       "facts_found": 1,
+       "success": true,
+       "cited": [
+        "dc_f2aff4f964b3199d0867053539ece8a1"
+       ]
+      }
+     ]
+    },
+    {
+     "task": "ctr-filing-deadline",
+     "type": "as_of_question",
+     "success": true,
+     "questions": [
+      {
+       "as_of": "2021-03-01",
+       "expected": "answer",
+       "hand_off": null,
+       "classes": [
+        "fresh"
+       ],
+       "context_classes": [
+        "fresh",
+        "fresh",
+        "fresh",
+        "fresh",
+        "fresh",
+        "fresh",
+        "fresh",
+        "fresh",
+        "fresh",
+        "fresh",
+        "fresh",
+        "fresh"
+       ],
+       "groups": 1,
+       "groups_satisfied": 1,
+       "facts": 1,
+       "facts_found": 1,
+       "success": true,
+       "cited": [
+        "dc_27c11a3173fe473071a9c0dbccf8e200"
+       ]
+      }
+     ]
+    },
+    {
+     "task": "ctr-threshold",
+     "type": "as_of_question",
+     "success": true,
+     "questions": [
+      {
+       "as_of": "2019-06-03",
+       "expected": "answer",
+       "hand_off": null,
+       "classes": [
+        "fresh"
+       ],
+       "context_classes": [
+        "fresh",
+        "fresh",
+        "fresh",
+        "fresh",
+        "fresh"
+       ],
+       "groups": 1,
+       "groups_satisfied": 1,
+       "facts": 1,
+       "facts_found": 1,
+       "success": true,
+       "cited": [
+        "dc_fa6faca2f7588965789ad96eac5c777d"
+       ]
+      }
+     ]
+    },
+    {
+     "task": "special-measure-huione",
+     "type": "as_of_question",
+     "success": true,
+     "questions": [
+      {
+       "as_of": "2026-01-15",
+       "expected": "answer",
+       "hand_off": null,
+       "classes": [
+        "fresh"
+       ],
+       "context_classes": [
+        "fresh",
+        "fresh",
+        "fresh",
+        "fresh",
+        "fresh",
+        "fresh",
+        "fresh",
+        "fresh",
+        "fresh"
+       ],
+       "groups": 1,
+       "groups_satisfied": 1,
+       "facts": 1,
+       "facts_found": 1,
+       "success": true,
+       "cited": [
+        "dc_14f776f8ff1b4afc6febd378a824ce9a"
+       ]
+      }
+     ]
+    }
+   ],
+   "agent": {
+    "runs": 5,
+    "cost_usd": 0.0,
+    "cost_per_run_usd": 0.0,
+    "spent_usd": 0,
+    "model_calls": 24,
+    "model_calls_per_run": 4.8,
+    "tool_calls_per_run": 4.8,
+    "input_tokens": 32897,
+    "output_tokens": 4002,
+    "cache_read_tokens": 12800,
+    "cache_hit_rate": 0.2801,
+    "fallbacks": 0,
+    "models": [
+     "groq/openai/gpt-oss-120b"
+    ],
+    "prompt_hashes": [
+     "79e461b615204bd9"
+    ],
+    "hand_offs": {}
+   },
+   "runs": [
+    {
+     "question": "By when must a company that became a reporting company before March 26, 2025 file its initial beneficial ownership report?",
+     "as_of": "2025-06-02",
+     "known_at": "2025-06-02",
+     "status": "answered",
+     "hand_off": null,
+     "steps": 3,
+     "tool_calls": 3,
+     "prompt_hash": "79e461b615204bd9",
+     "totals": {
+      "calls": 3,
+      "cost_usd": 0.0,
+      "spent_usd": 0,
+      "input_tokens": 5455,
+      "output_tokens": 441,
+      "cache_read_tokens": 768,
+      "cache_write_tokens": 0,
+      "models": [
+       "groq/openai/gpt-oss-120b"
+      ],
+      "fallbacks": 0,
+      "model_seconds": 3.803
+     },
+     "calls": [
+      {
+       "route": "planner",
+       "provider": "groq",
+       "model_requested": "openai/gpt-oss-120b",
+       "model_served": "openai/gpt-oss-120b",
+       "priced_as": "openai/gpt-oss-120b",
+       "fallback": false,
+       "input_tokens": 1062,
+       "output_tokens": 96,
+       "cache_read_tokens": 0,
+       "cache_write_tokens": 0,
+       "cost_usd": 0.0,
+       "request_hash": "c998e402ce4ceb62fcf1766dd04b4b40a2d30a5b6a58dbbe6e8f0ba79dc99804",
+       "cassette": "replayed",
+       "seconds": 1.029
+      },
+      {
+       "route": "planner",
+       "provider": "groq",
+       "model_requested": "openai/gpt-oss-120b",
+       "model_served": "openai/gpt-oss-120b",
+       "priced_as": "openai/gpt-oss-120b",
+       "fallback": false,
+       "input_tokens": 2489,
+       "output_tokens": 112,
+       "cache_read_tokens": 0,
+       "cache_write_tokens": 0,
+       "cost_usd": 0.0,
+       "request_hash": "f817ee3e4b7fd2acb61c22710cf270c09b750d544b125cb685fad5a7a961f8e8",
+       "cassette": "replayed",
+       "seconds": 0.816
+      },
+      {
+       "route": "planner",
+       "provider": "groq",
+       "model_requested": "openai/gpt-oss-120b",
+       "model_served": "openai/gpt-oss-120b",
+       "priced_as": "openai/gpt-oss-120b",
+       "fallback": false,
+       "input_tokens": 1904,
+       "output_tokens": 233,
+       "cache_read_tokens": 768,
+       "cache_write_tokens": 0,
+       "cost_usd": 0.0,
+       "request_hash": "441de87883e64b82889cd8dc5b10cbc4d3a386c8392882a4a58d50cc127b281e",
+       "cassette": "replayed",
+       "seconds": 1.958
+      }
+     ]
+    },
+    {
+     "question": "Under the customer due diligence rule, what ownership share makes someone a beneficial owner of a legal entity customer?",
+     "as_of": "2018-06-01",
+     "known_at": "2018-06-01",
+     "status": "answered",
+     "hand_off": null,
+     "steps": 7,
+     "tool_calls": 7,
+     "prompt_hash": "79e461b615204bd9",
+     "totals": {
+      "calls": 7,
+      "cost_usd": 0.0,
+      "spent_usd": 0,
+      "input_tokens": 10555,
+      "output_tokens": 1316,
+      "cache_read_tokens": 1792,
+      "cache_write_tokens": 0,
+      "models": [
+       "groq/openai/gpt-oss-120b"
+      ],
+      "fallbacks": 0,
+      "model_seconds": 8.358
+     },
+     "calls": [
+      {
+       "route": "planner",
+       "provider": "groq",
+       "model_requested": "openai/gpt-oss-120b",
+       "model_served": "openai/gpt-oss-120b",
+       "priced_as": "openai/gpt-oss-120b",
+       "fallback": false,
+       "input_tokens": 1058,
+       "output_tokens": 213,
+       "cache_read_tokens": 0,
+       "cache_write_tokens": 0,
+       "cost_usd": 0.0,
+       "request_hash": "4f38b7b86064b9c32a3e9afbae99c50aab75e061d94c49593ec9912c7afb6b4b",
+       "cassette": "replayed",
+       "seconds": 1.057
+      },
+      {
+       "route": "planner",
+       "provider": "groq",
+       "model_requested": "openai/gpt-oss-120b",
+       "model_served": "openai/gpt-oss-120b",
+       "priced_as": "openai/gpt-oss-120b",
+       "fallback": false,
+       "input_tokens": 1179,
+       "output_tokens": 74,
+       "cache_read_tokens": 0,
+       "cache_write_tokens": 0,
+       "cost_usd": 0.0,
+       "request_hash": "e692ee1fc5379f328acc1221c09ead0a09a3e110ac9cdba30ca6651f0dd125d2",
+       "cassette": "replayed",
+       "seconds": 1.202
+      },
+      {
+       "route": "planner",
+       "provider": "groq",
+       "model_requested": "openai/gpt-oss-120b",
+       "model_served": "openai/gpt-oss-120b",
+       "priced_as": "openai/gpt-oss-120b",
+       "fallback": false,
+       "input_tokens": 1334,
+       "output_tokens": 121,
+       "cache_read_tokens": 0,
+       "cache_write_tokens": 0,
+       "cost_usd": 0.0,
+       "request_hash": "aee0e80f842452bc68001bd1fbdadc0f2e37efcf0640747848f696213282352f",
+       "cassette": "replayed",
+       "seconds": 1.06
+      },
+      {
+       "route": "planner",
+       "provider": "groq",
+       "model_requested": "openai/gpt-oss-120b",
+       "model_served": "openai/gpt-oss-120b",
+       "priced_as": "openai/gpt-oss-120b",
+       "fallback": false,
+       "input_tokens": 426,
+       "output_tokens": 261,
+       "cache_read_tokens": 1024,
+       "cache_write_tokens": 0,
+       "cost_usd": 0.0,
+       "request_hash": "3c203e4f3ecb347f2034f236c8c27c0a213ec4a80edca1ac13c457cbd5c63eb4",
+       "cassette": "replayed",
+       "seconds": 1.202
+      },
+      {
+       "route": "planner",
+       "provider": "groq",
+       "model_requested": "openai/gpt-oss-120b",
+       "model_served": "openai/gpt-oss-120b",
+       "priced_as": "openai/gpt-oss-120b",
+       "fallback": false,
+       "input_tokens": 1563,
+       "output_tokens": 178,
+       "cache_read_tokens": 0,
+       "cache_write_tokens": 0,
+       "cost_usd": 0.0,
+       "request_hash": "f4c9a11ff96f1be5c96cef5665044fec9cbf00f0a0fc9134772701606a4ffe51",
+       "cassette": "replayed",
+       "seconds": 1.08
+      },
+      {
+       "route": "planner",
+       "provider": "groq",
+       "model_requested": "openai/gpt-oss-120b",
+       "model_served": "openai/gpt-oss-120b",
+       "priced_as": "openai/gpt-oss-120b",
+       "fallback": false,
+       "input_tokens": 2018,
+       "output_tokens": 110,
+       "cache_read_tokens": 768,
+       "cache_write_tokens": 0,
+       "cost_usd": 0.0,
+       "request_hash": "b3b96089c4425e03940790653725edd9fdcf862727dc86054d96bf47bbed5bee",
+       "cassette": "replayed",
+       "seconds": 1.369
+      },
+      {
+       "route": "planner",
+       "provider": "groq",
+       "model_requested": "openai/gpt-oss-120b",
+       "model_served": "openai/gpt-oss-120b",
+       "priced_as": "openai/gpt-oss-120b",
+       "fallback": false,
+       "input_tokens": 2977,
+       "output_tokens": 359,
+       "cache_read_tokens": 0,
+       "cache_write_tokens": 0,
+       "cost_usd": 0.0,
+       "request_hash": "cfc90cb7e3c5d09df3008566cfb1248be1fb538304b49ef2a6a991186d778f95",
+       "cassette": "replayed",
+       "seconds": 1.388
+      }
+     ]
+    },
+    {
+     "question": "How long does a financial institution have to file a currency transaction report?",
+     "as_of": "2021-03-01",
+     "known_at": "2021-03-01",
+     "status": "answered",
+     "hand_off": null,
+     "steps": 7,
+     "tool_calls": 7,
+     "prompt_hash": "79e461b615204bd9",
+     "totals": {
+      "calls": 7,
+      "cost_usd": 0.0,
+      "spent_usd": 0,
+      "input_tokens": 6805,
+      "output_tokens": 833,
+      "cache_read_tokens": 7680,
+      "cache_write_tokens": 0,
+      "models": [
+       "groq/openai/gpt-oss-120b"
+      ],
+      "fallbacks": 0,
+      "model_seconds": 9.015
+     },
+     "calls": [
+      {
+       "route": "planner",
+       "provider": "groq",
+       "model_requested": "openai/gpt-oss-120b",
+       "model_served": "openai/gpt-oss-120b",
+       "priced_as": "openai/gpt-oss-120b",
+       "fallback": false,
+       "input_tokens": 283,
+       "output_tokens": 121,
+       "cache_read_tokens": 768,
+       "cache_write_tokens": 0,
+       "cost_usd": 0.0,
+       "request_hash": "603cc81e7ce162b1d861db7b51d875822fea07046cf844fa90bf983518fe3470",
+       "cassette": "replayed",
+       "seconds": 0.95
+      },
+      {
+       "route": "planner",
+       "provider": "groq",
+       "model_requested": "openai/gpt-oss-120b",
+       "model_served": "openai/gpt-oss-120b",
+       "priced_as": "openai/gpt-oss-120b",
+       "fallback": false,
+       "input_tokens": 564,
+       "output_tokens": 83,
+       "cache_read_tokens": 768,
+       "cache_write_tokens": 0,
+       "cost_usd": 0.0,
+       "request_hash": "4c3db23a2d5659a6bcc06bebe7a152969b9db0d1ed7dd1b2988ad672154524e4",
+       "cassette": "replayed",
+       "seconds": 1.065
+      },
+      {
+       "route": "planner",
+       "provider": "groq",
+       "model_requested": "openai/gpt-oss-120b",
+       "model_served": "openai/gpt-oss-120b",
+       "priced_as": "openai/gpt-oss-120b",
+       "fallback": false,
+       "input_tokens": 724,
+       "output_tokens": 70,
+       "cache_read_tokens": 768,
+       "cache_write_tokens": 0,
+       "cost_usd": 0.0,
+       "request_hash": "fc0ff3816b0423ca81b39131a9df35769dc9d5481509258be950eb5d4aaeec52",
+       "cassette": "replayed",
+       "seconds": 1.066
+      },
+      {
+       "route": "planner",
+       "provider": "groq",
+       "model_requested": "openai/gpt-oss-120b",
+       "model_served": "openai/gpt-oss-120b",
+       "priced_as": "openai/gpt-oss-120b",
+       "fallback": false,
+       "input_tokens": 1647,
+       "output_tokens": 109,
+       "cache_read_tokens": 0,
+       "cache_write_tokens": 0,
+       "cost_usd": 0.0,
+       "request_hash": "6211c544e042572d0eeb4d2769e6535f04ef185adb3106e8c3adae2d98759fc3",
+       "cassette": "replayed",
+       "seconds": 1.392
+      },
+      {
+       "route": "planner",
+       "provider": "groq",
+       "model_requested": "openai/gpt-oss-120b",
+       "model_served": "openai/gpt-oss-120b",
+       "priced_as": "openai/gpt-oss-120b",
+       "fallback": false,
+       "input_tokens": 1162,
+       "output_tokens": 76,
+       "cache_read_tokens": 768,
+       "cache_write_tokens": 0,
+       "cost_usd": 0.0,
+       "request_hash": "b908e94b445a094a96bca76e87ef01784c126b329344886024d639e7afe4d98c",
+       "cassette": "replayed",
+       "seconds": 1.589
+      },
+      {
+       "route": "planner",
+       "provider": "groq",
+       "model_requested": "openai/gpt-oss-120b",
+       "model_served": "openai/gpt-oss-120b",
+       "priced_as": "openai/gpt-oss-120b",
+       "fallback": false,
+       "input_tokens": 2140,
+       "output_tokens": 93,
+       "cache_read_tokens": 1280,
+       "cache_write_tokens": 0,
+       "cost_usd": 0.0,
+       "request_hash": "46b0a7d810b8a3bb97254aad40e4d0a529ad1a8d9b4c431b7804806a6c5233bb",
+       "cassette": "replayed",
+       "seconds": 1.542
+      },
+      {
+       "route": "planner",
+       "provider": "groq",
+       "model_requested": "openai/gpt-oss-120b",
+       "model_served": "openai/gpt-oss-120b",
+       "priced_as": "openai/gpt-oss-120b",
+       "fallback": false,
+       "input_tokens": 285,
+       "output_tokens": 281,
+       "cache_read_tokens": 3328,
+       "cache_write_tokens": 0,
+       "cost_usd": 0.0,
+       "request_hash": "7c8f61b4a8143660dc000c196f245df58b58892c17906540ebe6174d5e59ddd7",
+       "cassette": "replayed",
+       "seconds": 1.411
+      }
+     ]
+    },
+    {
+     "question": "Above what amount must a bank file a currency transaction report for a cash deposit?",
+     "as_of": "2019-06-03",
+     "known_at": "2019-06-03",
+     "status": "answered",
+     "hand_off": null,
+     "steps": 4,
+     "tool_calls": 4,
+     "prompt_hash": "79e461b615204bd9",
+     "totals": {
+      "calls": 4,
+      "cost_usd": 0.0,
+      "spent_usd": 0,
+      "input_tokens": 5266,
+      "output_tokens": 744,
+      "cache_read_tokens": 1792,
+      "cache_write_tokens": 0,
+      "models": [
+       "groq/openai/gpt-oss-120b"
+      ],
+      "fallbacks": 0,
+      "model_seconds": 4.61
+     },
+     "calls": [
+      {
+       "route": "planner",
+       "provider": "groq",
+       "model_requested": "openai/gpt-oss-120b",
+       "model_served": "openai/gpt-oss-120b",
+       "priced_as": "openai/gpt-oss-120b",
+       "fallback": false,
+       "input_tokens": 1053,
+       "output_tokens": 155,
+       "cache_read_tokens": 0,
+       "cache_write_tokens": 0,
+       "cost_usd": 0.0,
+       "request_hash": "5e6b37ce18acd60cc7a4478bc05d3c9a8bac244147d9dec0b14290c31b5c9be8",
+       "cassette": "replayed",
+       "seconds": 1.196
+      },
+      {
+       "route": "planner",
+       "provider": "groq",
+       "model_requested": "openai/gpt-oss-120b",
+       "model_served": "openai/gpt-oss-120b",
+       "priced_as": "openai/gpt-oss-120b",
+       "fallback": false,
+       "input_tokens": 768,
+       "output_tokens": 86,
+       "cache_read_tokens": 1024,
+       "cache_write_tokens": 0,
+       "cost_usd": 0.0,
+       "request_hash": "5d92a725a100f375276eb88dad203144b54150a0fecef4b10885155a34d96a1c",
+       "cassette": "replayed",
+       "seconds": 0.872
+      },
+      {
+       "route": "planner",
+       "provider": "groq",
+       "model_requested": "openai/gpt-oss-120b",
+       "model_served": "openai/gpt-oss-120b",
+       "priced_as": "openai/gpt-oss-120b",
+       "fallback": false,
+       "input_tokens": 1264,
+       "output_tokens": 239,
+       "cache_read_tokens": 768,
+       "cache_write_tokens": 0,
+       "cost_usd": 0.0,
+       "request_hash": "b1621858bcd63e0a15a015c294c9122165841d3915c8359b675dcd00159dff7c",
+       "cassette": "replayed",
+       "seconds": 1.322
+      },
+      {
+       "route": "planner",
+       "provider": "groq",
+       "model_requested": "openai/gpt-oss-120b",
+       "model_served": "openai/gpt-oss-120b",
+       "priced_as": "openai/gpt-oss-120b",
+       "fallback": false,
+       "input_tokens": 2181,
+       "output_tokens": 264,
+       "cache_read_tokens": 0,
+       "cache_write_tokens": 0,
+       "cost_usd": 0.0,
+       "request_hash": "b77066137e9cd1f55660e8862571cde6241905567ef6f3d1054f3717d4e5fdf7",
+       "cassette": "replayed",
+       "seconds": 1.22
+      }
+     ]
+    },
+    {
+     "question": "May a U.S. bank maintain a correspondent account for Huione Group?",
+     "as_of": "2026-01-15",
+     "known_at": "2026-01-15",
+     "status": "answered",
+     "hand_off": null,
+     "steps": 3,
+     "tool_calls": 3,
+     "prompt_hash": "79e461b615204bd9",
+     "totals": {
+      "calls": 3,
+      "cost_usd": 0.0,
+      "spent_usd": 0,
+      "input_tokens": 4816,
+      "output_tokens": 668,
+      "cache_read_tokens": 768,
+      "cache_write_tokens": 0,
+      "models": [
+       "groq/openai/gpt-oss-120b"
+      ],
+      "fallbacks": 0,
+      "model_seconds": 4.063
+     },
+     "calls": [
+      {
+       "route": "planner",
+       "provider": "groq",
+       "model_requested": "openai/gpt-oss-120b",
+       "model_served": "openai/gpt-oss-120b",
+       "priced_as": "openai/gpt-oss-120b",
+       "fallback": false,
+       "input_tokens": 1052,
+       "output_tokens": 183,
+       "cache_read_tokens": 0,
+       "cache_write_tokens": 0,
+       "cost_usd": 0.0,
+       "request_hash": "40e96b4bd9bdff72765babdc831c3f70ec5591705c8d8dc6627e477a30f27ada",
+       "cassette": "replayed",
+       "seconds": 1.115
+      },
+      {
+       "route": "planner",
+       "provider": "groq",
+       "model_requested": "openai/gpt-oss-120b",
+       "model_served": "openai/gpt-oss-120b",
+       "priced_as": "openai/gpt-oss-120b",
+       "fallback": false,
+       "input_tokens": 2163,
+       "output_tokens": 194,
+       "cache_read_tokens": 0,
+       "cache_write_tokens": 0,
+       "cost_usd": 0.0,
+       "request_hash": "0011be0ed5309df554c1851009e020598de9cd38521c48368faab70e854871ac",
+       "cassette": "replayed",
+       "seconds": 1.457
+      },
+      {
+       "route": "planner",
+       "provider": "groq",
+       "model_requested": "openai/gpt-oss-120b",
+       "model_served": "openai/gpt-oss-120b",
+       "priced_as": "openai/gpt-oss-120b",
+       "fallback": false,
+       "input_tokens": 1601,
+       "output_tokens": 291,
+       "cache_read_tokens": 768,
+       "cache_write_tokens": 0,
+       "cost_usd": 0.0,
+       "request_hash": "513d65d12335c5a89ff91be3ed0ec9384fa2a8e1afbe680c8cc2064884422448",
+       "cassette": "replayed",
+       "seconds": 1.491
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "llm": "groq (replay)",
+ "label": "agent",
+ "date": "2026-12-02",
+ "git_sha": "d4e31079d03f",
+ "entries": 5,
+ "cite": 3,
+ "depth": 8,
+ "chunk_words": 350,
+ "embedder": "BAAI/bge-small-en-v1.5"
+}
