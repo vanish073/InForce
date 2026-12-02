@@ -13,6 +13,7 @@ from __future__ import annotations
 import json
 import resource
 import sys
+from pathlib import Path
 
 import numpy as np
 from fastapi.testclient import TestClient
@@ -79,8 +80,20 @@ def main(count: int) -> dict[str, float]:
         version = "derived:31/1099.1@2016-12-23~0"  # the diff tool too (rapidfuzz, matching)
         diff = client.post("/api/tools/diff", json={"old_version": version, "new_version": version})
         assert diff.json()["data"]["counts"] == {"unchanged": PER_SECTION}
-    peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024  # KB on Linux
-    return {"peak_mb": round(peak, 1), "hits": hits, "clauses": count}
+    return {"peak_mb": round(peak_mb(), 1), "hits": hits, "clauses": count}
+
+
+def peak_mb() -> float:
+    """This process's own peak resident set. Not ``ru_maxrss``: on Linux it survives the
+    fork-and-exec that started this process, so under pytest it reported the test runner's peak
+    whenever that was larger (Shift 09: 452 MB in CI for a 405 MB server). ``VmHWM`` belongs to
+    this process's own address space, created at exec."""
+    try:
+        status = Path("/proc/self/status").read_text(encoding="ascii")
+    except OSError:
+        return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024  # KB on Linux
+    kilobytes = int(status.split("VmHWM:")[1].split()[0])
+    return kilobytes / 1024
 
 
 if __name__ == "__main__":
