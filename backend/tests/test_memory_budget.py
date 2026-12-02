@@ -7,6 +7,7 @@ and the indexes must fit with room to spare, at three times today's corpus.
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -23,5 +24,9 @@ def test_serving_process_stays_under_the_memory_budget() -> None:
     )  # fmt: skip
     assert done.returncode == 0, done.stderr[-2000:]
     result = json.loads(done.stdout.strip().splitlines()[-1])
+    summary = os.environ.get("GITHUB_STEP_SUMMARY")
+    if summary:  # CI: every run's peak, not only a failing one's
+        with open(summary, "a", encoding="utf-8") as handle:
+            handle.write(f"Serving memory peak: {result['peak_mb']} MB of {BUDGET_MB} MB budget\n")
     assert result["hits"] > 0
     assert result["peak_mb"] < BUDGET_MB, result

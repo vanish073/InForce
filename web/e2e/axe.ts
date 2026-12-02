@@ -23,7 +23,17 @@ export async function axeViolations(page: Page, selector = "body"): Promise<Viol
     const axe = (window as unknown as { axe: { run: (context: Element) => Promise<Result> } }).axe;
     const root = document.querySelector(scope);
     if (!root) throw new Error(`nothing matches ${scope}`);
-    const result = await axe.run(root);
+    // Storybook's a11y add-on runs axe on its own when a story renders, and axe allows one run at
+    // a time: wait for that run to finish (only that error; anything else fails at once).
+    let result: Result | undefined;
+    for (let attempt = 0; result === undefined; attempt += 1) {
+      try {
+        result = await axe.run(root);
+      } catch (error) {
+        if (attempt >= 40 || !String(error).includes("Axe is already running")) throw error;
+        await new Promise((resolve) => setTimeout(resolve, 250));
+      }
+    }
     return result.violations.map((v) => ({ id: v.id, impact: v.impact, help: v.help, targets: v.nodes.map((n) => n.target.join(" ")) }));
   }, selector);
 }
