@@ -50,7 +50,6 @@ from inforce.agent.tools import (
     prompt_hash,
 )
 from inforce.agent.write import STAGE_EDGE, WRITE_NAMES, stage_edge
-from inforce.domain.ids import normalize_text
 from inforce.llm.gateway import Gateway
 from inforce.llm.ledger import Entry, Ledger
 from inforce.llm.types import (
@@ -67,6 +66,7 @@ from inforce.llm.types import (
     Usage,
 )
 from inforce.tools.read import ReadContext, call
+from inforce.verify.verifier import Verifier, fold
 
 ANSWERED = "answered"
 HANDED_OFF = "handed_off"
@@ -164,6 +164,8 @@ class RunResult:
     refused_tools: list[str] = field(default_factory=list)  # calls outside the task's tools
     tool_inputs: list[dict[str, Any]] = field(default_factory=list)  # every call, as made
     segments: int = 1
+    verification: dict[str, Any] | None = None  # the verifier's last report on this run's answer
+    rejections: int = 0  # answers the verifier sent back
     events: list[dict[str, Any]] = field(default_factory=list)
 
     def to_json(self) -> dict[str, Any]:
@@ -179,14 +181,7 @@ class RunResult:
         return cls(**fields, events=events)
 
 
-_ASCII = str.maketrans({"\u2010": "-", "\u2011": "-", "\u2012": "-", "\u2018": "'",
-                        "\u2019": "'", "\u201c": '"', "\u201d": '"'})  # fmt: skip
-
-
-def _norm(text: str) -> str:
-    """For quote checks: models write odd spaces (U+202F), non-breaking hyphens and curly
-    quotes where the regulation has plain ones, and the reverse."""
-    return normalize_text(text).translate(_ASCII).lower()
+_norm = fold  # quote checks fold odd spaces, hyphens and quote marks (verify.verifier.fold)
 
 
 def _without_nulls(payload: dict[str, Any]) -> dict[str, Any]:
@@ -292,6 +287,7 @@ class Run:
         log: RunLog | None = None,
         segment_tokens: int | None = None,
         checkpoint: Checkpoint | None = None,
+        verifier: Verifier | None = None,
     ) -> None:
         """``segment_tokens``: the prompt size that starts a new segment; by default the planner
         route's own setting (a provider with a small per-request limit), else SEGMENT_TOKENS."""
@@ -320,6 +316,10 @@ class Run:
         self._pending: Response | None = None  # a logged reply not yet acted on
         self._outcome: dict[str, Any] | None = None  # a logged terminal outcome not yet finished
         self._result: RunResult | None = None
+        self.verifier = verifier
+        self.verification: dict[str, Any] | None = None
+        self.rejections = 0
+        self._verifier_entries: list[Entry] = []  # the verifier's calls in the current step
 
     # -- the log --------------------------------------------------------------------------------
 
@@ -364,6 +364,9 @@ class Run:
         self.refused += payload["refused"]
         self.tool_inputs += payload["inputs"]
         self.work += payload["work"]
+        self.entries += [Entry(**e) for e in payload.get("verifier_entries", [])]
+        self.rejections = payload.get("rejections", self.rejections)
+        self.verification = payload.get("verification") or self.verification
         if payload["outcome"] is not None:
             self._outcome = payload["outcome"]
             return
@@ -455,7 +458,12 @@ class Run:
             citations, problem = self._check_answer(payload)
             if problem is not None:
                 return {"error": problem}, None
-            outcome = {"status": ANSWERED, "answer": payload["answer"].strip(),
+            answer = payload["answer"].strip()
+            if self.verifier is not None:
+                rejected = self._verify(answer, citations)
+                if rejected is not None:
+                    return rejected
+            outcome = {"status": ANSWERED, "answer": answer,
                        "citations": [asdict(c) for c in citations]}  # fmt: skip
             return {"accepted": True}, outcome
         if name == HAND_OFF:
@@ -472,6 +480,49 @@ class Run:
         self._record(name, envelope, changed)
         return envelope, None
 
+    def _verify(
+        self, answer: str, citations: list[Citation]
+    ) -> tuple[dict[str, Any], dict[str, Any] | None] | None:
+        """Run the verifier on an accepted answer (DESIGN §13). None: it passed. Otherwise the
+        envelope for the model and, on the second rejection or a provider failure, the outcome
+        that ends the run."""
+        assert self.verifier is not None
+        as_of = getattr(self.task, "as_of", None)
+        if not isinstance(as_of, date):
+            raise ValueError(f"the verifier needs a task with an as_of date, not {self.task.kind}")
+        before = len(self.gateway.ledger.entries)
+        try:
+            report = self.verifier.check(answer, [c.clause_id for c in citations], self.reader,
+                                         as_of)  # fmt: skip
+        except CassetteMiss:
+            raise
+        except QuotaExceeded as error:
+            return {"error": "the verifier could not run"}, {
+                "status": HANDED_OFF, "hand_off": str(HandOff.PROVIDER_QUOTA),
+                "explanation": f"verifier: {error}"}  # fmt: skip
+        except ProviderError as error:
+            return {"error": "the verifier could not run"}, {
+                "status": HANDED_OFF, "hand_off": str(HandOff.PROVIDER_ERROR),
+                "explanation": f"verifier: {error}"}  # fmt: skip
+        finally:
+            made = self.gateway.ledger.entries[before:]
+            self.entries += made
+            self._verifier_entries += made
+        self.verification = report.to_json()
+        if report.ok:
+            return None
+        self.rejections += 1
+        failures = report.failures()
+        if self.rejections >= 2:
+            return {"error": "the verifier rejected the answer again"}, {
+                "status": HANDED_OFF, "hand_off": str(HandOff.VERIFIER_REJECTED),
+                "explanation": "; ".join(failures)}  # fmt: skip
+        return {
+            "error": "The verifier rejected the answer: "
+            + "; ".join(failures)
+            + ". Correct these claims from the clauses you read, or call hand_off."
+        }, None
+
     def _act(self, response: Response) -> RunResult | None:
         """Everything a logged reply leads to, up to the next model call."""
         if response.stop_reason is StopReason.REFUSAL:
@@ -486,6 +537,7 @@ class Run:
             self.messages.append(Message(role="user", text=NUDGE))
             self._append("message", {"role": "user", "text": NUDGE, "purpose": "nudge"})
             return None
+        self._verifier_entries = []
         results: list[dict[str, Any]] = []
         work: list[str] = []
         inputs: list[dict[str, Any]] = []
@@ -511,6 +563,10 @@ class Run:
             "refused": refused, "outcome": outcome,
             "evidence": [asdict(self.evidence[c]) for c in dict.fromkeys(changed)],
         }  # fmt: skip
+        if self.verifier is not None:  # absent otherwise: logs without a verifier stay as they were
+            payload["verifier_entries"] = [asdict(e) for e in self._verifier_entries]
+            payload["rejections"] = self.rejections
+            payload["verification"] = self.verification
         self.log.append("tool_results", payload)
         # Applied from the logged payload, so a run and its replay hold the same state.
         self.tool_calls += len(results)
@@ -581,6 +637,8 @@ class Run:
             refused_tools=list(self.refused),
             tool_inputs=list(self.tool_inputs),
             segments=self.segments,
+            verification=self.verification,
+            rejections=self.rejections,
         )
         self.log.append("finished", {"result": result.to_json()})
         self.log.finish({"status": status, "hand_off": result.hand_off, "totals": result.totals,

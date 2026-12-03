@@ -146,7 +146,7 @@ def test_a_paid_model_without_a_price_is_refused_at_construction() -> None:
 
 def test_a_route_without_a_model_is_an_error_when_used() -> None:
     providers = cfg.load()
-    gateway = Gateway(providers["mistral"], providers, adapter=ScriptedAdapter([]))
+    gateway = Gateway(providers["openrouter"], providers, adapter=ScriptedAdapter([]))
     with pytest.raises(cfg.ConfigError, match="has no model"):
         gateway.call(request())
 

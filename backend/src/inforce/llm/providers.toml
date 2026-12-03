@@ -86,17 +86,28 @@ model = ""
 [providers.openrouter.routes.small]
 model = ""
 
+# Mistral's free "Experiment" plan: 1 request a second and 500,000 tokens a minute
+# (help.mistral.ai, 2026-12-03); requests may be used to train Mistral's models, so only send
+# public text. Fixed model versions, not "-latest" aliases, so recordings name what served them:
+# mistral-medium-2604 is Mistral Medium 3.5, mistral-small-2603 is Mistral Small. Chat calls
+# return HTTP 402 until the account activates the free plan (not done: this project uses Groq).
 [providers.mistral]
 kind = "openai_compatible"
 base_url = "https://api.mistral.ai/v1"
 api_key_env = "MISTRAL_API_KEY"
 free_tier = true
 
+[providers.mistral.quota]
+requests_per_minute = 60
+tokens_per_minute = 500000
+
 [providers.mistral.routes.planner]
-model = ""
+model = "mistral-medium-2604"
+max_tokens = 4096
 
 [providers.mistral.routes.small]
-model = ""
+model = "mistral-small-2603"
+max_tokens = 1024
 
 [providers.cloudflare]
 kind = "openai_compatible"

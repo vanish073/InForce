@@ -35,6 +35,7 @@ class HandOff(StrEnum):
     PROVIDER_ERROR = "PROVIDER_ERROR"
     MODEL_REFUSAL = "MODEL_REFUSAL"
     PROTOCOL = "PROTOCOL"
+    VERIFIER_REJECTED = "VERIFIER_REJECTED"  # the answer failed the verifier twice (DESIGN §13)
 
 
 MODEL_HAND_OFFS = tuple(HandOff)[:6]
