@@ -89,6 +89,12 @@ required citation and no stale one, in 4.8 model calls a run
 free tier allows a handful of runs a day. The model provider is configuration: a free tier, a paid
 API, or replay of recorded runs (the default, needing no key).
 
+**Durable runs and injection canaries (Shift 10).** Every step of a run is logged before it is
+acted on. A run killed with SIGKILL at any of its 16 checkpoints resumes to the same outcome, with
+no proposal staged twice (tested on MongoDB). Four of the gold set's injection canaries, planted
+in the very clause that answers the question: 0 instructions followed, 0 writes; two of the four
+also answered right, and two ran out of budget first (an answer-quality issue for Shift 11).
+
 ## Documentation
 
 * [System design](docs/DESIGN.md): architecture, invariants, data model, parser grammar, validity

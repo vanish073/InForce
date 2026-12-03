@@ -153,8 +153,6 @@ Each found by the first live runs, after every scripted test had passed:
   retrying on that one error only.
 
 ### Shift 10: durable runs and canaries
-*(In progress on 2026-12-02: this code lands on `main` with Shift 10.)*
-
 * **An append built on upsert would have failed on MongoDB** (caught by reading the store before
   using it). An upsert whose fields are all insert-only sends `$set: {}`, which MongoDB rejects,
   though the in-memory store would accept it. *Fix:* a real `append` (`$setOnInsert`), tested on
@@ -168,6 +166,13 @@ Each found by the first live runs, after every scripted test had passed:
   10% error. *Lesson:* the estimate had to be a pure function of the request. The limiter's
   calibrated estimate was more accurate, but it exists only for live calls, so a replay would have
   decided differently from its recording.
+* **One space broke a committed report.** Rewriting the loop serialised every tool result
+  compactly, so a rejected answer went to the model as `{"error":"…"}` instead of `{"error": "…"}`.
+  One character in the request changed its hash, and Shift 09's gold sample no longer replayed on
+  `main`. *Found* by replaying the previous shift's recordings before shipping; every unit test
+  passed. *Fix:* the terminal tools keep their original form, and a test pins the exact bytes of
+  each form. *Lesson:* what goes over the wire is a contract with every recording, so a refactor
+  must not change it, and the previous shift's replays belong in the release check.
 
 ---
 
@@ -210,6 +215,6 @@ Each found by the first live runs, after every scripted test had passed:
 | Property tests against brute-force oracles | path validation; timeline and interval logic |
 | Gold labels checked against eCFR's text | a YAML fact split at its comma |
 | Memory budget test | SciPy's import cost; later, measuring the wrong process |
-| Cassettes: a replay miss is an error | config changes that alter requests; mismatched run ids |
+| Cassettes: a replay miss is an error | config changes that alter requests; mismatched run ids; a one-character change to a tool result |
 | Kill at every checkpoint, resume, compare | proves resume and idempotent writes (no bug found) |
 | Real runs with free models | every provider finding in part 2, and five agent bugs |

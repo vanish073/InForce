@@ -219,6 +219,15 @@ def compact(envelope: dict[str, Any]) -> dict[str, Any]:
     return {**envelope, "data": data}
 
 
+def _wire(name: str, envelope: dict[str, Any]) -> str:
+    """A tool result as the model receives it. The bytes are part of every recorded request, so
+    they never change: the terminal tools' results keep ``json.dumps``'s default form (as since
+    Shift 09), every other tool's the compact form."""
+    if name in (SUBMIT, HAND_OFF):
+        return json.dumps(envelope)
+    return json.dumps(compact(envelope), ensure_ascii=False, separators=(",", ":"))
+
+
 def _summary(name: str, envelope: dict[str, Any]) -> str:
     """One line of the work log: what a call returned, without its text."""
     error = envelope.get("error")
@@ -487,7 +496,7 @@ class Run:
             envelope, terminal = self._execute(tool_call, changed)
             if tool_call.name not in self.tool_names:
                 refused.append(tool_call.name)
-            content = json.dumps(compact(envelope), ensure_ascii=False, separators=(",", ":"))
+            content = _wire(tool_call.name, envelope)
             results.append({"tool_use_id": tool_call.id, "content": content,
                             "is_error": "error" in envelope})  # fmt: skip
             inputs.append({"step": self.steps, "name": tool_call.name, "input": tool_call.input})

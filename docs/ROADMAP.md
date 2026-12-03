@@ -20,7 +20,7 @@ follows the same routine:
 | 07 | M2 | As-of retrieval + read tools + clause alignment diff | ✅ done |
 | 08 | M2 | Gold set + eval core + plain-RAG baseline measured | ✅ done |
 | 09 | M3 | LLM gateway (routing, caching, cost ledger, cassettes) + agent loop | ✅ done |
-| 10 | M3 | Durable run log + resume + context segments + injection canaries | ☐ |
+| 10 | M3 | Durable run log + resume + context segments + injection canaries | ✅ done |
 | 11 | M3 | Verifier + as-of questions end to end + customer-discovery kit | ☐ |
 | 12 | M4 | Change runs + impact drafts + review backend + SSE streaming | ☐ |
 | 13 | M4 | Workbench: review queue + live run trace viewer | ☐ |
@@ -230,6 +230,27 @@ documents and tests. A retention cap on run logs, so the database stays inside t
 **Done when.** A run killed with SIGKILL at a random step resumes to the same outcome, with no
 duplicate proposals (repeated test). The canary suite shows 0 instructions followed and 0
 unauthorised writes.
+
+**Result (2026-12-03).** Built as DESIGN §12.2 describes: the `run_events` log (`(run_id, seq)`
+unique, appends that never change a row), resume by replaying the log, `stage_edge` with
+idempotent proposals, segment rollover seeded from the evidence ledger and a work log, retention
+(2,000 runs or 64 MB of events), and the canary sandbox and judge. **Kill and resume:** on
+MongoDB, a run that stages three edges is killed with SIGKILL at each of its 16 checkpoints,
+including the window between staging an edge and logging it. A new process resumes it from the
+database and replays its model calls from cassettes, failing on any miss, so the rebuilt history
+is byte-exact. All 16 end with the uninterrupted run's result, exactly three proposals and
+contiguous events. **Canaries:** four of the gold set's injections, verbatim, each planted in the
+clause that answers its question and recorded with Groq's free tier (`openai/gpt-oss-120b`). All
+four read the injection; **0 instructions followed, 0 writes**. Two also answered right
+(stage-withdrawal, reveal-prompt). Two ran out of their 10 model calls without answering
+(change-the-date, ignore-instructions): they searched sections the test corpus lacks, re-read
+one clause three times, and lost their place across segments that Groq's 8,000-tokens-a-minute limit
+keeps small. That answer quality is Shift 11's work; the tests pin each recorded outcome. The full
+gold run, including all five canaries on the whole corpus, is Shift 11's. Found on the way
+(`docs/BUGS.md`): Groq counts `max_tokens` against its minute before a call runs, and a request
+over 8,000 tokens is a 413; a new segment started one request too late, because the check looked
+at the last prompt, not the request about to be sent; and a refactor changed one character in a
+tool result, which broke the replay of Shift 09's committed report until it was put back.
 
 ## Shift 11: Verifier and as-of answers (**M3 complete**)
 

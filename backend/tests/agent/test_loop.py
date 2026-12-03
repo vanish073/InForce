@@ -170,6 +170,17 @@ def test_the_model_sees_compact_tool_results() -> None:
     assert run(gw).status == ANSWERED
 
 
+def test_the_wire_form_of_tool_results_never_changes() -> None:
+    """Recorded requests contain these bytes; a change would make every recording miss."""
+    from inforce.agent.loop import _wire
+
+    assert _wire("submit_answer", {"error": "answer is empty"}) == '{"error": "answer is empty"}'
+    assert _wire("hand_off", {"accepted": True}) == '{"accepted": true}'
+    assert _wire("search", {"tool": "search", "error": {"code": "NO_MATCH"}}) == (
+        '{"tool":"search","error":{"code":"NO_MATCH"}}'
+    )
+
+
 def test_parallel_tool_calls_come_back_in_one_message() -> None:
     def both(body: Json) -> Json:
         del body
