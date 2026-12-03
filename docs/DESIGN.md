@@ -804,6 +804,38 @@ The verifier is measured on its own: a labelled set of (claim, clause) pairs, in
 perturbations such as swapped numbers, negations and wrong entity types. We report its precision
 and recall.
 
+### 13.1 As built (Shift 11)
+
+`verify/` holds the verifier, `verify/numbers.py` Gate B's vocabulary. Decisions:
+
+* **Claims** are the answer's sentences (a splitter that keeps "U.S.", "e.g." and "31 C.F.R."
+  whole). `submit_answer` cites per answer, not per sentence, so each claim is checked against
+  every clause the answer cites.
+* **Gate A** reads each cited clause's validity in the run's own corpus: it must be in force on the
+  question's `as_of`, as known on its `known_at`. The read tools already return only such text, so
+  Gate A is the second, independent gate of invariant I2.
+* **Gate B** extracts amounts, percentages, periods (days, calendar and business days, weeks,
+  months, years) and dates into one normal form ("fifteen (15) days" = "15 days", "$1.5 million"
+  = 1,500,000) and requires each of the claim's to appear in a cited clause. Bare numbers are
+  references, not quantities. A dollar amount also counts as stated when the text has the same
+  number with thousands separators and no "$", as tables print it.
+* **Gate C** is one call per claim on the `small` route, with a strict `verdict` tool (label,
+  quote, reason) and a prompt that shows only the claim and the cited text. A reply with no verdict
+  is UNSUPPORTED; a SUPPORTED, PARTIAL or CONTRADICTED label whose quote is not in the text (after
+  folding spaces, hyphens and quote marks) becomes UNSUPPORTED.
+* **Policy.** A claim passes with nothing missing in Gate B and SUPPORTED or PARTIAL in Gate C. On
+  the first failure the specific failures go back to the agent as the result of its
+  `submit_answer`, in the same conversation; on the second the run hands off with
+  `VERIFIER_REJECTED` and the failures as its explanation. The verifier's calls count against the
+  run's cost and time budgets, are logged with the step (a resume replays them), and a quota or
+  provider failure inside the verifier hands off like any other. A run without a verifier is byte
+  for byte what it was before Shift 11, so every earlier recording still replays.
+* **Measured** on its own set (EVALUATION §7.1): Gates B and C flag the 84 false claims with
+  precision 92.1% and recall 97.6% (`openai/gpt-oss-20b`); Gate B alone, with no model, has
+  precision 100% and recall 51.2%.
+* **`inforce ask "…" --as-of D`** runs one question with the verifier on, logs the run in MongoDB,
+  prints its id before any model call, and `--resume <id>` continues a run that stopped.
+
 ## 14. Review queue and the publish gate
 
 * Proposals move through `pending → approved | edited | rejected`. Edited means approved with

@@ -174,6 +174,28 @@ Each found by the first live runs, after every scripted test had passed:
   each form. *Lesson:* what goes over the wire is a contract with every recording, so a refactor
   must not change it, and the previous shift's replays belong in the release check.
 
+### Shift 11: verifier and as-of answers
+* **Gate B rejected correct amounts from tables.** It recognised money only with a "$", and the
+  § 1010.821 penalty table prints "5,000 9,250". Ten true penalty answers failed. *Found* by running
+  Gate B alone (no model, so free and instant) over the true claims before recording anything.
+  *Fix:* a dollar amount also counts as stated when the text has the same number with thousands
+  separators; the separators are required, so a section number like 1010 never matches.
+* **The test set labelled two true claims false.** To make wrong claims, the generator swapped
+  "covered financial institution" for "covered casino". But a casino *is* a financial institution
+  under these rules, so the swapped claims were true, and the verifier was right to pass them.
+  *Found* by reading the verifier's "misses" instead of reporting the recall. *Fix:* swaps only
+  between kinds of institution that do not include each other. *Lesson:* "known by construction"
+  is only as good as the construction; read the disagreements.
+* **The generator produced nonsense negations.** "Is not a United States person" became "is not
+  not", and "No later than April 25" became "yes later than". *Found* by printing samples of every
+  kind before using them. *Fix:* existing negations are undone first; "No" is flipped only as an
+  answer ("No;", "No,").
+* **Gold facts are often fragments** ("90 calendar days.", "$8,708."), meaningless as claims on
+  their own. *Fix:* each test claim is the gold question with its answer, and Gate B checks the
+  answer part, so a date in the question that the clause need not repeat cannot fail it.
+* **`inforce ask` leaked its MongoDB connection.** *Found* by the end-to-end test of the command,
+  because pytest turns an unclosed client into an error. *Fix:* the store is closed on every exit.
+
 ---
 
 ## 4. Process mistakes (caught before they shipped)

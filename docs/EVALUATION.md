@@ -204,6 +204,33 @@ perturbations (number swaps, negation, wrong entity type, wrong date, claims cit
 clause). We report precision and recall for UNSUPPORTED, and the share of "SUPPORTED" labels whose
 quote failed the substring check.
 
+### 7.1 As built (Shift 11)
+
+`eval/verifier_eval.py` builds the set from the gold facts (`make verifier-set`), committed with each
+clause's eCFR text in `eval/verifier/pairs.jsonl`, so it replays anywhere (`make eval-verifier`).
+Each claim is a gold question with its answer (many gold facts mean something only as the answer to
+their question, "Within 15 days."); Gate B checks the answer part. 150 pairs: 66 true, and 84 whose
+label is false by construction: 23 changed numbers, 5 changed dates, 21 negations, 4 swapped
+kinds of institution, and 31 true answers cited to another paragraph of the same section that
+states none of their values.
+
+Measured on Groq's `openai/gpt-oss-20b` (the `small` route):
+
+| Gates | Flagged | Precision | Recall |
+|---|---|---|---|
+| B only (no model) | 43 | 100.0% | 51.2% |
+| B and C | 89 | 92.1% | 97.6% |
+
+Recall by kind: numbers and dates 100%, negations 95.2%, other paragraph 96.8%, institutions 100%.
+The model's quote was not in the text 6 times; each label became UNSUPPORTED. The 7 true claims
+the verifier fails are all cautious errors, never a false claim passed: three answers about
+utilities "as defined in 26 U.S.C. 7701(a)(33)", which the small model did not connect to the
+clause's wording; two amounts read from the § 1010.821 penalty table and "the trustee" (§ 1010.230),
+where its quote did not match the text and the label was downgraded; and "transmittals of funds of
+$3,000 or more", which it judged unsupported. A first version of the set had two pairs labelled wrongly: it
+swapped "covered financial institution" for "covered casino", but a casino is a financial
+institution, so the swapped claims were true. That swap was removed.
+
 ## 8. Repeat runs and spread
 
 * Nightly: every task, k = 5. PR live gate: stratified subset of 25 tasks, k = 3.
