@@ -1,4 +1,4 @@
-.PHONY: help setup check lint format typecheck test test-mongo ingest parse load report graph graph-load embed gold-check eval agent-record eval-agent serve \
+.PHONY: help setup check lint format typecheck test test-mongo ingest parse load report graph graph-load embed gold-check eval agent-record eval-agent verifier-set eval-verifier serve \
 	ground-truth mongo-up mongo-down web-setup web-check web-dev web-e2e web-e2e-corpus image image-run
 
 MONGO_TEST_URI ?= mongodb://localhost:27017/?replicaSet=rs0&directConnection=true
@@ -66,6 +66,15 @@ eval-agent:      ## Run the agent (A) on the gold as-of questions (PROVIDER, CAS
 	cd backend && uv run inforce eval run --data-dir ../data --gold ../eval/gold --systems A \
 		--types as_of_question --reports ../eval/reports --cassette-dir ../eval/cassettes \
 		--cassettes $(CASSETTES) --llm-provider $(PROVIDER) $(if $(TASKS),--tasks $(TASKS))
+
+verifier-set:    ## Build the verifier's evaluation set from the gold facts (eval/verifier/pairs.jsonl)
+	cd backend && uv run inforce eval verifier-set --data-dir ../data --gold ../eval/gold \
+		--out ../eval/verifier/pairs.jsonl
+
+eval-verifier:   ## Measure the verifier on its set (PROVIDER, CASSETTES; replay by default)
+	cd backend && uv run inforce eval verifier --pairs ../eval/verifier/pairs.jsonl \
+		--reports ../eval/reports --cassette-dir ../eval/cassettes --cassettes $(CASSETTES) \
+		--llm-provider $(PROVIDER)
 
 serve:           ## Run the read API on :8000 over MongoDB (needs `make mongo-up` and `make load`)
 	cd backend && uv run inforce serve --port 8000

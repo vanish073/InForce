@@ -65,6 +65,13 @@ def test_quantities_are_normalised(text: str, expected: set[tuple[str, str]]) ->
     assert quantities(text) == expected
 
 
+def test_a_table_amount_without_a_dollar_sign_counts_as_stated() -> None:
+    table = "31 U.S.C. 5330(e) Civil Penalty for Failure to Register 5,000 9,250"
+    assert missing("The maximum penalty is $9,250.", [table]) == []
+    assert missing("The maximum penalty is $9,520.", [table]) == [("usd", "9520")]
+    assert missing("It is $1,010.", ["See section 1010.380."]) == [("usd", "1010")]  # no commas
+
+
 def test_gate_b_finds_what_no_source_states() -> None:
     sources = ["more than $10,000 ... within fifteen (15) days ... five years"]
     assert missing("Over $10,000 within 15 days, kept for 5 years.", sources) == []

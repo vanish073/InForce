@@ -89,9 +89,18 @@ def quantities(text: str) -> set[Quantity]:
     return found
 
 
+_GROUPED = re.compile(r"(?<![\d.,])\d{1,3}(?:,\d{3})+(?![\d,])")
+
+
 def missing(claim: str, sources: list[str]) -> list[Quantity]:
-    """The claim's quantities that no source states (Gate B's failures), sorted."""
+    """The claim's quantities that no source states (Gate B's failures), sorted.
+
+    A dollar amount also counts as stated when a source has the same number with thousands
+    separators and no "$": tables print amounts that way (the § 1010.821 penalty table:
+    "5,000 9,250"). The separators are required, so a section number never matches."""
     stated: set[Quantity] = set()
     for source in sources:
         stated |= quantities(source)
+        for match in _GROUPED.finditer(_clean(source)):
+            stated.add(("usd", match.group().replace(",", "")))
     return sorted(quantities(claim) - stated)

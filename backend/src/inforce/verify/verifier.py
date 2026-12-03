@@ -184,8 +184,13 @@ class Verifier:
                 return str(Label.UNSUPPORTED), quote, reason, True
         return label, quote, reason, False
 
-    def check_claim(self, claim: str, sources: list[Source]) -> ClaimCheck:
-        gaps = [f"{unit}:{value}" for unit, value in missing(claim, [s.text for s in sources])]
+    def check_claim(
+        self, claim: str, sources: list[Source], *, quantities_of: str | None = None
+    ) -> ClaimCheck:
+        """``quantities_of``: the part of the claim whose amounts and dates Gate B checks (all of
+        it by default; the evaluation passes the answer of a question-and-answer claim)."""
+        checked = claim if quantities_of is None else quantities_of
+        gaps = [f"{unit}:{value}" for unit, value in missing(checked, [s.text for s in sources])]
         if self.gateway is None:
             return ClaimCheck(claim, gaps, str(Label.SUPPORTED), "", "", False, False)
         label, quote, reason, failed = self.support(claim, sources)

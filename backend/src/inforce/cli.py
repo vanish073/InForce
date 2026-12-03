@@ -428,6 +428,102 @@ def _cmd_eval_run(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_verifier_set(args: argparse.Namespace) -> int:
+    from inforce.eval import gold, verifier_eval
+    from inforce.eval.labels import Labels
+
+    labels = Labels.from_data(_data_dir(args.data_dir))
+    pairs = verifier_eval.build(gold.load(Path(args.gold)), labels)
+    verifier_eval.save(pairs, Path(args.out))
+    kinds = Counter(p.kind for p in pairs)
+    print(f"wrote {len(pairs)} pairs to {args.out}: {dict(sorted(kinds.items()))}")
+    return 0
+
+
+def _cmd_eval_verifier(args: argparse.Namespace) -> int:
+    from inforce.eval import verifier_eval
+    from inforce.llm import gateway as llm_gateway
+    from inforce.llm.cassette import Mode
+    from inforce.llm.config import ConfigError
+    from inforce.verify.verifier import Verifier
+
+    pairs = verifier_eval.load(Path(args.pairs))
+    try:
+        gateway = llm_gateway.from_environment(
+            cassettes=Path(args.cassette_dir), mode=Mode(args.cassettes),
+            provider=args.llm_provider,
+        )  # fmt: skip
+    except ConfigError as error:
+        print(f"error: {error}", file=sys.stderr)
+        return 2
+    report = verifier_eval.evaluate(pairs, Verifier(gateway))
+    report.update({"date": date.today().isoformat(), "git_sha": _git_sha(),
+                   "llm": gateway.label, "ledger": gateway.ledger.totals()})  # fmt: skip
+    reports = Path(args.reports)
+    reports.mkdir(parents=True, exist_ok=True)
+    stem = reports / f"{report['date']}-{report['git_sha']}-verifier"
+    stem.with_suffix(".json").write_text(json.dumps(report, indent=1, ensure_ascii=False) + "\n",
+                                         encoding="utf-8")  # fmt: skip
+    stem.with_suffix(".md").write_text(verifier_eval.markdown(report), encoding="utf-8")
+    print(f"wrote {stem}.json and {stem}.md")
+    print(verifier_eval.markdown(report))
+    return 0
+
+
+def _cmd_ask(args: argparse.Namespace) -> int:
+    uri = args.mongodb_uri or os.environ.get("MONGODB_URI") or mongo.DEFAULT_URI
+    try:
+        store = mongo.connect(uri)
+    except mongo.StoreUnavailableError as error:
+        print(f"error: {error}", file=sys.stderr)  # the URI in it is redacted
+        return 2
+    try:
+        return _ask(args, store)
+    finally:
+        store.close()
+
+
+def _ask(args: argparse.Namespace, store: mongo.MongoStore) -> int:
+    from inforce.agent.ask import Question, UnknownRun, ask, new_run_id, render, stored_question
+    from inforce.agent.runlog import Retention
+    from inforce.llm import gateway as llm_gateway
+    from inforce.llm.cassette import Mode
+    from inforce.llm.config import ConfigError
+    from inforce.tools.context import load_context
+
+    store.ensure_indexes()
+    if args.resume:
+        try:
+            question = stored_question(store, args.resume)
+        except UnknownRun as error:
+            print(f"error: {error}", file=sys.stderr)
+            return 2
+        run_id = args.resume
+    else:
+        if not args.question or args.as_of is None:
+            print("error: give a question and --as-of, or --resume RUN_ID", file=sys.stderr)
+            return 2
+        known = args.known_at or date.today()
+        question = Question(args.question, args.as_of, known)
+        run_id = args.run_id or new_run_id()
+    try:
+        gateway = llm_gateway.from_environment(
+            cassettes=Path(args.cassette_dir), mode=Mode(args.cassettes),
+            provider=args.llm_provider,
+        )  # fmt: skip
+    except ConfigError as error:
+        print(f"error: {error}", file=sys.stderr)
+        return 2
+    print(f"run {run_id} ({gateway.label}); resume with: inforce ask --resume {run_id}",
+          file=sys.stderr, flush=True)  # fmt: skip
+    context = load_context(store, _embedder(args.embedder, threads=1), question.known_at)
+    result = ask(store, gateway, context, question, run_id, verify=not args.no_verify,
+                 retention=Retention())  # fmt: skip
+    print(json.dumps(result.to_json(), indent=1, ensure_ascii=False) if args.json
+          else render(result))  # fmt: skip
+    return 0
+
+
 def _cmd_serve(args: argparse.Namespace) -> int:
     import uvicorn
 
@@ -518,6 +614,35 @@ def build_parser() -> argparse.ArgumentParser:
 
     evaluate = commands.add_parser("eval", help="the gold set and the eval runner")
     eval_commands = evaluate.add_subparsers(dest="action", required=True)
+    ask_cmd = commands.add_parser("ask", help="answer a question as of a date, with citations")
+    ask_cmd.add_argument("question", nargs="?", help="the question (omit with --resume)")
+    ask_cmd.add_argument("--as-of", type=date.fromisoformat, help="the date the answer is about")
+    ask_cmd.add_argument("--known-at", type=date.fromisoformat,
+                         help="what InForce knew on this day (default: today)")  # fmt: skip
+    ask_cmd.add_argument("--run-id", help="the run's id (default: a new one)")
+    ask_cmd.add_argument("--resume", metavar="RUN_ID", help="continue a run that stopped")
+    ask_cmd.add_argument("--no-verify", action="store_true", help="skip the verifier")
+    ask_cmd.add_argument("--json", action="store_true", help="print the whole result as JSON")
+    ask_cmd.add_argument("--mongodb-uri", help="default: $MONGODB_URI or the local replica set")
+    ask_cmd.add_argument("--embedder", choices=EMBEDDERS, help="default: fastembed")
+    ask_cmd.add_argument("--llm-provider", help="default: $INFORCE_LLM_PROVIDER or replay")
+    ask_cmd.add_argument("--cassettes", choices=["passthrough", "record", "replay"],
+                         default="passthrough")  # fmt: skip
+    ask_cmd.add_argument("--cassette-dir", default="data/cassettes")
+    ask_cmd.set_defaults(handler=_cmd_ask)
+    vset = eval_commands.add_parser("verifier-set", help="build the verifier's evaluation set")
+    vset.add_argument("--data-dir", help="default: $INFORCE_DATA_DIR or ./data")
+    vset.add_argument("--gold", default="eval/gold")
+    vset.add_argument("--out", default="eval/verifier/pairs.jsonl")
+    vset.set_defaults(handler=_cmd_verifier_set)
+    veval = eval_commands.add_parser("verifier", help="measure the verifier on its set")
+    veval.add_argument("--pairs", default="eval/verifier/pairs.jsonl")
+    veval.add_argument("--llm-provider", help="default: $INFORCE_LLM_PROVIDER or replay")
+    veval.add_argument("--cassettes", choices=["replay", "record", "passthrough"],
+                       default="replay")  # fmt: skip
+    veval.add_argument("--cassette-dir", default="eval/cassettes")
+    veval.add_argument("--reports", default="eval/reports")
+    veval.set_defaults(handler=_cmd_eval_verifier)
     check_gold = eval_commands.add_parser("check-gold", help="check every gold label against eCFR")
     check_gold.add_argument("--data-dir", help="default: $INFORCE_DATA_DIR or ./data")
     check_gold.add_argument("--gold", default="eval/gold")
