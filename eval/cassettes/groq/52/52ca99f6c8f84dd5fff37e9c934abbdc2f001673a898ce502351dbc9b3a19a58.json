@@ -1,0 +1,105 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: Are several cash transactions by the same person on one day treated as one for currency transaction reporting? They are treated as a single transaction when the institution knows they are by or for the same person.\n\nRegulation text:\n[ecfr:31/1010.313#a]\nMultiple branches. A financial institution includes all of its domestic branch offices, and any recordkeeping facility, wherever located, that contains records relating to the transactions of the institution's domestic offices, for purposes of the transactions in currency reporting requirements in this chapter.",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We must use only given regulation text. The claim: \"Are several cash transactions by the same person on one day treated as one for currency transaction reporting? They are treated as a single transaction when the institution knows they are by or for the same person.\"\n\nWe need to check if regulation text supports, partially, contradicts, or doesn't support.\n\nThe regulation text provided: \"[ecfr:31/1010.313#a] Multiple branches. A financial institution includes all of its domestic branch offices, and any recordkeeping facility, wherever located, that contains records relating to the transactions of the institution's domestic offices, for purposes of the transactions in currency reporting requirements in this chapter.\"\n\nThis text only mentions that the institution must include all its domestic branches for reporting. It says nothing about grouping multiple transactions by same person as one. Therefore, the claim is not supported, and there's no contradiction. So verdict: UNSUPPORTED, with empty quote, reason: \"Regulation does not mention grouping transactions by person.\"",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"UNSUPPORTED\",\"quote\":\"\",\"reason\":\"Regulation does not mention grouping transactions by person.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_40725348-52ed-4db6-afbf-be1eab0296f5",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1796300311,
+  "id": "chatcmpl-f4f00400-b9ad-4940-8f82-9ae6a07ef888",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_e11c8bbf69",
+  "usage": {
+   "completion_time": 0.278388956,
+   "completion_tokens": 242,
+   "completion_tokens_details": {
+    "reasoning_tokens": 203
+   },
+   "prompt_time": 0.009894394,
+   "prompt_tokens": 410,
+   "prompt_tokens_details": {
+    "cached_tokens": 256
+   },
+   "queue_time": 0.366299374,
+   "total_time": 0.28828335,
+   "total_tokens": 652
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01m8xxf2gqerqtcn575kysmqgf",
+   "seed": 1978609274
+  }
+ },
+ "seconds": 0.96
+}

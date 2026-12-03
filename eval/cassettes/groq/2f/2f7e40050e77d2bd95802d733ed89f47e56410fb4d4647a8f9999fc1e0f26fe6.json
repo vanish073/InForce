@@ -1,0 +1,102 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: Who must update the information behind a FinCEN identifier when it changes? Any individual that has obtained a FinCEN identifier.\n\nRegulation text:\n[ecfr:31/1010.380#b/4/iii/A]\nAny individual that has obtained a FinCEN identifier shall update or correct any information previously submitted to FinCEN in an application for such FinCEN identifier.",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We need to evaluate claim: \"Who must update the information behind a FinCEN identifier when it changes? Any individual that has obtained a FinCEN identifier.\" The regulation text says: \"Any individual that has obtained a FinCEN identifier shall update or correct any information previously submitted to FinCEN in an application for such FinCEN identifier.\"\n\nThus the claim says: \"Any individual that has obtained a FinCEN identifier must update the information behind a FinCEN identifier when it changes.\" That matches the text: \"Any individual that has obtained a FinCEN identifier shall update or correct any information previously submitted to FinCEN in an application for such FinCEN identifier.\"\n\nSo the claim is supported by the text. The quote: \"Any individual that has obtained a FinCEN identifier shall update or correct any information previously submitted to FinCEN in an application for such FinCEN identifier.\"\n\nWe need to provide verdict with quote and reason.\n\nLet's call verdict function.",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"SUPPORTED\",\"quote\":\"Any individual that has obtained a FinCEN identifier shall update or correct any information previously submitted to FinCEN in an application for such FinCEN identifier.\",\"reason\":\"The regulation states that any individual who has a FinCEN identifier must update or correct information.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_74020c41-6061-4e7a-ad8b-0e4d3056c7e9",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1796299538,
+  "id": "chatcmpl-153f557b-62d1-4743-8362-8bf5d1734ade",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_a8c584dda7",
+  "usage": {
+   "completion_time": 0.303711934,
+   "completion_tokens": 279,
+   "completion_tokens_details": {
+    "reasoning_tokens": 200
+   },
+   "prompt_time": 0.029099382,
+   "prompt_tokens": 385,
+   "queue_time": 0.156846163,
+   "total_time": 0.332811316,
+   "total_tokens": 664
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01m8xwqff0ezqrfy1z7sj6ejqf",
+   "seed": 1520706908
+  }
+ },
+ "seconds": 0.813
+}

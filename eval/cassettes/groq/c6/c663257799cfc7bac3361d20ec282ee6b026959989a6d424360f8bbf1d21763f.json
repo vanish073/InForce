@@ -1,0 +1,105 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: Above what amount must a bank file a currency transaction report for a cash deposit? A report is not required for a transaction in currency of more than $10,000.\n\nRegulation text:\n[ecfr:31/1010.311#text-1]\nEach financial institution other than a casino shall file a report of each deposit, withdrawal, exchange of currency or other payment or transfer, by, through, or to such financial institution which involves a transaction in currency of more than $10,000, except as otherwise provided in this section. In the case of the U.S. Postal Service, the obligation contained in the preceding sentence shall not apply to payments or transfers made solely in connection with the purchase of postage or philatelic products.",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We must check claim: \"Above what amount must a bank file a currency transaction report for a cash deposit? A report is not required for a transaction in currency of more than $10,000.\"\n\nThe text says: file a report of each deposit ... which involves a transaction in currency of more than $10,000. That means a report is required for deposits above $10,000. The claim says \"A report is not required for a transaction in currency of more than $10,000.\" That contradicts the regulation. The regulation says it's required, not not required. So claim is contradicted. We must provide quote: the phrase that says a report must be filed for transactions over $10,000. Quote: \"file a report of each deposit, withdrawal, exchange of currency or other payment or transfer ... which involves a transaction in currency of more than $10,000\". Reason: The regulation requires a report for amounts over $10,000, contradicting the claim that no report is required.\n\nThus verdict: CONTRADICTED, quote, reason.",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"CONTRADICTED\",\"quote\":\"file a report of each deposit, withdrawal, exchange of currency or other payment or transfer, by, through, or to such financial institution which involves a transaction in currency of more than $10,000\",\"reason\":\"The regulation requires a report for deposits over $10,000, contradicting the claim that no report is required.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_9c688fed-d3d3-43a3-b507-d90debf52d1a",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1796299896,
+  "id": "chatcmpl-a55fa18d-4f05-4169-9311-88b0a8d4c7cb",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_feb9b278f1",
+  "usage": {
+   "completion_time": 0.327808098,
+   "completion_tokens": 314,
+   "completion_tokens_details": {
+    "reasoning_tokens": 218
+   },
+   "prompt_time": 0.01609795,
+   "prompt_tokens": 455,
+   "prompt_tokens_details": {
+    "cached_tokens": 256
+   },
+   "queue_time": 0.31383613,
+   "total_time": 0.343906048,
+   "total_tokens": 769
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01m8xx2d44ev8t574ng8fpjhp8",
+   "seed": 308122100
+  }
+ },
+ "seconds": 0.867
+}

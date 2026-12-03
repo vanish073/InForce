@@ -1,0 +1,102 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: By when must a company that became a reporting company before March 26, 2025 file its initial beneficial ownership report? No later than April 25, 2025.\n\nRegulation text:\n[ecfr:31/1010.380#a/1/ii]\nAny entity that became a reporting company before March 26, 2025 shall file a report no later than April 25, 2025.",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We need to determine the verdict. The claim: \"By when must a company that became a reporting company before March 26, 2025 file its initial beneficial ownership report? No later than April 25, 2025.\"\n\nRegulation text: \"[ecfr:31/1010.380#a/1/ii] Any entity that became a reporting company before March 26, 2025 shall file a report no later than April 25, 2025.\"\n\nThe claim states: \"By when must a company ... file its initial beneficial ownership report? No later than April 25, 2025.\" The text states: \"Any entity that became a reporting company before March 26, 2025 shall file a report no later than April 25, 2025.\" This matches the claim: it says must file by April 25, 2025. The claim uses \"initial beneficial ownership report\" but text says \"shall file a report\" presumably the initial beneficial ownership report. There's no mention of \"initial\" specifically, but the context indicates initial beneficial ownership report. The claim is supported. There's no contradiction. So verdict: SUPPORTED. Provide quote: \"Any entity that became a reporting company before March 26, 2025 shall file a report no later than April 25, 2025.\" Reason: matches the claim exactly.",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"SUPPORTED\",\"quote\":\"Any entity that became a reporting company before March 26, 2025 shall file a report no later than April 25, 2025.\",\"reason\":\"The regulation specifies the filing deadline as April 25, 2025, matching the claim.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_6c12a27c-e8af-4227-9429-d9c9916370c9",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1796299353,
+  "id": "chatcmpl-5947d1b3-b211-4b55-8b41-2bd2883ae4b0",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_f102a3179c",
+  "usage": {
+   "completion_time": 0.377474958,
+   "completion_tokens": 356,
+   "completion_tokens_details": {
+    "reasoning_tokens": 279
+   },
+   "prompt_time": 0.023349443,
+   "prompt_tokens": 391,
+   "queue_time": 0.368378632,
+   "total_time": 0.400824401,
+   "total_tokens": 747
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01m8xwhtf1ek0a1y43n5bf40kt",
+   "seed": 664878428
+  }
+ },
+ "seconds": 0.954
+}

@@ -1,0 +1,105 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: In late 2026, must a reporting company report United States persons among its beneficial owners or company applicants? The exemption covers United States beneficial owners and company applicants.\n\nRegulation text:\n[ecfr:31/1010.380#b/5/i]\nReporting companies are exempt from any requirement under 31 U.S.C. 5336 and this section to report the beneficial ownership information of any United States persons who are beneficial owners or company applicants.",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We need to determine if the claim is supported by the regulation text. The claim: \"In late 2026, must a reporting company report United States persons among its beneficial owners or company applicants? The exemption covers United States beneficial owners and company applicants.\"\n\nRegulation text: \"Reporting companies are exempt from any requirement under 31 U.S.C. 5336 and this section to report the beneficial ownership information of any United States persons who are beneficial owners or company applicants.\"\n\nSo the regulation states that reporting companies are exempt from reporting US persons who are beneficial owners or company applicants. The claim: \"In late 2026, must a reporting company report United States persons among its beneficial owners or company applicants? The exemption covers United States beneficial owners and company applicants.\" That seems to be exactly what the regulation states: they are exempt from reporting those. So the claim is supported by the text. Quote: the phrase: \"Reporting companies are exempt from any requirement under 31 U.S.C. 5336 and this section to report the beneficial ownership information of any United States persons who are beneficial owners or company applicants.\" Reason: The regulation explicitly exempts reporting companies from reporting US beneficial owners and applicants.\n\nThus verdict: SUPPORTED. Provide quote.",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"SUPPORTED\",\"quote\":\"Reporting companies are exempt from any requirement under 31 U.S.C. 5336 and this section to report the beneficial ownership information of any United States persons who are beneficial owners or company applicants.\",\"reason\":\"The regulation explicitly exempts reporting companies from reporting US beneficial owners and applicants.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_1e0857f4-f0ec-4ba8-89d2-f7b216457077",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1796299412,
+  "id": "chatcmpl-dc2223d2-a07f-486f-befd-d29969eb060b",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_d3e146e1a5",
+  "usage": {
+   "completion_time": 0.352847003,
+   "completion_tokens": 333,
+   "completion_tokens_details": {
+    "reasoning_tokens": 251
+   },
+   "prompt_time": 0.163658606,
+   "prompt_tokens": 397,
+   "prompt_tokens_details": {
+    "cached_tokens": 256
+   },
+   "queue_time": 0.28630411,
+   "total_time": 0.516505609,
+   "total_tokens": 730
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01m8xwkm08ewfbwzqnmvzsm08r",
+   "seed": 243415448
+  }
+ },
+ "seconds": 1.054
+}

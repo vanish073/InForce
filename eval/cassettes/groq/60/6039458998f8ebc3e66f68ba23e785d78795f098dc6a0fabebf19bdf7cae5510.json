@@ -1,0 +1,105 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: What is the maximum civil penalty for failing to register as a money transmitting business? $20,578.\n\nRegulation text:\n[ecfr:31/1010.821#table-1]\nTable 1 to § 1010.821—Penalty Adjustment Table U.S. Code citation Civil monetary penalty description Penalties as last amended by statute Maximum penalty amounts or range of minimum and maximum penalty amounts for penalties assessed on or after January 25, 2024 12 U.S.C. 1829b(j) Relating to Recordkeeping Violations for Funds Transfers $10,000 $25,597 12 U.S.C. 1955 Willful or Grossly Negligent Recordkeeping Violations 10,000 25,597 31 U.S.C. 5318(k)(3)(C) Failure To Terminate Correspondent Relationship with Foreign Bank 10,000 17,315 31 U.S.C. 5321(a)(1) General Civil Penalty Provision for Willful Violations of Bank Secrecy Act Requirements 25,000-100,000 69,733-278,937 31 U.S.C. 5321(a)(5)(B)(i) Foreign Financial Agency Transaction—Non-Willful Violation of Transaction 10,000 16,117 31 U.S.C. 5321(a)(5)(C)(i)(I) Foreign Financial Agency Transaction—Willful Violation of Transaction 100,000 161,166 31 U.S.C. 5321(a)(6)(A) Negligent Violation by Financial Institution or Non-Financial Trade or Business 500 1,394 31 U.S.C. 5321(a)(6)(B) Pattern of Negligent Activity by Financial Institution or Non-Financial Trade or Business 50,000 108,489 31 U.S.C. 5321(a)(7) Violation of Certain Due Diligence Requirements, Prohibition on Correspondent Accounts for Shell Banks, and Special Measures 1,000,000 1,731,383 31 U.S.C. 5330(e) Civil Penalty for Failure To Register as Money Transmitting Business 5,000 10,289 31 U.S.C. 5336(h)(3)(A)(i) Civil Penalty for Beneficial Ownership Information Reporting Violation 500 591 31 U.S.C. 5336(h)(3)(B)(i) Civil Penalty for Unauthorized Disclosure or Use of Beneficial Ownership Information 500 591",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We need to evaluate claim: \"What is the maximum civil penalty for failing to register as a money transmitting business? $20,578.\" We have regulation text. Table shows \"Civil Penalty for Failure To Register as Money Transmitting Business\" with range 5,000 to 10,289. So maximum is 10,289. Claim says 20,578, which is higher. So the text does not support the claim. It's unsupported. No quote. Need to call verdict.",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"UNSUPPORTED\",\"quote\":\"\",\"reason\":\"The table lists a maximum of $10,289 for that violation.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_4bc9c0e3-0de8-4bd0-91b5-cf4debf3bbb7",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1796300138,
+  "id": "chatcmpl-e138cf5d-be74-4f94-8309-c23f8f6ad9b0",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_ed70b23331",
+  "usage": {
+   "completion_time": 0.148683003,
+   "completion_tokens": 144,
+   "completion_tokens_details": {
+    "reasoning_tokens": 101
+   },
+   "prompt_time": 0.247401316,
+   "prompt_tokens": 835,
+   "prompt_tokens_details": {
+    "cached_tokens": 256
+   },
+   "queue_time": 0.369374137,
+   "total_time": 0.396084319,
+   "total_tokens": 979
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01m8xx9sa8e498wjq04ed4dwe2",
+   "seed": 1374246859
+  }
+ },
+ "seconds": 0.926
+}

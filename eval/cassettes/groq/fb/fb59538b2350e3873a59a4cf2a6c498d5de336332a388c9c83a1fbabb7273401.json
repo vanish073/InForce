@@ -1,0 +1,102 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: How many employees must a large operating company have to be exempt from beneficial ownership reporting? More than 20 full time employees in the United States.\n\nRegulation text:\n[ecfr:31/1010.380#c/2/xxi/A]\nEmploys more than 20 full time employees in the United States, with “full time employee in the United States” having the meaning provided in 26 CFR 54.4980H-1(a) and 54.4980H-3, except that the term “United States” as used in 26 CFR 54.4980H-1(a) and 54.4980H-3 has the meaning provided in § 1010.100(hhh);",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We need to determine if the claim matches regulation: Claim: \"How many employees must a large operating company have to be exempt from beneficial ownership reporting? More than 20 full time employees in the United States.\"\n\nRegulation says: \"Employs more than 20 full time employees in the United States...\"\n\nThus the claim matches the regulation text. The regulation states employees must be more than 20. So the claim: \"More than 20 full time employees in the United States.\" That is exactly supported. So verdict: SUPPORTED.\n\nWe need to provide quote: copy phrase of text that decides: \"Employs more than 20 full time employees in the United States\". Provide that as the quote. Provide reason: short sentence that this is supported.\n\nWe'll call verdict tool with label SUPPORTED.",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"SUPPORTED\",\"quote\":\"Employs more than 20 full time employees in the United States\",\"reason\":\"The regulation states the requirement directly.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_36c1a6c3-2ad2-42d8-840e-e9d7094c8d59",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1796299355,
+  "id": "chatcmpl-f67d2259-3430-4e8a-8449-557faed9f649",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_1d46a73b8b",
+  "usage": {
+   "completion_time": 0.226169758,
+   "completion_tokens": 211,
+   "completion_tokens_details": {
+    "reasoning_tokens": 162
+   },
+   "prompt_time": 0.029540832,
+   "prompt_tokens": 456,
+   "queue_time": 0.369484373,
+   "total_time": 0.25571059,
+   "total_tokens": 667
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01m8xwhwbnekh8adyw591f5w25",
+   "seed": 948908135
+  }
+ },
+ "seconds": 0.85
+}

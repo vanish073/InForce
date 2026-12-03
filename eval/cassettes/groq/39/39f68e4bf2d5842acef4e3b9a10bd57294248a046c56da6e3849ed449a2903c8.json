@@ -1,0 +1,102 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: Above what amount must a bank file a currency transaction report for a cash deposit? A report is required for a transaction in currency of more than $20,000.\n\nRegulation text:\n[ecfr:31/1010.311#text-1]\nEach financial institution other than a casino shall file a report of each deposit, withdrawal, exchange of currency or other payment or transfer, by, through, or to such financial institution which involves a transaction in currency of more than $10,000, except as otherwise provided in this section. In the case of the U.S. Postal Service, the obligation contained in the preceding sentence shall not apply to payments or transfers made solely in connection with the purchase of postage or philatelic products.",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We need to evaluate claim: \"A report is required for a transaction in currency of more than $20,000.\" The regulation says \"transaction in currency of more than $10,000.\" So claim says $20k threshold, but text says $10k. That contradicts claim because claim says >$20k is threshold, but text says >$10k. That is contradictory because claim says a higher threshold. The regulation says lower threshold. The claim is not supported; it's contradicted because regulation states a lower threshold, not the higher. So verdict: CONTRADICTED. Provide quote: \"a transaction in currency of more than $10,000\". Reason: \"Regulation states lower threshold of $10k, not $20k.\"",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"CONTRADICTED\",\"quote\":\"a transaction in currency of more than $10,000\",\"reason\":\"Regulation states lower threshold of $10,000, not $20,000.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_313e0a4a-643c-49d2-9ee6-3427c863d43f",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1796299962,
+  "id": "chatcmpl-e46ebafd-3092-4aa3-b78c-2d01bb2a81a1",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_a8c584dda7",
+  "usage": {
+   "completion_time": 0.225727634,
+   "completion_tokens": 216,
+   "completion_tokens_details": {
+    "reasoning_tokens": 155
+   },
+   "prompt_time": 0.024684603,
+   "prompt_tokens": 454,
+   "queue_time": 0.158839751,
+   "total_time": 0.250412237,
+   "total_tokens": 670
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01m8xx4e61ea0vx71ja1jq82y7",
+   "seed": 85156816
+  }
+ },
+ "seconds": 0.597
+}

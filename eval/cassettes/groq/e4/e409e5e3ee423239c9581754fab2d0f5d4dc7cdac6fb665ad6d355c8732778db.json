@@ -1,0 +1,105 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: For the correspondent and private banking account rules, which banks are covered financial institutions? Commercial banks are not listed.\n\nRegulation text:\n[ecfr:31/1010.605#e/1/ii]\nA commercial bank;",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We need to evaluate the claim: \"For the correspondent and private banking account rules, which banks are covered financial institutions? Commercial banks are not listed.\" The regulation text: \"[ecfr:31/1010.605#e/1/ii] A commercial bank;\"\n\nSo the regulation text says \"A commercial bank;\" as part of the list. The claim says commercial banks are not listed. That conflicts: the text says commercial banks are listed. So claim is contradicted. We need to produce a verdict: CONTRADICTED. The quote: \"A commercial bank;\" The reason: The regulation lists commercial banks.",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"CONTRADICTED\",\"quote\":\"A commercial bank;\",\"reason\":\"The regulation lists commercial banks.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_9965fe5b-c79b-49fe-b741-a3421715e682",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1796300078,
+  "id": "chatcmpl-bf02c42c-12a2-4e53-9921-ec7f36495f72",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_d23c14756c",
+  "usage": {
+   "completion_time": 0.178849672,
+   "completion_tokens": 171,
+   "completion_tokens_details": {
+    "reasoning_tokens": 128
+   },
+   "prompt_time": 0.074807357,
+   "prompt_tokens": 352,
+   "prompt_tokens_details": {
+    "cached_tokens": 256
+   },
+   "queue_time": 0.36798261,
+   "total_time": 0.253657029,
+   "total_tokens": 523
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01m8xx7yrgemk9yb3ej15hmggk",
+   "seed": 963583840
+  }
+ },
+ "seconds": 0.797
+}

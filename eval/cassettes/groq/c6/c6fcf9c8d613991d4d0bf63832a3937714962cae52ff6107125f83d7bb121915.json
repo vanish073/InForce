@@ -1,0 +1,105 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: Which banks must implement a written Customer Identification Program? A casino must implement a written CIP.\n\nRegulation text:\n[ecfr:31/1020.220#a/1]\nIn general. A bank must implement a written Customer Identification Program (CIP) appropriate for its size and type of business that, at a minimum, includes each of the requirements of paragraphs (a)(1) through (5) of this section. If a bank is required to have an anti-money laundering compliance program under the regulations implementing 31 U.S.C. 5318(h), 12 U.S.C. 1818(s), or 12 U.S.C. 1786(q)(1), then the CIP must be a part of the anti-money laundering compliance program. Until such time as credit unions, private banks, and trust companies without a Federal functional regulator are subject to such a program, their CIPs must be approved by their boards of directors.",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We need to evaluate the claim: \"A casino must implement a written CIP.\" The regulation text provided is about banks. It says \"A bank must implement a written CIP...\". No mention of casinos. So claim is unsupported by text. Therefore verdict UNSUPPORTED, with empty quote, reason: claim not covered in text.",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"UNSUPPORTED\",\"quote\":\"\",\"reason\":\"The regulation text refers only to banks and does not mention casinos.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_bc3fba66-5f89-44fc-97ca-27629037e577",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1796299781,
+  "id": "chatcmpl-f7cb219b-e1bb-491b-801c-a0fc93cf7d0f",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_1d46a73b8b",
+  "usage": {
+   "completion_time": 0.1155977,
+   "completion_tokens": 109,
+   "completion_tokens_details": {
+    "reasoning_tokens": 67
+   },
+   "prompt_time": 0.015281648,
+   "prompt_tokens": 496,
+   "prompt_tokens_details": {
+    "cached_tokens": 256
+   },
+   "queue_time": 0.368322438,
+   "total_time": 0.130879348,
+   "total_tokens": 605
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01m8xwywz7et4se82cq7gk89ab",
+   "seed": 1590705808
+  }
+ },
+ "seconds": 0.659
+}

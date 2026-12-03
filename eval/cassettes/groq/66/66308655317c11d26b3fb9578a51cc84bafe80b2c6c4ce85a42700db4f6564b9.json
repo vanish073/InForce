@@ -1,0 +1,105 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: How long does a domestic company created in 2024 have to file its initial beneficial ownership report? 180 calendar days.\n\nRegulation text:\n[ecfr:31/1010.380#a/1/i/A]\nAny domestic reporting company created on or after January 1, 2024, and before January 1, 2025, shall file a report within 90 calendar days of the earlier of the date on which it receives actual notice that its creation has become effective or the date on which a secretary of state or similar office first provides public notice, such as through a publicly accessible registry, that the domestic reporting company has been created.",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We need to determine if claim: \"How long does a domestic company created in 2024 have to file its initial beneficial ownership report? 180 calendar days.\" The regulation says 90 calendar days. So claim says 180, but regulation says 90. Thus the claim is contradicted by regulation text. According to instructions, for CONTRADICTED, we need to quote the phrase from text that decides it, i.e., \"within 90 calendar days\". The quote must be word for word. Provide short reason.\n\nThus call verdict tool.",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"CONTRADICTED\",\"quote\":\"Any domestic reporting company created on or after January 1, 2024, and before January 1, 2025, shall file a report within 90 calendar days of the earlier ...\",\"reason\":\"The regulation specifies 90 days, not 180.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_c5db743f-c46b-4931-862c-e751b61adb5c",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1796299774,
+  "id": "chatcmpl-33191613-b887-4e06-bc95-f2901f01280f",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_816fc87d18",
+  "usage": {
+   "completion_time": 0.202878034,
+   "completion_tokens": 196,
+   "completion_tokens_details": {
+    "reasoning_tokens": 113
+   },
+   "prompt_time": 0.011414113,
+   "prompt_tokens": 437,
+   "prompt_tokens_details": {
+    "cached_tokens": 256
+   },
+   "queue_time": 0.367567076,
+   "total_time": 0.214292147,
+   "total_tokens": 633
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01m8xwyp85evbvayp1tv2hq7z6",
+   "seed": 1614847447
+  }
+ },
+ "seconds": 0.785
+}

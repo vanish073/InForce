@@ -1,0 +1,102 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: By when must a company that existed before 2024 file its initial beneficial ownership report? Not later than January 1, 2026.\n\nRegulation text:\n[ecfr:31/1010.380#a/1/iii]\nAny domestic reporting company created before January 1, 2024 and any entity that became a foreign reporting company before January 1, 2024 shall file a report not later than January 1, 2025.",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We need to evaluate claim: \"By when must a company that existed before 2024 file its initial beneficial ownership report? Not later than January 1, 2026.\"\n\nReg text says: \"Any domestic reporting company created before January 1, 2024 and any entity that became a foreign reporting company before January 1, 2024 shall file a report not later than January 1, 2025.\"\n\nThus the text says not later than Jan 1, 2025. The claim says not later than Jan 1, 2026. The claim states later deadline (2026) than text states (2025). So claim is contradicted by the text. We should provide label \"CONTRADICTED\", quote the relevant phrase, reason: The text states earlier deadline.\n\nThus call verdict with label CONTRADICTED, quote: \"Any domestic reporting company created before January 1, 2024 and any entity that became a foreign reporting company before January 1, 2024 shall file a report not later than January 1, 2025.\" reason: The regulation requires filing by Jan 1, 2025, not Jan 1, 2026.",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"CONTRADICTED\",\"quote\":\"Any domestic reporting company created before January 1, 2024 and any entity that became a foreign reporting company before January 1, 2024 shall file a report not later than January 1, 2025.\",\"reason\":\"The regulation requires filing by Jan 1, 2025, not Jan 1, 2026.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_814c00fb-9e3f-45a1-bdfe-0c267642e65c",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1796299835,
+  "id": "chatcmpl-46d2b8ff-76be-40cc-a61f-67476c7554ba",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_c5a89987dc",
+  "usage": {
+   "completion_time": 0.390997582,
+   "completion_tokens": 346,
+   "completion_tokens_details": {
+    "reasoning_tokens": 247
+   },
+   "prompt_time": 0.023496924,
+   "prompt_tokens": 399,
+   "queue_time": 0.050548454,
+   "total_time": 0.414494506,
+   "total_tokens": 745
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01m8xx0hqeecma098gn7cyzbq1",
+   "seed": 203637300
+  }
+ },
+ "seconds": 0.681
+}

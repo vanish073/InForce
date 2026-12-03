@@ -1,0 +1,105 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: Above what daily amount does a currency exchanger count as a dealer in foreign exchange? More than $2,000 for any other person on any day.\n\nRegulation text:\n[ecfr:31/1010.100#ff/1]\nDealer in foreign exchange. A person that accepts the currency, or other monetary instruments, funds, or other instruments denominated in the currency, of one or more countries in exchange for the currency, or other monetary instruments, funds, or other instruments denominated in the currency, of one or more other countries in an amount greater than $1,000 for any other person on any day in one or more transactions, whether or not for same-day delivery.",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We need to determine if the claim is supported, partial, unsupported, or contradicted. Claim: \"Above what daily amount does a currency exchanger count as a dealer in foreign exchange? More than $2,000 for any other person on any day.\" So claim states that the threshold is more than $2,000 per day. The regulation text says \"greater than $1,000 for any other person on any day\". So the threshold in regulation is $1,000, not $2,000. So claim says $2,000; regulation says $1,000. So claim is contradicted. Must copy phrase that decides. The phrase: \"greater than $1,000 for any other person on any day\". And reason: \"Regulation states $1,000 threshold, not $2,000\". We'll produce the function call.",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"CONTRADICTED\",\"quote\":\"greater than $1,000 for any other person on any day\",\"reason\":\"Regulation states threshold $1,000, contradicting claim of $2,000\"}",
+        "name": "verdict"
+       },
+       "id": "fc_b79bee37-9c8f-4507-82e2-b01d1cff4912",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1796300014,
+  "id": "chatcmpl-fa99cb80-5da8-4c7d-ae8f-922edacdf876",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_d23c14756c",
+  "usage": {
+   "completion_time": 0.247663168,
+   "completion_tokens": 237,
+   "completion_tokens_details": {
+    "reasoning_tokens": 174
+   },
+   "prompt_time": 0.01172208,
+   "prompt_tokens": 445,
+   "prompt_tokens_details": {
+    "cached_tokens": 256
+   },
+   "queue_time": 0.367993189,
+   "total_time": 0.259385248,
+   "total_tokens": 682
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01m8xx60e7enjrnw6bxzjas21q",
+   "seed": 1528185178
+  }
+ },
+ "seconds": 0.829
+}

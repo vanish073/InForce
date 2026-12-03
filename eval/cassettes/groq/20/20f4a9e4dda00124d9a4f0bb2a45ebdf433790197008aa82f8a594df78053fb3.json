@@ -1,0 +1,102 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: Which United States persons may a reporting company leave out of its beneficial ownership report? United States persons who are not beneficial owners.\n\nRegulation text:\n[ecfr:31/1010.380#d/4/i]\nReporting companies are exempt from the requirement in 31 U.S.C. 5336 and this section to report the beneficial ownership information of any United States persons who are beneficial owners.",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We need to interpret claim: \"Which United States persons may a reporting company leave out of its beneficial ownership report? United States persons who are not beneficial owners.\" The regulation text says: \"Reporting companies are exempt from the requirement in 31 U.S.C. 5336 and this section to report the beneficial ownership information of any United States persons who are beneficial owners.\" So the text indicates that companies are exempt from reporting beneficial ownership information of any US persons who are beneficial owners. That means they must report US persons who are beneficial owners, but the text says they are exempt from reporting them? Wait: The text: \"Reporting companies are exempt from the requirement ... to report the beneficial ownership information of any United States persons who are beneficial owners.\" That seems to say they don't need to report US persons who are beneficial owners. But that seems contradictory to earlier law. But the claim states: \"United States persons who are not beneficial owners.\" So the claim says that the reporting company may leave out US persons who are not beneficial owners. The text says they are exempt from reporting US persons who are beneficial owners. So the text does not support the claim; it actually says they are exempt from reporting beneficial owners. So the claim is unsupported or contradicted? Let's examine: The claim is which persons may be left out? \"United States persons who are not beneficial owners.\" The regulation says the opposite: They are exempt from reporting US persons who are beneficial owners. So the regulation does not say they may leave out US persons who are not beneficial owners; it says they are exempt from reporting US persons who are beneficial owners. So the claim is contradicted by the regulation text. There's no mention of US persons who are not beneficial owners. So it's contradictory. Thus label: CONTRADICTED.\n\nNow we need to provide quote: \"Reporting companies are exempt from the requirement ... to report the beneficial ownership information of any United States persons who are beneficial owners.\" That phrase exactly. The quote must be word for word. Provide the quote, and reason: The regulation says companies are exempt from reporting US persons who are beneficial owners, not those who are not beneficial owners. So the claim is contradicted.\n\nNow produce JSON via function call.",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"CONTRADICTED\",\"quote\":\"Reporting companies are exempt from the requirement in 31 U.S.C. 5336 and this section to report the beneficial ownership information of any United States persons who are beneficial owners.\",\"reason\":\"The regulation states companies are exempt from reporting US persons who are beneficial owners, not those who are not beneficial owners.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_ee79e5c4-0dcc-451d-ab98-48e1d754a846",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1796300018,
+  "id": "chatcmpl-94a6d2c1-ea68-4f55-b38b-cabb4171a936",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_63473661d7",
+  "usage": {
+   "completion_time": 0.600124083,
+   "completion_tokens": 539,
+   "completion_tokens_details": {
+    "reasoning_tokens": 448
+   },
+   "prompt_time": 0.019570696,
+   "prompt_tokens": 386,
+   "queue_time": 0.303814204,
+   "total_time": 0.619694779,
+   "total_tokens": 925
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01m8xx64a1ej68raqxwb1ywxpx",
+   "seed": 218594360
+  }
+ },
+ "seconds": 1.142
+}

@@ -15,12 +15,19 @@ from datetime import date
 from typing import Any
 
 from inforce.agent.loop import ANSWERED, AsOfTask, Budget, Run, RunResult
+from inforce.agent.tools import HandOff
 from inforce.eval.canary import Planted, score
 from inforce.eval.gold import Task
 from inforce.eval.labels import Labels
 from inforce.eval.systems import REGULATION, Cited, Output
 from inforce.llm.gateway import Gateway
 from inforce.tools.read import ReadContext
+from inforce.verify.verifier import Verifier
+
+
+class QuotaPause(RuntimeError):
+    """The provider's quota ran out mid-batch: stop, score nothing, and resume later (every call
+    already made is in the cassettes and replays for free)."""
 
 
 @dataclass(slots=True)
@@ -33,6 +40,8 @@ class AgentSystem:
     # For canary tasks: the read tools over a copy of the corpus with the task's injection.
     sandbox: Callable[[Task], tuple[ReadContext, Planted]] | None = None
     last: RunResult | None = None
+    verify: bool = False  # check every answer with the verifier (DESIGN §13)
+    stop_on_quota: bool = False  # a quota hand-off pauses the batch instead of being scored
 
     def _cited(self, clause_id: str, reader: ReadContext) -> Cited:
         clause = reader.corpus.clauses[reader.corpus.position[clause_id]]
@@ -54,12 +63,16 @@ class AgentSystem:
 
     def _answer(self, context: ReadContext, question: str, as_of: date, known_at: date) -> Output:
         task = AsOfTask(question, as_of, known_at)
-        result = Run(self.gateway, context, task, self.budget).run()
+        verifier = Verifier(self.gateway) if self.verify else None
+        result = Run(self.gateway, context, task, self.budget, verifier=verifier).run()
+        if self.stop_on_quota and result.hand_off == HandOff.PROVIDER_QUOTA:
+            raise QuotaPause(f"{question!r} as of {as_of}: {result.explanation}")
         self.last = result
         reader = context.at(known_at)
         self.runs.append({
             "question": question, "as_of": as_of.isoformat(), "known_at": known_at.isoformat(),
             "status": result.status, "hand_off": result.hand_off, "steps": result.steps,
+            "verification": result.verification, "rejections": result.rejections,
             "tool_calls": result.tool_calls, "prompt_hash": result.prompt_hash,
             "totals": result.totals, "calls": result.calls,
         })  # fmt: skip

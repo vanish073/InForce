@@ -1,0 +1,105 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: What is the maximum penalty for a non-willful violation of foreign financial agency transaction rules? $33,072.\n\nRegulation text:\n[ecfr:31/1010.821#table-1]\nTable 1 to § 1010.821—Penalty Adjustment Table U.S. Code citation Civil monetary penalty description Penalties as last amended by statute Maximum penalty amounts or range of minimum and maximum penalty amounts for penalties assessed on or after January 17, 2025 12 U.S.C. 1829b(j) Relating to Recordkeeping Violations for Funds Transfers $10,000 $26,262 12 U.S.C. 1955 Willful or Grossly Negligent Recordkeeping Violations 10,000 26,262 31 U.S.C. 5318(k)(3)(C) Failure to Terminate Correspondent Relationship with Foreign Bank 10,000 17,765 31 U.S.C. 5321(a)(1) General Civil Penalty Provision for Willful Violations of Bank Secrecy Act Requirements 25,000 −100,000 71,545 −286,184 31 U.S.C. 5321(a)(5)(B)(i) Foreign Financial Agency Transaction—Non-Willful Violation of Transaction 10,000 16,536 31 U.S.C. 5321(a)(5)(C)(i)(I) Foreign Financial Agency Transaction—Willful Violation of Transaction 100,000 165,353 31 U.S.C. 5321(a)(6)(A) Negligent Violation by Financial Institution or Non-Financial Trade or Business 500 1,430 31 U.S.C. 5321(a)(6)(B) Pattern of Negligent Activity by Financial Institution or Non-Financial Trade or Business 50,000 111,308 31 U.S.C. 5321(a)(7) Violation of Certain Due Diligence Requirements, Prohibition on Correspondent Accounts for Shell Banks, and Special Measures 1,000,000 1,776,364 31 U.S.C. 5330(e) Civil Penalty for Failure to Register as Money Transmitting Business 5,000 10,556 31 U.S.C. 5336(h)(3)(A)(i) Civil Penalty for Beneficial Ownership Information Reporting Violation 500 606 31 U.S.C. 5336(h)(3)(B)(i) Civil Penalty for Unauthorized Disclosure or Use of Beneficial Ownership Information 500 606",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We need to check the claim: \"What is the maximum penalty for a non-willful violation of foreign financial agency transaction rules? $33,072.\" According to the regulation text table: For Foreign Financial Agency Transaction—Non-Willful Violation of Transaction, the maximum penalty amount is 16,536. That's what table shows: \"Foreign Financial Agency Transaction—Non-Willful Violation of Transaction 10,000 16,536\". So the maximum penalty is 16,536, not 33,072. So the claim is not supported. It's contradicted? The text states a maximum penalty of 16,536, which contradicts the claim of 33,072. So label \"CONTRADICTED\". Provide quote: the phrase \"Foreign Financial Agency Transaction—Non-Willful Violation of Transaction 10,000 16,536\". Reason: The regulation lists maximum 16,536, not 33,072.",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"CONTRADICTED\",\"quote\":\"Foreign Financial Agency Transaction—Non-Willful Violation of Transaction 10,000 16,536\",\"reason\":\"Regulation states maximum penalty 16,536, not 33,072.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_3b4ba01c-74de-4491-8e65-4da5d854d63f",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1796300251,
+  "id": "chatcmpl-f975532d-07de-4655-9aac-c6ad7a65e65d",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_c5a89987dc",
+  "usage": {
+   "completion_time": 0.318083861,
+   "completion_tokens": 267,
+   "completion_tokens_details": {
+    "reasoning_tokens": 197
+   },
+   "prompt_time": 0.038534727,
+   "prompt_tokens": 838,
+   "prompt_tokens_details": {
+    "cached_tokens": 256
+   },
+   "queue_time": 0.050681951,
+   "total_time": 0.356618588,
+   "total_tokens": 1105
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01m8xxd7w2ehn8gf20zdzpqa5m",
+   "seed": 102621522
+  }
+ },
+ "seconds": 0.681
+}

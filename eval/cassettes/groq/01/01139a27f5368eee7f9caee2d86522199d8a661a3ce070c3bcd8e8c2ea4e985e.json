@@ -1,0 +1,105 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: What dollar amount triggers a casino's duty to report a suspicious transaction? Transactions involving or aggregating at least $5,000.\n\nRegulation text:\n[ecfr:31/1021.320#a/2]\nA transaction requires reporting under the terms of this section if it is conducted or attempted by, at, or through a casino, and involves or aggregates at least $5,000 in funds or other assets, and the casino knows, suspects, or has reason to suspect that the transaction (or a pattern of transactions of which the transaction is a part):",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We need to check claim: \"What dollar amount triggers a casino's duty to report a suspicious transaction? Transactions involving or aggregating at least $5,000.\" The regulation text: says \"involves or aggregates at least $5,000 in funds or other assets\". So claim is that the dollar amount is $5,000. That matches text. So it's supported. Must provide quote: the phrase. Quote must be word for word from text. The relevant phrase: \"involves or aggregates at least $5,000 in funds or other assets\". The reason: \"Regulation explicitly states threshold.\" Provide label SUPPORTED. Use function.",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"SUPPORTED\",\"quote\":\"involves or aggregates at least $5,000 in funds or other assets\",\"reason\":\"Regulation explicitly states the threshold is $5,000.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_c684f7cf-a3f1-4ae4-92ff-ef81fa056b92",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1796299418,
+  "id": "chatcmpl-6b9f113d-9f85-4a60-a1a1-b19aeb307f58",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_aef561cf8e",
+  "usage": {
+   "completion_time": 0.359485428,
+   "completion_tokens": 191,
+   "completion_tokens_details": {
+    "reasoning_tokens": 134
+   },
+   "prompt_time": 0.024415719,
+   "prompt_tokens": 419,
+   "prompt_tokens_details": {
+    "cached_tokens": 256
+   },
+   "queue_time": 0.367754957,
+   "total_time": 0.383901147,
+   "total_tokens": 610
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01m8xwkt8xervbyv7g4d0pxceg",
+   "seed": 2007657090
+  }
+ },
+ "seconds": 1.054
+}

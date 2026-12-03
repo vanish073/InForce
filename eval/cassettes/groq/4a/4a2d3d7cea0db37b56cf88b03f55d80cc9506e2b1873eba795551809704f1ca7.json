@@ -1,0 +1,105 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: What dollar amount triggers a casino's duty to report a suspicious transaction? Transactions involving or aggregating at least $5,000.\n\nRegulation text:\n[ecfr:31/1021.320#a/1]\nEvery casino shall file with FinCEN, to the extent and in the manner required by this section, a report of any suspicious transaction relevant to a possible violation of law or regulation. A casino may also file with FinCEN, by using the form specified in paragraph (b)(1) of this section, or otherwise, a report of any suspicious transaction that it believes is relevant to the possible violation of any law or regulation but whose reporting is not required by this section.",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We need to determine claim: \"What dollar amount triggers a casino's duty to report a suspicious transaction? Transactions involving or aggregating at least $5,000.\" So claim: the threshold is $5,000. The regulation text is about reporting suspicious transactions, but does it mention dollar amount? Let's examine text: \"[ecfr:31/1021.320#a/1] Every casino shall file with FinCEN ... a report of any suspicious transaction relevant to a possible violation of law or regulation. A casino may also file ... any suspicious transaction that it believes is relevant to the possible violation of any law or regulation but whose reporting is not required by this section.\"\n\nNo mention of dollar amount or threshold. So claim is not supported. No contradictory either. So UNSUPPORTED. According to instruction: For UNSUPPORTED, leave quote empty. Provide short sentence reason. And call verdict tool.\n\nLet's produce JSON.",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"UNSUPPORTED\",\"quote\":\"\",\"reason\":\"The regulation text does not specify a dollar threshold for reporting suspicious transactions.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_7965b52d-1fc0-4640-9fc8-8152b4e31574",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1796300141,
+  "id": "chatcmpl-ab6f05c0-65dd-4c7f-9811-f47143669d47",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_ef00694abe",
+  "usage": {
+   "completion_time": 0.284345977,
+   "completion_tokens": 239,
+   "completion_tokens_details": {
+    "reasoning_tokens": 187
+   },
+   "prompt_time": 0.01226695,
+   "prompt_tokens": 445,
+   "prompt_tokens_details": {
+    "cached_tokens": 256
+   },
+   "queue_time": 0.286098661,
+   "total_time": 0.296612927,
+   "total_tokens": 684
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01m8xx9wbvenq9eavg18zsgan9",
+   "seed": 1014999971
+  }
+ },
+ "seconds": 0.765
+}

@@ -1,0 +1,102 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: How long does a financial institution have to file a currency transaction report? Within 15 days after the day of the transaction.\n\nRegulation text:\n[ecfr:31/1010.306#a/1]\nA report required by § 1010.311 or § 1021.311, shall be filed by the financial institution within 15 days following the day on which the reportable transaction occurred.",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We need to evaluate claim: \"How long does a financial institution have to file a currency transaction report? Within 15 days after the day of the transaction.\" The regulation text states: \"A report required by § 1010.311 or § 1021.311, shall be filed by the financial institution within 15 days following the day on which the reportable transaction occurred.\" This matches: 15 days after the transaction day. So claim is supported. Need to produce verdict: label: SUPPORTED. Quote: the phrase exactly from text: \"within 15 days following the day on which the reportable transaction occurred.\" Reason: matches claim. Use function.",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"SUPPORTED\",\"quote\":\"within 15 days following the day on which the reportable transaction occurred.\",\"reason\":\"The regulation specifies a 15‑day filing window after the transaction date.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_223272c3-b2f5-42fa-8c83-97b36eac18af",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1796299474,
+  "id": "chatcmpl-550d5306-f990-46ee-b953-e8ccc4f9912c",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_a8c584dda7",
+  "usage": {
+   "completion_time": 0.212059171,
+   "completion_tokens": 195,
+   "completion_tokens_details": {
+    "reasoning_tokens": 137
+   },
+   "prompt_time": 0.022950896,
+   "prompt_tokens": 388,
+   "queue_time": 0.157302129,
+   "total_time": 0.235010067,
+   "total_tokens": 583
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01m8xwnhn0ebjrc0skw0m16tae",
+   "seed": 1738899629
+  }
+ },
+ "seconds": 0.776
+}

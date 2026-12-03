@@ -1,0 +1,105 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: Does a special measure bar U.S. banks from keeping correspondent accounts for Huione Group? It shall open or maintain such an account.\n\nRegulation text:\n[ecfr:31/1010.664#b/1]\nProhibition on opening or maintaining correspondent accounts for Huione Group. A covered financial institution shall not open or maintain in the United States a correspondent account for, or on behalf of, Huione Group.",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We need to check claim: \"Does a special measure bar U.S. banks from keeping correspondent accounts for Huione Group? It shall open or maintain such an account.\" The claim says \"It shall open or maintain such an account.\" Actually unclear: claim says: \"Does a special measure bar U.S. banks from keeping correspondent accounts for Huione Group? It shall open or maintain such an account.\" Likely claim is asking if measure bars U.S. banks from opening/maintaining such an account, and claims that it shall open or maintain such an account. The regulation says a covered financial institution shall not open or maintain in the United States a correspondent account for, or on behalf of, Huione Group. That means it's barred from opening or maintaining. The claim says \"It shall open or maintain such an account.\" That seems contradictory: the regulation says cannot. So the claim is contradicted by the regulation. So verdict: CONTRADICTED. Quote: \"A covered financial institution shall not open or maintain in the United States a correspondent account for, or on behalf of, Huione Group.\" Reason: The regulation states they cannot.",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"CONTRADICTED\",\"quote\":\"A covered financial institution shall not open or maintain in the United States a correspondent account for, or on behalf of, Huione Group.\",\"reason\":\"The regulation prohibits opening or maintaining such an account, contradicting the claim.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_4da79ee1-a30d-41e6-b4a1-229b41132714",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1796300139,
+  "id": "chatcmpl-a950b707-cc75-4795-942f-74584e14809e",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_aef561cf8e",
+  "usage": {
+   "completion_time": 0.385352396,
+   "completion_tokens": 306,
+   "completion_tokens_details": {
+    "reasoning_tokens": 232
+   },
+   "prompt_time": 0.007597676,
+   "prompt_tokens": 391,
+   "prompt_tokens_details": {
+    "cached_tokens": 256
+   },
+   "queue_time": 0.368511962,
+   "total_time": 0.392950072,
+   "total_tokens": 697
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01m8xx9t7pednsrt4n1hfp10wj",
+   "seed": 1632881035
+  }
+ },
+ "seconds": 0.937
+}

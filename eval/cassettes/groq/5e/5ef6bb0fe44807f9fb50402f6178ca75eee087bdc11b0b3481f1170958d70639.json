@@ -1,0 +1,102 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: Must a money services business have an anti-money laundering program? It need not develop, implement, and maintain an effective anti-money laundering program.\n\nRegulation text:\n[ecfr:31/1022.210#a]\nEach money services business, as defined by § 1010.100(ff) of this chapter, shall develop, implement, and maintain an effective anti-money laundering program. An effective anti-money laundering program is one that is reasonably designed to prevent the money services business from being used to facilitate money laundering and the financing of terrorist activities.",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We need to check claim: \"Must a money services business have an anti-money laundering program? It need not develop, implement, and maintain an effective anti-money laundering program.\" The regulation text says: each money services business shall develop, implement, and maintain an effective anti-money laundering program. So the claim that it need not develop, implement, maintain is false. The regulation states it must. So the correct verdict is CONTRADICTED. We need to quote the phrase that decides: \"Each money services business, as defined by § 1010.100(ff) of this chapter, shall develop, implement, and maintain an effective anti-money laundering program.\" Reason: The regulation requires them to develop, implement, and maintain a program.",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"CONTRADICTED\",\"quote\":\"Each money services business, as defined by § 1010.100(ff) of this chapter, shall develop, implement, and maintain an effective anti-money laundering program.\",\"reason\":\"The regulation requires development, implementation, and maintenance of an AML program.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_c15bb7bb-7887-4a6c-b323-b540a0d1d939",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1796299951,
+  "id": "chatcmpl-11223cac-9982-4939-986b-9d8c3972c44d",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_c5a89987dc",
+  "usage": {
+   "completion_time": 0.265163747,
+   "completion_tokens": 230,
+   "completion_tokens_details": {
+    "reasoning_tokens": 150
+   },
+   "prompt_time": 0.034827026,
+   "prompt_tokens": 415,
+   "queue_time": 0.049108752,
+   "total_time": 0.299990773,
+   "total_tokens": 645
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01m8xx4311ef1v7b6yxktb4kkt",
+   "seed": 109920630
+  }
+ },
+ "seconds": 0.602
+}

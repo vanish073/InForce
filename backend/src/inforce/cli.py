@@ -351,7 +351,7 @@ def _cmd_eval_check(args: argparse.Namespace) -> int:
 
 def _cmd_eval_run(args: argparse.Namespace) -> int:
     from inforce.eval import assemble, gold, report, run, systems
-    from inforce.eval.agent_system import AgentSystem, summarise_runs
+    from inforce.eval.agent_system import AgentSystem, QuotaPause, summarise_runs
     from inforce.eval.labels import Labels
     from inforce.graph.build import read_inputs
     from inforce.llm import gateway as llm_gateway
@@ -402,9 +402,18 @@ def _cmd_eval_run(args: argparse.Namespace) -> int:
             sandbox = None
             if any(t.type == "injection_canary" for t in tasks):
                 sandbox = assemble.canary_sandbox(data_dir, embedder, inputs)
-            agent = AgentSystem(gateway, context, sandbox=sandbox)
+            agent = AgentSystem(gateway, context, sandbox=sandbox, verify=args.verify,
+                                stop_on_quota=args.stop_on_quota)  # fmt: skip
             chosen.append(agent)
-    result = run.run(tasks, chosen, labels, edges=edges)
+    try:
+        result = run.run(tasks, chosen, labels, edges=edges)
+    except QuotaPause as pause:
+        print(
+            f"paused: the provider's quota ran out ({pause}). Every call made so far is "
+            "recorded: run the same command again later to continue.",
+            file=sys.stderr,
+        )
+        return 3
     if agent is not None:
         result["systems"]["A"]["agent"] = summarise_runs(agent.runs)
         result["systems"]["A"]["runs"] = agent.runs
@@ -661,6 +670,13 @@ def build_parser() -> argparse.ArgumentParser:
         help="replay recordings only (default), record new ones, or call without recording",
     )  # fmt: skip
     eval_run.add_argument("--cassette-dir", default="eval/cassettes")
+    eval_run.add_argument(
+        "--verify",
+        action="store_true",
+        help="the agent's answers go through the verifier (DESIGN §13)",
+    )
+    eval_run.add_argument("--stop-on-quota", action="store_true", help="pause the batch when the "
+                          "provider's quota runs out, instead of scoring a hand-off")  # fmt: skip
     eval_run.add_argument("--reports", default="eval/reports")
     eval_run.add_argument("--baselines", help="also write eval/baselines/<system>.json here")
     eval_run.add_argument("--readme", help="also update the scoreboard in this README")

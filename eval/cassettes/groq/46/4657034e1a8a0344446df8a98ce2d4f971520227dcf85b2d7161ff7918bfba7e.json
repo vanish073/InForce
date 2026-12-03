@@ -1,0 +1,105 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: Are several cash transactions by the same person on one day treated as one for currency transaction reporting? They are not treated as a single transaction when the institution knows they are by or for the same person.\n\nRegulation text:\n[ecfr:31/1010.313#b]\nMultiple transactions. In the case of financial institutions other than casinos, for purposes of the transactions in currency reporting requirements in this chapter, multiple currency transactions shall be treated as a single transaction if the financial institution has knowledge that they are by or on behalf of any person and result in either cash in or cash out totaling more than $10,000 during any one business day (or in the case of the U.S. Postal Service, any one day). Deposits made at night or over a weekend or holiday shall be treated as if received on the next business day following the deposit.",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We need to check claim: \"Are several cash transactions by the same person on one day treated as one for currency transaction reporting? They are not treated as a single transaction when the institution knows they are by or for the same person.\"\n\nReg text says: \"Multiple transactions. In the case of financial institutions other than casinos, for purposes of the transactions in currency reporting requirements in this chapter, multiple currency transactions shall be treated as a single transaction if the financial institution has knowledge that they are by or on behalf of any person and result in either cash in or cash out totaling more than $10,000 during any one business day (or in the case of the U.S. Postal Service, any one day).\" So if institution has knowledge that they are by or for same person and total >$10k, treat as single transaction. Claim says they are not treated as a single transaction when institution knows they are by or for same person. That contradicts. So verdict CONTRADICTED. Provide quote. Short reason.",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"CONTRADICTED\",\"quote\":\"multiple currency transactions shall be treated as a single transaction if the financial institution has knowledge that they are by or on behalf of any person\",\"reason\":\"The regulation states the opposite of the claim.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_29fd2ea9-22af-4a62-9da3-4195e7a4918e",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1796299891,
+  "id": "chatcmpl-17734e99-b163-431b-aaf4-1e85ec60d480",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_8d13edce1d",
+  "usage": {
+   "completion_time": 0.29978251,
+   "completion_tokens": 274,
+   "completion_tokens_details": {
+    "reasoning_tokens": 206
+   },
+   "prompt_time": 0.013644009,
+   "prompt_tokens": 478,
+   "prompt_tokens_details": {
+    "cached_tokens": 256
+   },
+   "queue_time": 0.284831092,
+   "total_time": 0.313426519,
+   "total_tokens": 752
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01m8xx28fve13bdwsnx02ysf5e",
+   "seed": 523463164
+  }
+ },
+ "seconds": 0.884
+}

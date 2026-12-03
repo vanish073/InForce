@@ -1,0 +1,105 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: Above what daily amount does a currency exchanger count as a dealer in foreign exchange? More than $1,000 for any other person on any day.\n\nRegulation text:\n[ecfr:31/1010.100#text-1]\nWhen used in this chapter and in forms prescribed under this chapter, where not otherwise distinctly expressed or manifestly incompatible with the intent thereof, terms shall have the meanings ascribed in this subpart. Terms applicable to a particular type of financial institution or specific part or subpart of this chapter are located in that part or subpart. Terms may have different meanings in different parts or subparts.",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "The user wants to evaluate claim: \"Above what daily amount does a currency exchanger count as a dealer in foreign exchange? More than $1,000 for any other person on any day.\" We need to check the regulation text given. The regulation text is only one snippet: it's a general definition of terms. It doesn't mention the amount threshold. There's no mention of $1,000 or dealer in foreign exchange. So it's not supported. No partial because no mention. It's unsupported. So we must call verdict with label \"UNSUPPORTED\", quote empty string, reason: \"Regulation text does not mention $1,000 threshold or dealer classification.\"",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"UNSUPPORTED\",\"quote\":\"\",\"reason\":\"Regulation text does not mention the $1,000 threshold or dealer classification.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_f03781e8-cd45-4070-a6a3-f6ac7a1ea358",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1796300313,
+  "id": "chatcmpl-5f94b53f-ae31-4b55-87fd-dca744f45175",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_aef561cf8e",
+  "usage": {
+   "completion_time": 0.20459941,
+   "completion_tokens": 176,
+   "completion_tokens_details": {
+    "reasoning_tokens": 131
+   },
+   "prompt_time": 0.013452694,
+   "prompt_tokens": 432,
+   "prompt_tokens_details": {
+    "cached_tokens": 256
+   },
+   "queue_time": 0.368668704,
+   "total_time": 0.218052104,
+   "total_tokens": 608
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01m8xxf4p0ekmshdv02syq514h",
+   "seed": 1651202290
+  }
+ },
+ "seconds": 0.828
+}

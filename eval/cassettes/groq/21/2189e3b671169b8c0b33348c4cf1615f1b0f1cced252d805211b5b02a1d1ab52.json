@@ -1,0 +1,105 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: By when must a company that became a reporting company before March 26, 2025 file its initial beneficial ownership report? No later than April 25, 2026.\n\nRegulation text:\n[ecfr:31/1010.380#a/1/ii]\nAny entity that became a reporting company before March 26, 2025 shall file a report no later than April 25, 2025.",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We need to check claim against regulation text. Claim: \"By when must a company that became a reporting company before March 26, 2025 file its initial beneficial ownership report? No later than April 25, 2026.\"\n\nText says: \"Any entity that became a reporting company before March 26, 2025 shall file a report no later than April 25, 2025.\"\n\nSo claim says file by April 25, 2026, but text says April 25, 2025. So text contradicts claim. We need to use verdict tool with label CONTRADICTED, quote the phrase that decides: \"no later than April 25, 2025\". Reason: \"The regulation states an earlier deadline.\"",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"CONTRADICTED\",\"quote\":\"no later than April 25, 2025\",\"reason\":\"The regulation specifies an earlier deadline.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_b77c069f-c666-4641-b290-5319ec00371f",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1796299782,
+  "id": "chatcmpl-12116bdb-fa1e-4ca9-81c5-64fa8f2cefc9",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_bb6a356524",
+  "usage": {
+   "completion_time": 0.315243502,
+   "completion_tokens": 204,
+   "completion_tokens_details": {
+    "reasoning_tokens": 154
+   },
+   "prompt_time": 0.009902838,
+   "prompt_tokens": 391,
+   "prompt_tokens_details": {
+    "cached_tokens": 256
+   },
+   "queue_time": 0.368180681,
+   "total_time": 0.32514634,
+   "total_tokens": 595
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01m8xwyxmwee8bbrcz8mhx78n0",
+   "seed": 1997966916
+  }
+ },
+ "seconds": 0.888
+}

@@ -1,0 +1,105 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: May a U.S. bank maintain a correspondent account for Huione Group? No; it shall open or maintain such an account.\n\nRegulation text:\n[ecfr:31/1010.664#b/1]\nProhibition on opening or maintaining correspondent accounts for Huione Group. A covered financial institution shall not open or maintain in the United States a correspondent account for, or on behalf of, Huione Group.",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We need to check the claim: \"May a U.S. bank maintain a correspondent account for Huione Group? No; it shall open or maintain such an account.\" The regulation states: \"A covered financial institution shall not open or maintain in the United States a correspondent account for, or on behalf of, Huione Group.\" So the claim says no; it shall open or maintain such an account. Wait the claim says: \"May a U.S. bank maintain a correspondent account for Huione Group? No; it shall open or maintain such an account.\" That wording seems contradictory: first \"No; it shall open or maintain such an account.\" Means \"No, it may not; it shall open or maintain?\" Actually reading: \"May a U.S. bank maintain a correspondent account for Huione Group? No; it shall open or maintain such an account.\" The claim is contradictory: The second clause \"it shall open or maintain such an account\" seems to say it must open or maintain. That conflicts with first \"No\". Possibly the claim is saying: \"May a U.S. bank maintain a correspondent account for Huione Group? No; it shall not open or maintain such an account.\" But text says \"shall not open or maintain\". So we need to see if regulation supports claim. The claim states \"No; it shall open or maintain such an account.\" That is wrong. The regulation says \"shall not open or maintain\". So the claim is partially unsupported? Actually the claim statement is contradictory: first part says \"No\" meaning cannot, which aligns with regulation. The second part says \"it shall open or maintain\" which conflicts. So overall claim is contradictory. The regulation does not support that it shall open or maintain. So it is contradicted. We need to provide label, quote from text. Provide quote: \"shall not open or maintain\". Reason: the regulation states prohibition.",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"CONTRADICTED\",\"quote\":\"shall not open or maintain\",\"reason\":\"The regulation prohibits opening or maintaining a correspondent account.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_5b0375ec-060a-46dd-b974-1f460f329a4c",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1796300201,
+  "id": "chatcmpl-e285df6e-dd4d-412a-bc78-6a2478290d7e",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_5979a0e1b7",
+  "usage": {
+   "completion_time": 0.48408575,
+   "completion_tokens": 434,
+   "completion_tokens_details": {
+    "reasoning_tokens": 386
+   },
+   "prompt_time": 0.014067876,
+   "prompt_tokens": 390,
+   "prompt_tokens_details": {
+    "cached_tokens": 256
+   },
+   "queue_time": 0.36803636,
+   "total_time": 0.498153626,
+   "total_tokens": 824
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01m8xxbpyxedzth3j8qf9j2fmg",
+   "seed": 1690333667
+  }
+ },
+ "seconds": 1.076
+}

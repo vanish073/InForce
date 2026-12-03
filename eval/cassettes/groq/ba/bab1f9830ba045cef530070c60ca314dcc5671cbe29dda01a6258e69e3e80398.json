@@ -1,0 +1,105 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: What dollar amount triggers a casino's duty to report a suspicious transaction? Transactions involving or aggregating at least $10,000.\n\nRegulation text:\n[ecfr:31/1021.320#a/2]\nA transaction requires reporting under the terms of this section if it is conducted or attempted by, at, or through a casino, and involves or aggregates at least $5,000 in funds or other assets, and the casino knows, suspects, or has reason to suspect that the transaction (or a pattern of transactions of which the transaction is a part):",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We need to evaluate the claim: \"What dollar amount triggers a casino's duty to report a suspicious transaction? Transactions involving or aggregating at least $10,000.\" The regulation text says at least $5,000. So the claim says 10,000 but text says 5,000. So the claim is incorrect. That means the regulation text contradicts the claim. We should output CONTRADICTED, quote: \"involves or aggregates at least $5,000\". Reason: The text sets the threshold at $5,000, not $10,000.\n\nWe need to call the verdict tool with label CONTRADICTED.",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"CONTRADICTED\",\"quote\":\"involves or aggregates at least $5,000\",\"reason\":\"The regulation sets the threshold at $5,000, not $10,000.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_f6af2f93-a4df-44f8-a165-b1c50e5a6008",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1796299903,
+  "id": "chatcmpl-48ab7580-aea8-4e6c-abb0-252cae516024",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_ef00694abe",
+  "usage": {
+   "completion_time": 0.207473244,
+   "completion_tokens": 195,
+   "completion_tokens_details": {
+    "reasoning_tokens": 134
+   },
+   "prompt_time": 0.646986779,
+   "prompt_tokens": 419,
+   "prompt_tokens_details": {
+    "cached_tokens": 256
+   },
+   "queue_time": 0.28687165,
+   "total_time": 0.854460023,
+   "total_tokens": 614
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01m8xx2km4eg8b6m7rphgt47vg",
+   "seed": 252459357
+  }
+ },
+ "seconds": 1.318
+}

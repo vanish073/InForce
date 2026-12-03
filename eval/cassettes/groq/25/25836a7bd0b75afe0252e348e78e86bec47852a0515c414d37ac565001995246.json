@@ -1,0 +1,102 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: May FinCEN disclose beneficial ownership information to federal agencies, and for what purposes? For national security, intelligence, or law enforcement activity.\n\nRegulation text:\n[ecfr:31/1010.955#b/1]\nDisclosure to Federal agencies for use in furtherance of national security, intelligence, or law enforcement activity. Upon receipt of a request from a Federal agency engaged in national security, intelligence, or law enforcement activity for information reported pursuant to § 1010.380 to be used in furtherance of such activity, FinCEN may disclose such information to such agency. For purposes of this paragraph (b)(1)—",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We need to check claim: \"May FinCEN disclose beneficial ownership information to federal agencies, and for what purposes? For national security, intelligence, or law enforcement activity.\" The claim: \"May FinCEN disclose beneficial ownership information to federal agencies, and for what purposes? For national security, intelligence, or law enforcement activity.\"\n\nThe regulation text states: \"Disclosure to Federal agencies for use in furtherance of national security, intelligence, or law enforcement activity. Upon receipt of a request from a Federal agency engaged in national security, intelligence, or law enforcement activity for information reported pursuant to § 1010.380 to be used in furtherance of such activity, FinCEN may disclose such information to such agency. For purposes of this paragraph (b)(1)—\"\n\nThus the regulation supports claim that FinCEN may disclose to federal agencies for national security, intelligence, or law enforcement activity. Claim states \"May FinCEN disclose beneficial ownership information to federal agencies, and for what purposes? For national security, intelligence, or law enforcement activity.\" The regulation says FinCEN may disclose information to such agencies for that purpose. So claim is supported. We need to produce verdict SUPPORTED, quote the phrase. Must copy word for word phrase that decides it. Probably \"Disclosure to Federal agencies for use in furtherance of national security, intelligence, or law enforcement activity. Upon receipt of a request from a Federal agency engaged in national security, intelligence, or law enforcement activity for information reported pursuant to § 1010.380 to be used in furtherance of such activity, FinCEN may disclose such information to such agency.\" We'll quote exactly as in text. Provide reason: \"Regulation explicitly allows disclosure for those purposes.\"",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"SUPPORTED\",\"quote\":\"Disclosure to Federal agencies for use in furtherance of national security, intelligence, or law enforcement activity. Upon receipt of a request from a Federal agency engaged in national security, intelligence, or law enforcement activity for information reported pursuant to § 1010.380 to be used in furtherance of such activity, FinCEN may disclose such information to such agency.\",\"reason\":\"Regulation explicitly permits FinCEN to disclose information to federal agencies for national security, intelligence, or law enforcement activity.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_60008fe2-bf85-493c-a225-67188eb53dbc",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1796299354,
+  "id": "chatcmpl-2e0cd2c7-169b-4c44-8bee-dde1a26a8774",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_e23fc997ca",
+  "usage": {
+   "completion_time": 0.517009906,
+   "completion_tokens": 474,
+   "completion_tokens_details": {
+    "reasoning_tokens": 350
+   },
+   "prompt_time": 0.030404902,
+   "prompt_tokens": 434,
+   "queue_time": 0.157732262,
+   "total_time": 0.547414808,
+   "total_tokens": 908
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01m8xwhve6e3tsykgnrmsa9f12",
+   "seed": 1439765825
+  }
+ },
+ "seconds": 0.937
+}

@@ -1,0 +1,105 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: If a trust owns a quarter of a legal entity customer, who is the beneficial owner under the ownership prong? The trustee.\n\nRegulation text:\n[ecfr:31/1010.230#]\n§ 1010.230 Beneficial ownership requirements for legal entity customers.",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We need to determine claim: \"If a trust owns a quarter of a legal entity customer, who is the beneficial owner under the ownership prong? The trustee.\" So we must check regulation text. The user provided only the heading: § 1010.230 Beneficial ownership requirements for legal entity customers. We don't have the content. We must rely only on the text given. The text is incomplete. According to instructions: \"Use only that text, never what you know about the law.\" Since the text provided doesn't include any detail, we cannot support or contradict. It's UNSUPPORTED. But we need to output quote: empty, reason: short sentence. Then call verdict function.\n\nThus: label UNSUPPORTED, quote \"\", reason: \"The text provided does not contain information about beneficial owners for trusts.\"",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"UNSUPPORTED\",\"quote\":\"\",\"reason\":\"The text provided does not contain information about beneficial owners for trusts.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_7eae9b21-f29e-4d49-81a2-be0b8891c291",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1796300258,
+  "id": "chatcmpl-c9fd4a14-7ae6-4b27-b5d5-1b16e8fcb1eb",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_d23c14756c",
+  "usage": {
+   "completion_time": 0.330000272,
+   "completion_tokens": 207,
+   "completion_tokens_details": {
+    "reasoning_tokens": 165
+   },
+   "prompt_time": 0.007057651,
+   "prompt_tokens": 362,
+   "prompt_tokens_details": {
+    "cached_tokens": 256
+   },
+   "queue_time": 0.368406344,
+   "total_time": 0.337057923,
+   "total_tokens": 569
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01m8xxdef8erhbaa7dpbcyt0bt",
+   "seed": 2023035001
+  }
+ },
+ "seconds": 0.873
+}

@@ -1,0 +1,105 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: Which regulated public utilities are exempt from beneficial ownership reporting? Utilities as defined in 26 U.S.C. 7701(a)(33)(A) or (D).\n\nRegulation text:\n[ecfr:31/1010.380#c/2/xvi]\nPublic utility. Any entity that is a regulated public utility as defined in 26 U.S.C. 7701(a)(33)(A) or (D) that provides telecommunications services, electrical power, natural gas, or water and sewer services within the United States.",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We need to determine claim: Which regulated public utilities are exempt from beneficial ownership reporting? The claim says: \"Utilities as defined in 26 U.S.C. 7701(a)(33)(A) or (D)\". The regulation text defines Public utility: \"Any entity that is a regulated public utility as defined in 26 U.S.C. 7701(a)(33)(A) or (D) that provides telecommunications services, electrical power, natural gas, or water and sewer services within the United States.\" It does not mention exemption. So the claim is about exempt from beneficial ownership reporting. The regulation text does not mention reporting or exemption. So the claim is not supported, not contradicted, not partially supported. So UNSUPPORTED. Provide empty quote.",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"UNSUPPORTED\",\"quote\":\"\",\"reason\":\"The regulation text does not mention beneficial ownership reporting or exemptions.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_e12486c8-aa03-469b-908a-e4e6feab6626",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1796299358,
+  "id": "chatcmpl-d2f56df5-745e-4d79-b005-6c1aa332fd73",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_aef561cf8e",
+  "usage": {
+   "completion_time": 0.20499003,
+   "completion_tokens": 198,
+   "completion_tokens_details": {
+    "reasoning_tokens": 157
+   },
+   "prompt_time": 0.015749119,
+   "prompt_tokens": 414,
+   "prompt_tokens_details": {
+    "cached_tokens": 256
+   },
+   "queue_time": 0.366605787,
+   "total_time": 0.220739149,
+   "total_tokens": 612
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01m8xwhzvbennbe0jy26d05ef2",
+   "seed": 1188958103
+  }
+ },
+ "seconds": 1.174
+}

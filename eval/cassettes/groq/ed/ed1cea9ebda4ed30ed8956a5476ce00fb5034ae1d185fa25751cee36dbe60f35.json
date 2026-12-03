@@ -1,0 +1,105 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: By when must a company that became a reporting company before March 26, 2025 file its initial report? No later than April 25, 2025.\n\nRegulation text:\n[ecfr:31/1010.380#a/1/i]\nAny entity that becomes a reporting company on or after March 26, 2025 shall file a report within 30 calendar days of the earlier of the date on which it receives actual notice that it has been registered to do business or the date on which a secretary of state or similar office first provides public notice, such as through a publicly accessible registry, that the reporting company has been registered to do business.",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We need to check claim: \"By when must a company that became a reporting company before March 26, 2025 file its initial report? No later than April 25, 2025.\"\n\nGiven regulation text: refers to entities that become a reporting company on or after March 26, 2025. For them, must file within 30 calendar days of earlier of notice or public notice. That is not referencing earlier date. It also does not mention April 25, 2025. The claim says: a company that became a reporting company before March 26, 2025 must file its initial report by April 25, 2025. The regulation text does not mention this scenario. So we have no support; claim is about before March 26, 2025, which is not covered. So verdict is UNSUPPORTED. Need to return with empty quote. Provide reason.",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"UNSUPPORTED\",\"quote\":\"\",\"reason\":\"The regulation text does not cover companies becoming reporting companies before March 26, 2025.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_e5ea8931-df75-4ca3-b185-b77cf64c6fc8",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1796300072,
+  "id": "chatcmpl-afbcbfce-9ef5-46b9-a86c-1d7becc6d10c",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_80501ff3a1",
+  "usage": {
+   "completion_time": 0.353867503,
+   "completion_tokens": 233,
+   "completion_tokens_details": {
+    "reasoning_tokens": 185
+   },
+   "prompt_time": 0.033161868,
+   "prompt_tokens": 440,
+   "prompt_tokens_details": {
+    "cached_tokens": 256
+   },
+   "queue_time": 0.051131079,
+   "total_time": 0.387029371,
+   "total_tokens": 673
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01m8xx7s7je96abwbnjm8vq1c3",
+   "seed": 1636578231
+  }
+ },
+ "seconds": 0.65
+}

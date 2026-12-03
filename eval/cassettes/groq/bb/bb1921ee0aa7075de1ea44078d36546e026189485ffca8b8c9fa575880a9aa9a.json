@@ -1,0 +1,105 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: Does each branch of a money services business have to register separately with FinCEN? A branch office is required to file its own registration form.\n\nRegulation text:\n[ecfr:31/1022.380#b/1/ii]\nA branch office of a money services business is not required to file its own registration form. A money services business must, however, report information about its branch locations or offices as provided by the instructions to the registration form.",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We need to check claim: \"Does each branch of a money services business have to register separately with FinCEN? A branch office is required to file its own registration form.\" The regulation says: \"A branch office of a money services business is not required to file its own registration form. A money services business must, however, report information about its branch locations or offices as provided by the instructions to the registration form.\" So the claim says each branch has to register separately: false. The text says the opposite. So it's contradicted. We need to produce label CONTRADICTED, quote the phrase that says it's not required. Reason: short sentence.\n\nWe must call verdict tool.",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"CONTRADICTED\",\"quote\":\"A branch office of a money services business is not required to file its own registration form.\",\"reason\":\"The regulation states branches do not file separate forms.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_36cfdc3d-2730-45a3-b502-d5e5c6008372",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1796299955,
+  "id": "chatcmpl-50fe3741-40cb-4f49-bd25-400f589cb67c",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_5979a0e1b7",
+  "usage": {
+   "completion_time": 0.228677503,
+   "completion_tokens": 200,
+   "completion_tokens_details": {
+    "reasoning_tokens": 140
+   },
+   "prompt_time": 0.009241007,
+   "prompt_tokens": 399,
+   "prompt_tokens_details": {
+    "cached_tokens": 256
+   },
+   "queue_time": 0.367075641,
+   "total_time": 0.23791851,
+   "total_tokens": 599
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01m8xx46tmeph9fgwa1m39xz5n",
+   "seed": 387553189
+  }
+ },
+ "seconds": 0.799
+}

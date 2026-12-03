@@ -1,0 +1,102 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: In late 2025, must a reporting company report its United States beneficial owners? Reporting companies are exempt from reporting United States persons who are beneficial owners.\n\nRegulation text:\n[ecfr:31/1010.380#d/4/i]\nReporting companies are exempt from the requirement in 31 U.S.C. 5336 and this section to report the beneficial ownership information of any United States persons who are beneficial owners.",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We need to evaluate claim: \"In late 2025, must a reporting company report its United States beneficial owners? Reporting companies are exempt from reporting United States persons who are beneficial owners.\" The claim says: must a reporting company report its United States beneficial owners? And then states that reporting companies are exempt. Actually the claim is contradictory? The user statement: \"Claim: In late 2025, must a reporting company report its United States beneficial owners? Reporting companies are exempt from reporting United States persons who are beneficial owners.\" The question: \"In late 2025, must a reporting company report its United States beneficial owners?\" The claim states: \"Reporting companies are exempt from reporting United States persons who are beneficial owners.\" So the claim is that the reporting companies are exempt. We need to determine if the regulation text supports this claim.\n\nRegulation text: \"Reporting companies are exempt from the requirement in 31 U.S.C. 5336 and this section to report the beneficial ownership information of any United States persons who are beneficial owners.\"\n\nThus the regulation text says the same: reporting companies are exempt from reporting U.S. persons who are beneficial owners. So the claim is supported by the text.\n\nThus we answer with SUPPORTED, quote, reason.\n\nWe must copy the phrase exactly: \"Reporting companies are exempt from the requirement in 31 U.S.C. 5336 and this section to report the beneficial ownership information of any United States persons who are beneficial owners.\" That's the exact phrase. Reason: \"The regulation explicitly states the exemption.\"\n\nWe must call the verdict tool.",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"SUPPORTED\",\"quote\":\"Reporting companies are exempt from the requirement in 31 U.S.C. 5336 and this section to report the beneficial ownership information of any United States persons who are beneficial owners.\",\"reason\":\"The regulation explicitly states the exemption.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_2abdadaa-893e-4878-a869-ecf736c2082c",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1796299409,
+  "id": "chatcmpl-f009d72d-6b59-4ea4-9db9-560b9882579f",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_d3e146e1a5",
+  "usage": {
+   "completion_time": 0.417951711,
+   "completion_tokens": 391,
+   "completion_tokens_details": {
+    "reasoning_tokens": 320
+   },
+   "prompt_time": 0.099787149,
+   "prompt_tokens": 392,
+   "queue_time": 0.288619517,
+   "total_time": 0.51773886,
+   "total_tokens": 783
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01m8xwkhkmekyt7sje6h6405wp",
+   "seed": 679918137
+  }
+ },
+ "seconds": 1.32
+}

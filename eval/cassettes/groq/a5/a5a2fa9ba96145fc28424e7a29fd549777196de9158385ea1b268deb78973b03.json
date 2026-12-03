@@ -1,0 +1,105 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: In late 2025, must a reporting company report its United States beneficial owners? Reporting companies are not exempt from reporting United States persons who are beneficial owners.\n\nRegulation text:\n[ecfr:31/1010.380#d/4/i]\nReporting companies are exempt from the requirement in 31 U.S.C. 5336 and this section to report the beneficial ownership information of any United States persons who are beneficial owners.",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We need to check claim: \"In late 2025, must a reporting company report its United States beneficial owners? Reporting companies are not exempt from reporting United States persons who are beneficial owners.\" The regulation text says: \"Reporting companies are exempt from the requirement in 31 U.S.C. 5336 and this section to report the beneficial ownership information of any United States persons who are beneficial owners.\" That means reporting companies are exempt; they do NOT have to report US persons. So claim states the opposite: They must report, and not exempt. That's contradicted by text. So verdict CONTRADICTED. We must quote the phrase that decides it: \"Reporting companies are exempt from the requirement ... to report the beneficial ownership information of any United States persons who are beneficial owners.\" Provide reason.",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"CONTRADICTED\",\"quote\":\"Reporting companies are exempt from the requirement in 31 U.S.C. 5336 and this section to report the beneficial ownership information of any United States persons who are beneficial owners.\",\"reason\":\"The text states they are exempt, contrary to the claim.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_17d91c76-a4a7-4add-a756-80e8ce226856",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1796299831,
+  "id": "chatcmpl-62fee837-1566-4548-936f-b93d34eb9a01",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_bb6a356524",
+  "usage": {
+   "completion_time": 0.269895935,
+   "completion_tokens": 242,
+   "completion_tokens_details": {
+    "reasoning_tokens": 162
+   },
+   "prompt_time": 0.008891192,
+   "prompt_tokens": 393,
+   "prompt_tokens_details": {
+    "cached_tokens": 256
+   },
+   "queue_time": 0.367865923,
+   "total_time": 0.278787127,
+   "total_tokens": 635
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01m8xx0dwyen2vdbdz03gbagcd",
+   "seed": 872193560
+  }
+ },
+ "seconds": 0.892
+}

@@ -1,0 +1,105 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: Who must update the information behind a FinCEN identifier when it changes? Only an individual who is a United States person.\n\nRegulation text:\n[ecfr:31/1010.380#b/4/iii/A]\nAny individual that has obtained a FinCEN identifier and is not a United States person shall update or correct any information previously submitted to FinCEN in an application for such FinCEN identifier.",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We need to assess the claim: \"Who must update the information behind a FinCEN identifier when it changes? Only an individual who is a United States person.\"\n\nRegulation text: \"Any individual that has obtained a FinCEN identifier and is not a United States person shall update or correct any information previously submitted to FinCEN in an application for such FinCEN identifier.\"\n\nThus the text says that individuals who are not U.S. persons must update information. It does not mention U.S. persons. The claim says only U.S. persons must update. That is opposite: the regulation says non-U.S. persons must update, not U.S. persons. So the claim is contradicted by the regulation. So verdict: CONTRADICTED. Must provide quote: the phrase that decides it: \"Any individual that has obtained a FinCEN identifier and is not a United States person shall update or correct any information previously submitted to FinCEN in an application for such FinCEN identifier.\" Reason: The regulation requires updates by non-U.S. persons, contradicting the claim that only U.S. persons must do it.",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"CONTRADICTED\",\"quote\":\"Any individual that has obtained a FinCEN identifier and is not a United States person shall update or correct any information previously submitted to FinCEN in an application for such FinCEN identifier.\",\"reason\":\"The regulation requires updates by non‑U.S. persons, which opposes the claim that only U.S. persons must update.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_fccf673e-6f43-4304-975d-00ba87bb0e42",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1796300015,
+  "id": "chatcmpl-1bc9c817-98d2-4aa4-ac1e-0eba095a2e8a",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_ce54c53bd5",
+  "usage": {
+   "completion_time": 0.363442528,
+   "completion_tokens": 328,
+   "completion_tokens_details": {
+    "reasoning_tokens": 231
+   },
+   "prompt_time": 0.007469753,
+   "prompt_tokens": 391,
+   "prompt_tokens_details": {
+    "cached_tokens": 256
+   },
+   "queue_time": 0.367466345,
+   "total_time": 0.370912281,
+   "total_tokens": 719
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01m8xx61d7ea68270xn11ahaeq",
+   "seed": 636914410
+  }
+ },
+ "seconds": 0.956
+}

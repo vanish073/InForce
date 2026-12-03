@@ -1,0 +1,102 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: If a trust owns a quarter of a legal entity customer, who is the beneficial owner under the ownership prong? The trustee.\n\nRegulation text:\n[ecfr:31/1010.230#d/3]\nIf a trust owns directly or indirectly, through any contract, arrangement, understanding, relationship or otherwise, 25 percent or more of the equity interests of a legal entity customer, the beneficial owner for purposes of paragraph (d)(1) of this section shall mean the trustee. If an entity listed in paragraph (e)(2) of this section owns directly or indirectly, through any contract, arrangement, understanding, relationship or otherwise, 25 percent or more of the equity interests of a legal entity customer, no individual need be identified for purposes of paragraph (d)(1) of this section with respect to that entity's interests.",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We need to evaluate claim: \"If a trust owns a quarter of a legal entity customer, who is the beneficial owner under the ownership prong? The trustee.\"\n\nRegulation text says: \"If a trust owns directly or indirectly ... 25 percent or more of the equity interests ... the beneficial owner ... shall mean the trustee.\" So the claim matches. The phrase: \"the beneficial owner ... shall mean the trustee.\" So supported. We'll copy that phrase. Reason: text directly states trustee. We'll produce JSON.",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"SUPPORTED\",\"quote\":\"the beneficial owner ... shall mean the trustee\",\"reason\":\"The regulation explicitly names the trustee as the beneficial owner when a trust holds 25% or more.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_a273b1ae-6dd5-4bda-9354-f91325ef8b39",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1796299473,
+  "id": "chatcmpl-3aca8235-719d-4acc-aeb5-a07396fdaa9f",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_228717f27c",
+  "usage": {
+   "completion_time": 0.169017307,
+   "completion_tokens": 161,
+   "completion_tokens_details": {
+    "reasoning_tokens": 104
+   },
+   "prompt_time": 0.109748754,
+   "prompt_tokens": 476,
+   "queue_time": 0.35583626,
+   "total_time": 0.278766061,
+   "total_tokens": 637
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01m8xwnfnze418a25xhraac9r9",
+   "seed": 1958049365
+  }
+ },
+ "seconds": 0.91
+}

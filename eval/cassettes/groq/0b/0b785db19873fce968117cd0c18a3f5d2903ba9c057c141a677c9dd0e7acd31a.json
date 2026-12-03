@@ -1,0 +1,105 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: Under the customer due diligence rule, what ownership share makes someone a beneficial owner? 25 percent or more.\n\nRegulation text:\n[ecfr:31/1010.230#]\n§ 1010.230 Beneficial ownership requirements for legal entity customers.",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We have a claim: \"Under the customer due diligence rule, what ownership share makes someone a beneficial owner? 25 percent or more.\" The regulation text is provided: [ecfr:31/1010.230#] § 1010.230 Beneficial ownership requirements for legal entity customers. We need to check the text to see if it states that 25 percent or more ownership share qualifies as beneficial owner. The user didn't provide the actual text. We must answer using the regulation text given, but it's not provided beyond the title. We need to request the text? According to guidelines, we only use the provided text. We have no text, so we cannot support or contradict. According to rules, if we cannot find the statement, the verdict is UNSUPPORTED and quote empty. But we might need to use the tool. So call the verdict tool with label UNSUPPORTED, quote empty, reason \"text not provided\".",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"UNSUPPORTED\",\"quote\":\"\",\"reason\":\"No text provided to verify ownership threshold.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_4554ae7a-93be-4552-bf4c-b313accf8561",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1796300137,
+  "id": "chatcmpl-5c7da5fa-80ce-4da5-98f1-ed04afe0b10b",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_e99e93f2ac",
+  "usage": {
+   "completion_time": 0.240161855,
+   "completion_tokens": 228,
+   "completion_tokens_details": {
+    "reasoning_tokens": 191
+   },
+   "prompt_time": 0.009719655,
+   "prompt_tokens": 358,
+   "prompt_tokens_details": {
+    "cached_tokens": 256
+   },
+   "queue_time": 0.052026155,
+   "total_time": 0.24988151,
+   "total_tokens": 586
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01m8xx9rjmeq2bzdnfxjh12zww",
+   "seed": 1112027956
+  }
+ },
+ "seconds": 0.504
+}

@@ -1,0 +1,105 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: How long must a financial institution keep a copy of a currency transaction report it filed? Five years from the date of the report.\n\nRegulation text:\n[ecfr:31/1010.306#a/2]\nA copy of each report filed pursuant to §§ 1010.311, 1010.313, 1020.315, 1021.311 and 1021.313, shall be retained by the financial institution for a period of five years from the date of the report.",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We need to check claim: \"How long must a financial institution keep a copy of a currency transaction report it filed? Five years from the date of the report.\" The regulation says: \"A copy of each report filed pursuant to ... shall be retained by the financial institution for a period of five years from the date of the report.\" That's exactly same claim. So SUPPORTED. Must quote phrase: \"for a period of five years from the date of the report.\" Provide reason. Then call verdict function.",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"SUPPORTED\",\"quote\":\"for a period of five years from the date of the report.\",\"reason\":\"The regulation explicitly states this duration.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_6981d598-9a42-4f92-bb0b-7821030f2ca4",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1796299477,
+  "id": "chatcmpl-24294f45-88ff-4609-a913-6b8946175bda",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_8b41efc9a3",
+  "usage": {
+   "completion_time": 0.154066234,
+   "completion_tokens": 151,
+   "completion_tokens_details": {
+    "reasoning_tokens": 103
+   },
+   "prompt_time": 0.009693262,
+   "prompt_tokens": 408,
+   "prompt_tokens_details": {
+    "cached_tokens": 256
+   },
+   "queue_time": 0.368699903,
+   "total_time": 0.163759496,
+   "total_tokens": 559
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01m8xwnm1qevqa6fcb4t491byn",
+   "seed": 1073192647
+  }
+ },
+ "seconds": 0.857
+}

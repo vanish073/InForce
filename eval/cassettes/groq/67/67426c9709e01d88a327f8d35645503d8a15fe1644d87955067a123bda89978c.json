@@ -1,0 +1,102 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: For the correspondent and private banking account rules, which banks are covered financial institutions? Commercial casino are listed.\n\nRegulation text:\n[ecfr:31/1010.605#e/1/ii]\nA commercial bank;",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We have claim: \"For the correspondent and private banking account rules, which banks are covered financial institutions? Commercial casino are listed.\"\n\nInterpretation: The claim states that \"Commercial casino are listed\" presumably meaning that commercial casinos are covered financial institutions under the correspondent and private banking account rules. The regulation text given: \"[ecfr:31/1010.605#e/1/ii] A commercial bank;\". So the text states only \"A commercial bank;\". It doesn't mention casinos. So the claim is about commercial casino being listed. The text doesn't say that. So the claim is unsupported: the text does not state that commercial casinos are covered. Also the text only includes \"A commercial bank;\" which is incomplete but says that a commercial bank is a covered financial institution. So the claim about commercial casinos is not supported. The correct verdict: UNSUPPORTED.\n\nWe need to provide the function call with label: UNSUPPORTED, quote: \"\", reason: \"The text does not mention commercial casinos.\"\n\n",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"UNSUPPORTED\",\"quote\":\"\",\"reason\":\"The text does not mention commercial casinos.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_48c75908-a2c5-473d-967e-c35418f22850",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1796299841,
+  "id": "chatcmpl-b11b80c7-781f-435d-9b8c-c5c543bb7e9f",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_c5a89987dc",
+  "usage": {
+   "completion_time": 0.281064702,
+   "completion_tokens": 242,
+   "completion_tokens_details": {
+    "reasoning_tokens": 205
+   },
+   "prompt_time": 0.017912577,
+   "prompt_tokens": 351,
+   "queue_time": 0.050759171,
+   "total_time": 0.298977279,
+   "total_tokens": 593
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01m8xx0qhce51ahsg444qh7kd1",
+   "seed": 828595902
+  }
+ },
+ "seconds": 0.518
+}

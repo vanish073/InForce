@@ -1,0 +1,105 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: How long does a company that becomes a reporting company in mid-2025 have to file its initial beneficial ownership report? 30 calendar days.\n\nRegulation text:\n[ecfr:31/1010.380#a/1/ii]\nAny entity that became a reporting company before March 26, 2025 shall file a report no later than April 25, 2025.",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We need to evaluate claim: \"How long does a company that becomes a reporting company in mid-2025 have to file its initial beneficial ownership report? 30 calendar days.\"\n\nRegulation text: \"Any entity that became a reporting company before March 26, 2025 shall file a report no later than April 25, 2025.\"\n\nInterpretation: The regulation text states that a company becoming a reporting company before March 26, 2025 must file a report no later than April 25, 2025. That is a due date. It doesn't say anything about 30 calendar days. Also \"mid-2025\" is not specified. The claim says a company that becomes a reporting company in mid-2025 has to file initial report in 30 calendar days. The regulation text gives a specific date: April 25, 2025 for those before March 26. It does not mention 30 calendar days. So does it contradict? The claim is about a company becoming reporting company in mid-2025, not before March 26. The regulation text gives no guidance for mid-2025. So we have no support or contradiction. The regulation text doesn't mention 30 calendar days. So it's UNSUPPORTED. The instruction: For UNSUPPORTED, leave quote empty. Provide reason.",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"UNSUPPORTED\",\"quote\":\"\",\"reason\":\"The text does not state the claim.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_544b90ab-6bf8-4aa2-9353-ee4344983fc2",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1796299952,
+  "id": "chatcmpl-5f00b805-3497-4f17-ba65-c7ef2464bd43",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_487ff4efc6",
+  "usage": {
+   "completion_time": 0.326641279,
+   "completion_tokens": 307,
+   "completion_tokens_details": {
+    "reasoning_tokens": 270
+   },
+   "prompt_time": 0.119365463,
+   "prompt_tokens": 384,
+   "prompt_tokens_details": {
+    "cached_tokens": 256
+   },
+   "queue_time": 0.366753522,
+   "total_time": 0.446006742,
+   "total_tokens": 691
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01m8xx43j2e0g97r1zgvnv5tef",
+   "seed": 358307714
+  }
+ },
+ "seconds": 0.99
+}

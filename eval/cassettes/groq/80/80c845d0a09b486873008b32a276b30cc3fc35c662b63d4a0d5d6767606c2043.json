@@ -1,0 +1,105 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: Must U.S. banks terminate correspondent accounts held for Banco Delta Asia? Covered financial institutions shall not terminate such accounts.\n\nRegulation text:\n[ecfr:31/1010.655#b/1]\nProhibition on direct use of correspondent accounts. A covered financial institution shall terminate any correspondent account that is established, maintained, administered, or managed in the United States for, or on behalf of, Banco Delta Asia.",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We need to compare claim: \"Must U.S. banks terminate correspondent accounts held for Banco Delta Asia? Covered financial institutions shall not terminate such accounts.\" So claim says covered financial institutions shall NOT terminate such accounts. The regulation text says \"A covered financial institution shall terminate any correspondent account that is established, maintained, administered, or managed in the United States for, or on behalf of, Banco Delta Asia.\" So regulation says they must terminate, which contradicts claim. So verdict CONTRADICTED. Need quote: the phrase from text that decides it: \"A covered financial institution shall terminate any correspondent account that is established, maintained, administered, or managed in the United States for, or on behalf of, Banco Delta Asia.\" Reason: The regulation requires termination, opposite to claim.",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"CONTRADICTED\",\"quote\":\"A covered financial institution shall terminate any correspondent account that is established, maintained, administered, or managed in the United States for, or on behalf of, Banco Delta Asia.\",\"reason\":\"The regulation mandates termination, whereas the claim states institutions shall not terminate.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_7b794f76-ddbc-46b2-9f8d-18bc405a9129",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1796300082,
+  "id": "chatcmpl-df2cf1e9-4a86-452f-89e1-427151442fad",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_80501ff3a1",
+  "usage": {
+   "completion_time": 0.329704574,
+   "completion_tokens": 238,
+   "completion_tokens_details": {
+    "reasoning_tokens": 158
+   },
+   "prompt_time": 0.050776218,
+   "prompt_tokens": 390,
+   "prompt_tokens_details": {
+    "cached_tokens": 256
+   },
+   "queue_time": 0.05155051,
+   "total_time": 0.380480792,
+   "total_tokens": 628
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01m8xx83ake9qbc3bvn31q6wae",
+   "seed": 378660949
+  }
+ },
+ "seconds": 0.624
+}

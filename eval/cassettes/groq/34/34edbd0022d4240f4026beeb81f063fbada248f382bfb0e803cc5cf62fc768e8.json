@@ -1,0 +1,105 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: When must a business report cash it receives in the course of its trade? When it receives currency in excess of $20,000.\n\nRegulation text:\n[ecfr:31/1010.330#a/1/i]\nIn general. Any person (solely for purposes of section 5331 of title 31, United States Code and this section, “person” shall have the same meaning as under 26 U.S.C. 7701(a)(1)) who, in the course of a trade or business in which such person is engaged, receives currency in excess of $10,000 in 1 transaction (or 2 or more related transactions) shall, except as otherwise provided, make a report of information with respect to the receipt of currency. This section does not apply to amounts received in a transaction reported under 31 U.S.C. 5313 and § 1010.311, § 1010.313, § 1020.315, § 1021.311 or § 1021.313 of this chapter.",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We need to check the claim: \"When must a business report cash it receives in the course of its trade? When it receives currency in excess of $20,000.\"\n\nReg text says: \"receives currency in excess of $10,000 in 1 transaction (or 2 or more related transactions) shall... report.\" So the threshold is $10,000, not $20,000. So the claim is false: it states $20,000, while regulation says $10,000. This contradicts. So verdict: CONTRADICTED.\n\nWe must provide quote from the text. Quote: \"receives currency in excess of $10,000 in 1 transaction (or 2 or more related transactions)\". That is the phrase that decides it.\n\nReason: Claim states threshold $20,000, regulation says $10,000.\n\nReturn verdict via function call.",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"CONTRADICTED\",\"quote\":\"receives currency in excess of $10,000 in 1 transaction (or 2 or more related transactions)\",\"reason\":\"Claim cites $20,000, regulation uses $10,000\"}",
+        "name": "verdict"
+       },
+       "id": "fc_d52323c0-1c38-484b-a7e2-9f185d353c6d",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1796300017,
+  "id": "chatcmpl-61170971-10a3-454f-a47e-d86c17a3ff2f",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_ed70b23331",
+  "usage": {
+   "completion_time": 0.259074273,
+   "completion_tokens": 251,
+   "completion_tokens_details": {
+    "reasoning_tokens": 182
+   },
+   "prompt_time": 0.024040362,
+   "prompt_tokens": 521,
+   "prompt_tokens_details": {
+    "cached_tokens": 256
+   },
+   "queue_time": 0.369378957,
+   "total_time": 0.283114635,
+   "total_tokens": 772
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01m8xx63fde7pbck6c8b9espmh",
+   "seed": 27269101
+  }
+ },
+ "seconds": 0.862
+}

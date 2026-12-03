@@ -1,0 +1,105 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: May a U.S. bank process a transaction involving Al-Huda Bank through a foreign bank's correspondent account? It must take reasonable steps not to process such a transaction.\n\nRegulation text:\n[ecfr:31/1010.663#b/2]\nProhibition on processing transactions involving Al-Huda Bank. A covered financial institution shall take reasonable steps not to process a transaction for the correspondent account in the United States of a foreign banking institution if such a transaction involves Al-Huda Bank.",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We need to check the claim. Claim: \"May a U.S. bank process a transaction involving Al-Huda Bank through a foreign bank's correspondent account? It must take reasonable steps not to process such a transaction.\" The regulation text says: \"A covered financial institution shall take reasonable steps not to process a transaction for the correspondent account in the United States of a foreign banking institution if such a transaction involves Al-Huda Bank.\" The claim: \"May a U.S. bank process a transaction involving Al-Huda Bank through a foreign bank's correspondent account? It must take reasonable steps not to process such a transaction.\"\n\nInterpretation: The claim says \"May a U.S. bank process a transaction involving Al-Huda Bank through a foreign bank's correspondent account? It must take reasonable steps not to process such a transaction.\" The question phrasing: \"May a U.S. bank process a transaction involving Al-Huda Bank through a foreign bank's correspondent account? It must take reasonable steps not to process such a transaction.\" It's likely the claim asserts that a U.S. bank must not process such a transaction, i.e., must take reasonable steps not to. The text says: \"shall take reasonable steps not to process a transaction for the correspondent account in the United States of a foreign banking institution if such a transaction involves Al-Huda Bank.\" So the regulation states that it must take reasonable steps not to process. Therefore claim is supported. We need to quote the phrase word-for-word that decides it. That phrase: \"shall take reasonable steps not to process a transaction for the correspondent account in the United States of a foreign banking institution if such a transaction involves Al-Huda Bank.\" Then reason: \"Regulation requires U.S. banks not to process such transactions.\" So verdict is SUPPORTED.",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"SUPPORTED\",\"quote\":\"shall take reasonable steps not to process a transaction for the correspondent account in the United States of a foreign banking institution if such a transaction involves Al-Huda Bank.\",\"reason\":\"Regulation requires U.S. banks to avoid processing Al‑Huda Bank transactions via foreign correspondent accounts.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_0335f66c-cc41-4868-bab4-94daf548b5f2",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1796299723,
+  "id": "chatcmpl-6e571884-43d8-4c77-8af2-db90f099f236",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_1d46a73b8b",
+  "usage": {
+   "completion_time": 0.46777884,
+   "completion_tokens": 443,
+   "completion_tokens_details": {
+    "reasoning_tokens": 362
+   },
+   "prompt_time": 0.239466056,
+   "prompt_tokens": 405,
+   "prompt_tokens_details": {
+    "cached_tokens": 256
+   },
+   "queue_time": 0.368256657,
+   "total_time": 0.707244896,
+   "total_tokens": 848
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01m8xwx38teey8r8m6a3jm2a9z",
+   "seed": 602686869
+  }
+ },
+ "seconds": 1.271
+}

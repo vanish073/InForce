@@ -1,0 +1,105 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: What dollar amount triggers a casino's duty to report a suspicious transaction? $5,000.\n\nRegulation text:\n[ecfr:31/1021.320#a/1]\nEvery casino shall file with FinCEN, to the extent and in the manner required by this section, a report of any suspicious transaction relevant to a possible violation of law or regulation. A casino may also file with FinCEN, by using the form specified in paragraph (b)(1) of this section, or otherwise, a report of any suspicious transaction that it believes is relevant to the possible violation of any law or regulation but whose reporting is not required by this section.",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We need to determine whether the claim: \"What dollar amount triggers a casino's duty to report a suspicious transaction? $5,000.\" The regulation text: [ecfr:31/1021.320#a/1] says: Every casino shall file with FinCEN ... a report of any suspicious transaction relevant to a possible violation of law or regulation. It doesn't specify a dollar amount. So the claim says $5,000 triggers duty. The text doesn't say that, nor does it mention $5,000. So the claim is not supported. It is unsupported. So verdict: UNSUPPORTED. quote: empty. reason: The regulation does not mention a dollar amount for reporting duty.",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"UNSUPPORTED\",\"quote\":\"\",\"reason\":\"The regulation does not specify a dollar amount for reporting a suspicious transaction.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_d883dddb-e676-4cd5-8b81-33ece4612c09",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1796300131,
+  "id": "chatcmpl-948e8cb3-ccbc-4a6d-89d7-ed68e0eef863",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_5979a0e1b7",
+  "usage": {
+   "completion_time": 0.194003887,
+   "completion_tokens": 186,
+   "completion_tokens_details": {
+    "reasoning_tokens": 143
+   },
+   "prompt_time": 0.016087032,
+   "prompt_tokens": 438,
+   "prompt_tokens_details": {
+    "cached_tokens": 256
+   },
+   "queue_time": 0.368427186,
+   "total_time": 0.210090919,
+   "total_tokens": 624
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01m8xx9js0eamv7kmyb1yxzcm4",
+   "seed": 335188640
+  }
+ },
+ "seconds": 0.884
+}

@@ -1,0 +1,105 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: For the correspondent and private banking account rules, which banks are covered financial institutions? A casino required to have an AML compliance program.\n\nRegulation text:\n[ecfr:31/1010.605#e/1/i]\nA bank required to have an anti-money laundering compliance program under the regulations implementing 31 U.S.C. 5318(h), 12 U.S.C. 1818(s), or 12 U.S.C. 1786(q)(1);",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We have a claim: \"For the correspondent and private banking account rules, which banks are covered financial institutions? A casino required to have an AML compliance program.\"\n\nRegulation text: \"A bank required to have an anti-money laundering compliance program under the regulations implementing 31 U.S.C. 5318(h), 12 U.S.C. 1818(s), or 12 U.S.C. 1786(q)(1);\"\n\nThe claim seems to ask: Which banks are covered financial institutions? The claim is not directly stated in the text. The text says: \"A bank required to have an AML compliance program under ...\". It doesn't specify which banks are covered.\n\nThus the regulation does not support the claim. The claim is about \"which banks are covered financial institutions?\" That is not answered. So verdict: UNSUPPORTED. For UNSUPPORTED, quote empty and reason one short sentence.",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"UNSUPPORTED\",\"quote\":\"\",\"reason\":\"The text does not specify which banks are covered financial institutions.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_04c5f1ec-55b5-421b-beaf-c24d3d88a5d1",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1796299893,
+  "id": "chatcmpl-053eb136-ca15-4112-8d3a-0e146a7c30f4",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_ce54c53bd5",
+  "usage": {
+   "completion_time": 0.228807369,
+   "completion_tokens": 225,
+   "completion_tokens_details": {
+    "reasoning_tokens": 184
+   },
+   "prompt_time": 0.009190764,
+   "prompt_tokens": 402,
+   "prompt_tokens_details": {
+    "cached_tokens": 256
+   },
+   "queue_time": 0.367709025,
+   "total_time": 0.237998133,
+   "total_tokens": 627
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01m8xx2agkeytb05w8b1pxew5n",
+   "seed": 342776689
+  }
+ },
+ "seconds": 0.9
+}

@@ -1,0 +1,105 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: For currency transaction reporting, do a bank's branch offices count as part of the same institution? The institution includes all of its domestic branch offices.\n\nRegulation text:\n[ecfr:31/1010.313#b]\nMultiple transactions. In the case of financial institutions other than casinos, for purposes of the transactions in currency reporting requirements in this chapter, multiple currency transactions shall be treated as a single transaction if the financial institution has knowledge that they are by or on behalf of any person and result in either cash in or cash out totaling more than $10,000 during any one business day (or in the case of the U.S. Postal Service, any one day). Deposits made at night or over a weekend or holiday shall be treated as if received on the next business day following the deposit.",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We need to check the claim: \"For currency transaction reporting, do a bank's branch offices count as part of the same institution? The institution includes all of its domestic branch offices.\"\n\nWe have regulation text from § 31/1010.313(b). That text is about multiple transactions: multiple currency transactions shall be treated as a single transaction if the financial institution has knowledge that they are by or on behalf of any person and result in either cash in or cash out totaling more than $10,000 during any one business day. No mention of branch offices. So the claim that \"The institution includes all of its domestic branch offices\" is not in this text. So the claim is unsupported by the given text. There's no mention of branch offices. So verdict is UNSUPPORTED, with empty quote, reason: text does not mention branch offices.",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"UNSUPPORTED\",\"quote\":\"\",\"reason\":\"The regulation text does not mention branch offices.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_9acedbfb-2b5c-44ab-87a8-6a07677273bf",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1796300261,
+  "id": "chatcmpl-56f129bd-9cea-48f0-bde6-e43d1019cd80",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_e99e93f2ac",
+  "usage": {
+   "completion_time": 0.233160121,
+   "completion_tokens": 210,
+   "completion_tokens_details": {
+    "reasoning_tokens": 172
+   },
+   "prompt_time": 0.102465416,
+   "prompt_tokens": 467,
+   "prompt_tokens_details": {
+    "cached_tokens": 256
+   },
+   "queue_time": 0.052091052,
+   "total_time": 0.335625537,
+   "total_tokens": 677
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01m8xxdhgae6ttvkjqc6m99x2n",
+   "seed": 1989787486
+  }
+ },
+ "seconds": 0.555
+}

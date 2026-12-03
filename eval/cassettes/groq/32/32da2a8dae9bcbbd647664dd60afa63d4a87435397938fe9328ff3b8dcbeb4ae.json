@@ -1,0 +1,105 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: Which banks must implement a written Customer Identification Program? A casino required to have an AML compliance program.\n\nRegulation text:\n[ecfr:31/1020.220#a/1]\nIn general. A bank required to have an anti-money laundering compliance program under the regulations implementing 31 U.S.C. 5318(h), 12 U.S.C. 1818(s), or 12 U.S.C. 1786(q)(1) must implement a written Customer Identification Program (CIP) appropriate for the bank's size and type of business that, at a minimum, includes each of the requirements of paragraphs (a)(1) through (5) of this section. The CIP must be a part of the anti-money laundering compliance program.",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We have a claim: \"Which banks must implement a written Customer Identification Program? A casino required to have an AML compliance program.\" So claim is basically: banks that must implement a CIP: a casino required to have an AML compliance program. Actually the claim is two parts: \"Which banks must implement a written Customer Identification Program? A casino required to have an AML compliance program.\" That is ambiguous. But likely they mean the claim: The banks that must implement a written CIP are those required to have an AML compliance program under certain statutes. The casino part maybe part of claim: a casino required to have an AML compliance program also must implement a CIP? Wait the claim text: \"Which banks must implement a written Customer Identification Program? A casino required to have an AML compliance program.\" That seems like a question and then a statement? The claim may be that a casino required to have an AML compliance program must implement a written CIP. Or maybe claim: \"Which banks must implement a written Customer Identification Program? A casino required to have an AML compliance program.\" Could be reading: \"Which banks must implement a written Customer Identification Program? A casino required to have an AML compliance program.\" It's unclear.\n\nBut we must check one claim against regulation text. The regulation text states: \"In general. A bank required to have an anti-money laundering compliance program under the regulations implementing 31 U.S.C. 5318(h), 12 U.S.C. 1818(s), or 12 U.S.C. 1786(q)(1) must implement a written Customer Identification Program (CIP)...\"\n\nSo the regulation says a bank required to have an AML compliance program (under those statutes) must implement a CIP. The claim says \"Which banks must implement a written Customer Identification Program? A casino required to have an AML compliance program.\" The claim is basically \"A casino required to have an AML compliance program.\" But casinos are not banks. The regulation says \"bank required to have an AML compliance program.\" So the claim is about casinos. The regulation doesn't mention casinos; it says \"bank\". So the claim about casinos is unsupported by this text.\n\nThus verdict: UNSUPPORTED. Quote: empty. Reason: the text does not mention casinos.",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"UNSUPPORTED\",\"quote\":\"\",\"reason\":\"The regulation text refers only to banks, not casinos.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_957ff878-7776-4a40-a8d0-207d7a72c4e7",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1796299834,
+  "id": "chatcmpl-a40d03ca-3285-4932-a332-ceed18cd023a",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_5979a0e1b7",
+  "usage": {
+   "completion_time": 0.592277228,
+   "completion_tokens": 493,
+   "completion_tokens_details": {
+    "reasoning_tokens": 453
+   },
+   "prompt_time": 0.013499226,
+   "prompt_tokens": 458,
+   "prompt_tokens_details": {
+    "cached_tokens": 256
+   },
+   "queue_time": 0.368742552,
+   "total_time": 0.605776454,
+   "total_tokens": 951
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01m8xx0fw1e2nbhty0682fbxae",
+   "seed": 268813597
+  }
+ },
+ "seconds": 1.168
+}

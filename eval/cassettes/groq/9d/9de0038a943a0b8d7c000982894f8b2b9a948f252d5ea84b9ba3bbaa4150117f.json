@@ -1,0 +1,102 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: In late 2026, must a reporting company report United States persons among its beneficial owners or company applicants? The exemption covers United States beneficial owners and company applicants.\n\nRegulation text:\n[ecfr:31/1010.380#a/1]\nInitial report. Each reporting company shall file an initial report in the form and manner specified in paragraph (b) of this section as follows:",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We need to check the claim: \"In late 2026, must a reporting company report United States persons among its beneficial owners or company applicants? The exemption covers United States beneficial owners and company applicants.\"\n\nWe only have a snippet of regulation text: \"[ecfr:31/1010.380#a/1] Initial report. Each reporting company shall file an initial report in the form and manner specified in paragraph (b) of this section as follows:\" That's all. There's no mention of United States persons or exemption. So we can't support or contradict. The claim can't be verified. So we should mark UNSUPPORTED. We must use the function. For UNSUPPORTED, quote is empty. Reason: the text does not mention United States persons or exemption.\n\nThus we call verdict with label UNSUPPORTED, quote \"\", reason: \"The text does not mention United States persons or any exemption.\"\n\nLet's produce output.",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"UNSUPPORTED\",\"quote\":\"\",\"reason\":\"The text does not mention United States persons or any exemption.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_f484015a-aa3f-4ada-88a7-b06b34180f24",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1796300021,
+  "id": "chatcmpl-4c0e9907-576f-498b-89c4-c1c394363b42",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_e99e93f2ac",
+  "usage": {
+   "completion_time": 0.262469302,
+   "completion_tokens": 227,
+   "completion_tokens_details": {
+    "reasoning_tokens": 186
+   },
+   "prompt_time": 0.020081691,
+   "prompt_tokens": 384,
+   "queue_time": 0.052907306,
+   "total_time": 0.282550993,
+   "total_tokens": 611
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01m8xx679ge40s3g2bvp8f83m8",
+   "seed": 337917481
+  }
+ },
+ "seconds": 0.585
+}

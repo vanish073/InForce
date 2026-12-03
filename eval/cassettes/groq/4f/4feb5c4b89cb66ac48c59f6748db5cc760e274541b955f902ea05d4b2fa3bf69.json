@@ -1,0 +1,102 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: Besides owners, who else counts as a beneficial owner under the customer due diligence rule? A single individual with significant responsibility to control, manage, or direct the customer.\n\nRegulation text:\n[ecfr:31/1010.230#d/2]\nA single individual with significant responsibility to control, manage, or direct a legal entity customer, including:",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We need to determine if claim: \"Besides owners, who else counts as a beneficial owner under the customer due diligence rule? A single individual with significant responsibility to control, manage, or direct the customer.\" The regulation text says \"A single individual with significant responsibility to control, manage, or direct a legal entity customer, including:\" So the claim says \"Besides owners, who else counts as a beneficial owner ... A single individual with significant responsibility to control, manage, or direct the customer.\" The text: \"A single individual with significant responsibility to control, manage, or direct a legal entity customer, including:\" This indeed says that such individual counts as beneficial owner. The claim: \"Besides owners, who else counts as a beneficial owner ... A single individual with significant responsibility to control, manage, or direct the customer.\" That matches the text. So it's supported. Need quote word for word. The phrase: \"A single individual with significant responsibility to control, manage, or direct a legal entity customer, including:\" That's the phrase. So label SUPPORTED, quote exactly that phrase, reason: The regulation explicitly identifies such individuals as beneficial owners.",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"SUPPORTED\",\"quote\":\"A single individual with significant responsibility to control, manage, or direct a legal entity customer, including:\",\"reason\":\"The regulation explicitly identifies such individuals as beneficial owners.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_72810004-8674-4c0b-ba72-9921d8eef3c7",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1796299419,
+  "id": "chatcmpl-c9a3d472-31bf-4249-844b-09a3e64976d1",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_a8c584dda7",
+  "usage": {
+   "completion_time": 0.336418887,
+   "completion_tokens": 289,
+   "completion_tokens_details": {
+    "reasoning_tokens": 230
+   },
+   "prompt_time": 0.03303864,
+   "prompt_tokens": 377,
+   "queue_time": 0.157323958,
+   "total_time": 0.369457527,
+   "total_tokens": 666
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01m8xwkvbxea5rtm81fzqf9z6f",
+   "seed": 2044706099
+  }
+ },
+ "seconds": 0.822
+}

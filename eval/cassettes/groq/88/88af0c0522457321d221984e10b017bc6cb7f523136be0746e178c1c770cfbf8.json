@@ -1,0 +1,102 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: Can the Treasury disclose BSA information for any purpose consistent with the Bank Secrecy Act, including beneficial ownership reports? Beneficial ownership information only as set forth in § 1010.955.\n\nRegulation text:\n[ecfr:31/1010.950#a]\nThe Secretary has the discretion to disclose information reported under this chapter, other than information reported pursuant to § 1010.380, for any reason consistent with the purposes of the Bank Secrecy Act, including those set forth in paragraphs (b) through (d) of this section. FinCEN may disclose information reported pursuant to § 1010.380 only as set forth in § 1010.955, and paragraphs (b) through (f) of this section shall not apply to the disclosure of such information.",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We need to check claim: \"Can the Treasury disclose BSA information for any purpose consistent with the Bank Secrecy Act, including beneficial ownership reports? Beneficial ownership information only as set forth in § 1010.955.\" So the claim states that Treasury can disclose BSA info for any purpose consistent with BSA, including beneficial ownership reports, but beneficial ownership info only as set forth in §1010.955. The regulation text says: \"The Secretary has the discretion to disclose information reported under this chapter, other than information reported pursuant to §1010.380, for any reason consistent with the purposes of the Bank Secrecy Act, including those set forth in paragraphs (b) through (d) of this section. FinCEN may disclose information reported pursuant to §1010.380 only as set forth in §1010.955, and paragraphs (b) through (f) of this section shall not apply to the disclosure of such information.\"\n\nInterpretation: The text says Secretary can disclose info other than §1010.380 info for any reason consistent with BSA, including paragraphs (b)-(d). For §1010.380 info (which includes beneficial ownership?), FinCEN may disclose only as set forth in §1010.955. The claim says beneficial ownership info only as set forth in §1010.955. That aligns with text: \"FinCEN may disclose information reported pursuant to §1010.380 only as set forth in §1010.955\". So the claim: \"Can the Treasury disclose BSA info for any purpose consistent with BSA, including beneficial ownership reports? Beneficial ownership info only as set forth in §1010.955.\" The text supports that: It says for info other than §1010.380 can disclose for any reason consistent with BSA. For §1010.380 info, can disclose only as set forth in §1010.955. So claim is accurate. So verdict SUPPORTED.\n\nWe need quote word for word. The relevant phrase: \"The Secretary has the discretion to disclose information reported under this chapter, other than information reported pursuant to § 1010.380, for any reason consistent with the purposes of the Bank Secrecy Act, including those set forth in paragraphs (b) through (d) of this section. FinCEN may disclose information reported pursuant to § 1010.380 only as set forth in § 1010.955, and paragraphs (b) through (f) of this section shall not apply to the disclosure of such information.\"\n\nWe can quote exactly. Maybe combine? But need \"quote\" field exactly. They want a phrase that decides it. So we can quote the entire paragraph. Use exact wording. Use single string.\n\nReason: The regulation text explicitly allows Treasury to disclose BSA information for any purpose consistent with BSA, and restricts beneficial ownership disclosure to §1010.955.",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"SUPPORTED\",\"quote\":\"The Secretary has the discretion to disclose information reported under this chapter, other than information reported pursuant to § 1010.380, for any reason consistent with the purposes of the Bank Secrecy Act, including those set forth in paragraphs (b) through (d) of this section. FinCEN may disclose information reported pursuant to § 1010.380 only as set forth in § 1010.955, and paragraphs (b) through (f) of this section shall not apply to the disclosure of such information.\",\"reason\":\"Regulation text permits disclosure for any BSA‑consistent purpose, except §1010.380 info, which may only be disclosed per §1010.955.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_0dffcfa1-8df2-49fc-836a-63555ac23672",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1796299536,
+  "id": "chatcmpl-2c2db7d5-2022-4a3b-addb-d53627dfc836",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_996f667773",
+  "usage": {
+   "completion_time": 0.835994509,
+   "completion_tokens": 765,
+   "completion_tokens_details": {
+    "reasoning_tokens": 597
+   },
+   "prompt_time": 0.03310717,
+   "prompt_tokens": 468,
+   "queue_time": 0.242884721,
+   "total_time": 0.869101679,
+   "total_tokens": 1233
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01m8xwqd8fep6bebmh4aw3enbd",
+   "seed": 903687003
+  }
+ },
+ "seconds": 1.406
+}

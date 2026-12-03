@@ -1,0 +1,105 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: By when must a foreign company registered to do business before 2024 file its initial beneficial ownership report? No later than April 25, 2025.\n\nRegulation text:\n[ecfr:31/1010.380#a/1/ii]\nAny entity that became a reporting company before March 26, 2025 shall file a report no later than April 25, 2025.",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We need to assess the claim: \"By when must a foreign company registered to do business before 2024 file its initial beneficial ownership report? No later than April 25, 2025.\"\n\nRegulation text: \"Any entity that became a reporting company before March 26, 2025 shall file a report no later than April 25, 2025.\"\n\nWe must check if the claim matches regulation. The regulation says that entities that became a reporting company before March 26, 2025 must file no later than April 25, 2025. The claim says foreign company registered to do business before 2024 must file initial beneficial ownership report no later than April 25, 2025. This seems consistent: the regulation says if became reporting company before that date, must file by that date. The claim says foreign company registered to do business before 2024, which implies became reporting company before 2025? Possibly. The claim states the deadline is April 25, 2025. That matches. The regulation says no later than April 25, 2025. So claim is supported. There's no contradiction. The regulation phrase: \"no later than April 25, 2025\" matches claim. Also \"Any entity that became a reporting company before March 26, 2025 shall file a report no later than April 25, 2025.\" The claim: foreign company registered to do business before 2024. That's before 2025, so qualifies. So the regulation supports the claim. So verdict: SUPPORTED.\n\nWe need to include quote: \"no later than April 25, 2025.\" Provide quote exactly. Reason: \"Regulation states the deadline is April 25, 2025.\"",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"SUPPORTED\",\"quote\":\"no later than April 25, 2025\",\"reason\":\"Regulation states the deadline is April 25, 2025.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_af60705a-a7c5-47df-8b28-9ea54f6d2e61",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1796299590,
+  "id": "chatcmpl-9d3744d6-4377-4157-ac90-68001d74ab35",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_8b41efc9a3",
+  "usage": {
+   "completion_time": 0.500715649,
+   "completion_tokens": 412,
+   "completion_tokens_details": {
+    "reasoning_tokens": 359
+   },
+   "prompt_time": 0.007346286,
+   "prompt_tokens": 387,
+   "prompt_tokens_details": {
+    "cached_tokens": 256
+   },
+   "queue_time": 0.368102383,
+   "total_time": 0.508061935,
+   "total_tokens": 799
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01m8xws1pnepd9yff92t41mzvw",
+   "seed": 265371980
+  }
+ },
+ "seconds": 1.845
+}

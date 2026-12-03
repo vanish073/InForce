@@ -1,0 +1,105 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: When must a covered financial institution identify the beneficial owners of a legal entity customer? At the time a new account is opened.\n\nRegulation text:\n[ecfr:31/1010.230#b/1]\nIdentify the beneficial owner(s) of each legal entity customer at the time a new account is opened, unless the customer is otherwise excluded pursuant to paragraph (e) of this section or the account is exempted pursuant to paragraph (h) of this section. A covered financial institution may accomplish this either by obtaining a certification in the form of appendix A of this section from the individual opening the account on behalf of the legal entity customer, or by obtaining from the individual the information required by the form by another means, provided the individual certifies, to the best of the individual's knowledge, the accuracy of the information; and",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We need to check claim: \"When must a covered financial institution identify the beneficial owners of a legal entity customer? At the time a new account is opened.\"\n\nReg text: \"Identify the beneficial owner(s) of each legal entity customer at the time a new account is opened...\"\n\nSo claim matches exactly. No contradiction. So SUPPORTED. Provide quote exactly from text. Must copy phrase. The phrase: \"Identify the beneficial owner(s) of each legal entity customer at the time a new account is opened\". That phrase decides it.\n\nWe need to produce JSON with label SUPPORTED, quote as above, reason: short sentence.\n\nLet's produce.",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"SUPPORTED\",\"quote\":\"Identify the beneficial owner(s) of each legal entity customer at the time a new account is opened\",\"reason\":\"The regulation explicitly requires identification at the time of account opening.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_fd5a4f07-40a7-4df1-b88e-b2d76a9f28df",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1796299420,
+  "id": "chatcmpl-a487c60d-a440-4d16-8975-60ab6efe0fb2",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_816fc87d18",
+  "usage": {
+   "completion_time": 0.231143211,
+   "completion_tokens": 190,
+   "completion_tokens_details": {
+    "reasoning_tokens": 130
+   },
+   "prompt_time": 0.013364462,
+   "prompt_tokens": 472,
+   "prompt_tokens_details": {
+    "cached_tokens": 256
+   },
+   "queue_time": 0.367337084,
+   "total_time": 0.244507673,
+   "total_tokens": 662
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01m8xwkw3geajafyk7m3kndkap",
+   "seed": 1820769543
+  }
+ },
+ "seconds": 0.831
+}

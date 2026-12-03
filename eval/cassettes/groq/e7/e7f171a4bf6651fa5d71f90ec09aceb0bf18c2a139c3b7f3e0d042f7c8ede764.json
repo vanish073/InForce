@@ -1,0 +1,105 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: By when must a company that became a reporting company before March 26, 2025 file its initial beneficial ownership report? No later than April 25, 2025.\n\nRegulation text:\n[ecfr:31/1010.380#a/1/i]\nAny entity that becomes a reporting company on or after March 26, 2025 shall file a report within 30 calendar days of the earlier of the date on which it receives actual notice that it has been registered to do business or the date on which a secretary of state or similar office first provides public notice, such as through a publicly accessible registry, that the reporting company has been registered to do business.",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We have claim: \"By when must a company that became a reporting company before March 26, 2025 file its initial beneficial ownership report? No later than April 25, 2025.\"\n\nRegulation text refers to entities that become a reporting company on or after March 26, 2025. So claim says \"company that became a reporting company before March 26, 2025\" i.e. earlier. The regulation text does not discuss that scenario. It only covers \"on or after March 26, 2025\". So it does not address the claim. Therefore claim is unsupported.\n\nWe should call verdict with UNSUPPORTED, quote empty, reason: text does not mention that scenario.\n\n",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"UNSUPPORTED\",\"quote\":\"\",\"reason\":\"Regulation text only covers companies becoming reporting companies on or after March 26, 2025.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_1190f572-b9e3-481e-902e-e423e72fd851",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1796299838,
+  "id": "chatcmpl-209f6d69-d081-49ca-844c-a082dfd5e320",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_9340e7d14d",
+  "usage": {
+   "completion_time": 0.203313659,
+   "completion_tokens": 195,
+   "completion_tokens_details": {
+    "reasoning_tokens": 146
+   },
+   "prompt_time": 0.273889957,
+   "prompt_tokens": 442,
+   "prompt_tokens_details": {
+    "cached_tokens": 256
+   },
+   "queue_time": 0.284512706,
+   "total_time": 0.477203616,
+   "total_tokens": 637
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01m8xx0m5se6nbhsztk2y1j3kb",
+   "seed": 72208643
+  }
+ },
+ "seconds": 0.966
+}

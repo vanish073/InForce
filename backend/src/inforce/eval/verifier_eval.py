@@ -44,10 +44,13 @@ NEGATIONS = (
     (r"\bdoes not\b", "does"), (r"\bis not\b", "is"), (r"\bare not\b", "are"),
     (r"\bis\b", "is not"), (r"\bare\b", "are not"), (r"^no(?=[;,])", "yes"),
 )  # fmt: skip
+# Swaps between kinds of institution that do not include each other. Never "financial
+# institution" → a kind of it: a casino *is* a financial institution (31 CFR 1010.100(t)), so the
+# swapped claim would still be true (Shift 11 found two such pairs labelled wrongly).
 ENTITIES = (
-    ("money services business", "casino"), ("financial institution", "casino"),
-    ("reporting company", "casino"), ("broker-dealer", "casino"),
-    ("insurance company", "casino"), ("casino", "insurance company"), ("bank", "casino"),
+    ("money services business", "casino"), ("reporting company", "casino"),
+    ("broker-dealer", "casino"), ("insurance company", "casino"),
+    ("casino", "insurance company"), ("bank", "casino"),
 )  # fmt: skip
 
 

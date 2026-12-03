@@ -1,0 +1,105 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: May a U.S. bank keep a correspondent account for Bank of Dandong? No; a covered financial institution shall open or maintain such an account.\n\nRegulation text:\n[ecfr:31/1010.660#b/1]\nOpening or maintaining correspondent accounts for Bank of Dandong. A covered financial institution shall not open or maintain in the United States a correspondent account for, or on behalf of, Bank of Dandong.",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We have claim: \"May a U.S. bank keep a correspondent account for Bank of Dandong? No; a covered financial institution shall open or maintain such an account.\"\n\nRegulation text: \"Opening or maintaining correspondent accounts for Bank of Dandong. A covered financial institution shall not open or maintain in the United States a correspondent account for, or on behalf of, Bank of Dandong.\"\n\nThe claim says \"May a U.S. bank keep a correspondent account for Bank of Dandong? No; a covered financial institution shall open or maintain such an account.\" Wait, the claim states \"No; a covered financial institution shall open or maintain such an account.\" Actually the claim's second sentence is contradictory: \"No; a covered financial institution shall open or maintain such an account.\" The claim says \"No; a covered financial institution shall open or maintain such an account.\" That seems contradictory: \"No\" says cannot, but then \"a covered financial institution shall open or maintain such an account\" says should. Actually the phrase is \"No; a covered financial institution shall open or maintain such an account.\" That is confusing. The regulation text states \"shall not open or maintain in the United States a correspondent account for, or on behalf of, Bank of Dandong.\" So the regulation says cannot open or maintain. The claim says \"No; a covered financial institution shall open or maintain such an account.\" The \"No\" indicates cannot, but the second part says shall open or maintain. The claim appears to be contradictory: It says \"No; a covered financial institution shall open or maintain such an account.\" That is contradictory. But we need to interpret the claim: maybe it's saying \"No; a covered financial institution shall [not] open or maintain such an account.\" But the claim text is ambiguous. It says \"May a U.S. bank keep a correspondent account for Bank of Dandong? No; a covered financial institution shall open or maintain such an account.\" Actually reading carefully: \"May a U.S. bank keep a correspondent account for Bank of Dandong? No; a covered financial institution shall open or maintain such an account.\" It might be that \"No\" is answer to the question. Then \"a covered financial institution shall open or maintain such an account.\" Actually the claim may have a typo: It should say \"No; a covered financial institution shall not open or maintain such an account.\" But the claim as provided: \"May a U.S. bank keep a correspondent account for Bank of Dandong? No; a covered financial institution shall open or maintain such an account.\"\n\nWe must decide verdict: The regulation text states the bank shall not open or maintain. So the claim is partially correct? The claim says \"No; a covered financial institution shall open or maintain such an account.\" That is contradictory to text. But maybe the claim is miswritten: \"No; a covered financial institution shall not open or maintain such an account.\" If we assume it's a mistake, but we must only use text. The claim's phrase \"shall open or maintain\" conflicts with the regulation that says \"shall not open or maintain\". So the claim is contradicted. But the claim includes \"No;\" which seems to indicate no, but the subsequent phrase is wrong. So the regulation says cannot, but the claim says shall. So it's contradictory. So verdict: CONTRADICTED. The quote from regulation: \"A covered financial institution shall not open or maintain in the United States a correspondent account for, or on behalf of, Bank of Dandong.\" The reason: The claim states the institution shall open/maintain, which conflicts.\n\nThus we call verdict with label \"CONTRADICTED\", quote from text, reason.\n\n",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"CONTRADICTED\",\"quote\":\"A covered financial institution shall not open or maintain in the United States a correspondent account for, or on behalf of, Bank of Dandong.\",\"reason\":\"The claim states the institution shall open or maintain the account, conflicting with the regulation.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_64b493b5-5e0c-4efd-b385-c93ef0f92038",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1796300196,
+  "id": "chatcmpl-839ee0ae-84db-49cd-96a3-ba1f56a97d83",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_f102a3179c",
+  "usage": {
+   "completion_time": 0.87477269,
+   "completion_tokens": 830,
+   "completion_tokens_details": {
+    "reasoning_tokens": 753
+   },
+   "prompt_time": 1.05052951,
+   "prompt_tokens": 393,
+   "prompt_tokens_details": {
+    "cached_tokens": 256
+   },
+   "queue_time": 0.369112065,
+   "total_time": 1.9253022,
+   "total_tokens": 1223
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01m8xxbg9set6vst3gpeh5n5f5",
+   "seed": 73709108
+  }
+ },
+ "seconds": 2.498
+}

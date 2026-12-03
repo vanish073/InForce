@@ -1,0 +1,102 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: May a U.S. bank open a correspondent account for an Iranian financial institution? No, unless authorized by the Treasury's Office of Foreign Assets Control.\n\nRegulation text:\n[ecfr:31/1010.661#b/1]\nOpening or maintaining correspondent accounts for Iranian financial institutions. A covered financial institution shall not open or maintain in the United States a correspondent account for, or on behalf of, an Iranian financial institution, unless such account is authorized by United States Department of the Treasury's Office of Foreign Assets Control (OFAC).",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We need to check claim: \"May a U.S. bank open a correspondent account for an Iranian financial institution? No, unless authorized by the Treasury's Office of Foreign Assets Control.\"\n\nReg text says: \"A covered financial institution shall not open or maintain in the United States a correspondent account for, or on behalf of, an Iranian financial institution, unless such account is authorized by United States Department of the Treasury's Office of Foreign Assets Control (OFAC).\"\n\nThis matches the claim exactly. So it's SUPPORTED. Quote: the sentence in regulation. Reason: matches.",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"SUPPORTED\",\"quote\":\"A covered financial institution shall not open or maintain in the United States a correspondent account for, or on behalf of, an Iranian financial institution, unless such account is authorized by United States Department of the Treasury's Office of Foreign Assets Control (OFAC).\",\"reason\":\"The regulation states exactly that an account is allowed only if authorized by OFAC.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_206d3e6b-bd36-4a44-b2ed-e02ad9e289d3",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1796299773,
+  "id": "chatcmpl-0fcb6db5-f577-4488-ad6b-b9a9fda07f17",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_9340e7d14d",
+  "usage": {
+   "completion_time": 0.218278546,
+   "completion_tokens": 211,
+   "completion_tokens_details": {
+    "reasoning_tokens": 116
+   },
+   "prompt_time": 0.021504131,
+   "prompt_tokens": 414,
+   "queue_time": 0.28435705,
+   "total_time": 0.239782677,
+   "total_tokens": 625
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01m8xwyna1ec88vaa65mj34vst",
+   "seed": 682008895
+  }
+ },
+ "seconds": 0.717
+}

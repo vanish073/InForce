@@ -1,0 +1,105 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: How many employees must a large operating company have to be exempt from beneficial ownership reporting? More than 20 full time employees in the United States.\n\nRegulation text:\n[ecfr:31/1010.380#a/1]\nInitial report. Each reporting company shall file an initial report in the form and manner specified in paragraph (b) of this section as follows:",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We need to assess claim: \"How many employees must a large operating company have to be exempt from beneficial ownership reporting? More than 20 full time employees in the United States.\"\n\nRegulation text: Only a snippet given: \"[ecfr:31/1010.380#a/1] Initial report. Each reporting company shall file an initial report in the form and manner specified in paragraph (b) of this section as follows:\" That's not relevant.\n\nWe must check if the regulation text states that large operating company must have >20 full time employees to be exempt. The given snippet doesn't contain that info. So the claim is not supported, no partial. There's no contradictory info. So UNSUPPORTED.\n\nWe must call verdict tool with label UNSUPPORTED, quote empty, reason: short sentence.\n\n",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"UNSUPPORTED\",\"quote\":\"\",\"reason\":\"The provided text does not mention employee thresholds for exemptions.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_9ae1e754-b2d1-4cc3-b8d5-8ced59e074d6",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1796299897,
+  "id": "chatcmpl-67b96692-af9d-4bbb-b5de-173767c8ca86",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_ce54c53bd5",
+  "usage": {
+   "completion_time": 0.207538655,
+   "completion_tokens": 202,
+   "completion_tokens_details": {
+    "reasoning_tokens": 162
+   },
+   "prompt_time": 0.008282294,
+   "prompt_tokens": 380,
+   "prompt_tokens_details": {
+    "cached_tokens": 256
+   },
+   "queue_time": 0.368722865,
+   "total_time": 0.215820949,
+   "total_tokens": 582
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01m8xx2dz7ejzrersf0pqm9xka",
+   "seed": 660873116
+  }
+ },
+ "seconds": 0.798
+}

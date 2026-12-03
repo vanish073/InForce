@@ -1,0 +1,105 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: Which banks must implement a written Customer Identification Program? A bank need not implement a written CIP.\n\nRegulation text:\n[ecfr:31/1020.220#a/1]\nIn general. A bank must implement a written Customer Identification Program (CIP) appropriate for its size and type of business that, at a minimum, includes each of the requirements of paragraphs (a)(1) through (5) of this section. If a bank is required to have an anti-money laundering compliance program under the regulations implementing 31 U.S.C. 5318(h), 12 U.S.C. 1818(s), or 12 U.S.C. 1786(q)(1), then the CIP must be a part of the anti-money laundering compliance program. Until such time as credit unions, private banks, and trust companies without a Federal functional regulator are subject to such a program, their CIPs must be approved by their boards of directors.",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We need to evaluate claim: \"Which banks must implement a written Customer Identification Program? A bank need not implement a written CIP.\" The claim seems contradictory? Actually claim: Which banks must implement a written CIP? Then: A bank need not implement a written CIP. That second sentence says a bank need not implement a written CIP, implying that maybe not all banks need CIP. Let's parse. The regulation text says: \"In general. A bank must implement a written Customer Identification Program (CIP)...\"\n\nThus the text states that a bank must implement a written CIP. So claim \"A bank need not implement a written CIP\" is contradicted. Also first part: Which banks must implement? The text says \"A bank must implement\" for all banks, except maybe exceptions? The text says \"Until such time as credit unions, private banks, and trust companies without a Federal functional regulator are subject to such a program, their CIPs must be approved by their boards of directors.\" That doesn't exempt them. So all banks must implement. So claim that bank need not implement is contradicted. We should output verdict CONTRADICTED, quote the relevant text. Use quote exactly from text. So we need to quote a phrase: \"A bank must implement a written Customer Identification Program (CIP) appropriate for its size and type of business that, at a minimum, includes each of the requirements of paragraphs (a)(1) through (5) of this section.\"\n\nReason: The regulation states that all banks must implement a written CIP.\n\nLet's call verdict tool.",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"CONTRADICTED\",\"quote\":\"A bank must implement a written Customer Identification Program (CIP) appropriate for its size and type of business that, at a minimum, includes each of the requirements of paragraphs (a)(1) through (5) of this section.\",\"reason\":\"The regulation requires all banks to implement a written CIP.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_a698a6ae-df22-4560-adcd-72618806d59f",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1796300071,
+  "id": "chatcmpl-a60e3a5a-af36-4534-bf54-dda60e8b676f",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_1d46a73b8b",
+  "usage": {
+   "completion_time": 0.441851452,
+   "completion_tokens": 405,
+   "completion_tokens_details": {
+    "reasoning_tokens": 315
+   },
+   "prompt_time": 0.01493064,
+   "prompt_tokens": 497,
+   "prompt_tokens_details": {
+    "cached_tokens": 256
+   },
+   "queue_time": 0.368730898,
+   "total_time": 0.456782092,
+   "total_tokens": 902
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01m8xx7r68e8n9a0m02vbmnwv8",
+   "seed": 375362016
+  }
+ },
+ "seconds": 1.105
+}

@@ -1,0 +1,102 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: Can the Treasury share beneficial ownership information under its general discretion to disclose BSA reports? Beneficial ownership information may be disclosed only as set forth in § 1010.955.\n\nRegulation text:\n[ecfr:31/1010.950#b]\nThe Secretary may make any information set forth in any report received pursuant to this chapter available to another agency of the United States, to an agency of a state or local government or to an agency of a foreign government, upon the request of the head of such department or agency made in writing and stating the particular information desired, the criminal, tax or regulatory purpose for which the information is sought, and the official need for the information.",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We need to determine if claim: \"Can the Treasury share beneficial ownership information under its general discretion to disclose BSA reports? Beneficial ownership information may be disclosed only as set forth in § 1010.955.\" is supported, partial, unsupported, or contradicted by the given regulation text.\n\nGiven text: [ecfr:31/1010.950#b] The Secretary may make any information set forth in any report received pursuant to this chapter available to another agency... upon request... This is about general discretion for disclosure of BSA reports. It says \"may make any information set forth in any report\" available. It doesn't mention beneficial ownership information or restrictions. The claim says beneficial ownership info may be disclosed only as set forth in § 1010.955. There's no mention of that in the text. So the text does not support the claim that beneficial ownership info may only be disclosed per § 1010.955. The text does allow making any information in the report available. So the claim is not supported. It's also not contradicted, because it doesn't say anything about beneficial ownership info restrictions. So it is PARTIAL? Wait: The claim says \"Can the Treasury share beneficial ownership info under its general discretion to disclose BSA reports? Beneficial ownership info may be disclosed only as set forth in § 1010.955.\" The text states general discretion. But the second part says beneficial ownership info may be disclosed only as set forth in § 1010.955. The text doesn't mention § 1010.955 or that beneficial ownership info is restricted. The claim has two parts: first question: Can Treasury share beneficial ownership info under its general discretion? The text says yes, can share any info. So that part is supported by the text. But the second part \"Beneficial ownership info may be disclosed only as set forth in § 1010.955.\" The text does not provide that restriction. So claim contains a statement that is not in the text. So overall claim is partially supported: the general discretion part is supported. But the restriction part is not. So overall verdict is PARTIAL.\n\nWe need to quote the phrase that supports it: \"The Secretary may make any information set forth in any report received pursuant to this chapter available to another agency of the United States\" etc.\n\nReason: The regulation allows general disclosure of any information in BSA reports, but does not mention restrictions on beneficial ownership info.",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"PARTIAL\",\"quote\":\"The Secretary may make any information set forth in any report received pursuant to this chapter available to another agency of the United States, to an agency of a state or local government or to an agency of a foreign government\",\"reason\":\"The regulation permits general disclosure of information in BSA reports but does not address restrictions on beneficial ownership information.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_0d1c2caa-cb09-44a2-8f34-9675bf8f937e",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1796299777,
+  "id": "chatcmpl-51668d48-cc61-45a9-9ec2-83f3f31c5598",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_c5a89987dc",
+  "usage": {
+   "completion_time": 0.65282974,
+   "completion_tokens": 589,
+   "completion_tokens_details": {
+    "reasoning_tokens": 496
+   },
+   "prompt_time": 0.030170648,
+   "prompt_tokens": 444,
+   "queue_time": 0.046534769,
+   "total_time": 0.683000388,
+   "total_tokens": 1033
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01m8xwys3we1y98mngjh9hhr9m",
+   "seed": 1960467583
+  }
+ },
+ "seconds": 0.929
+}

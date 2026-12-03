@@ -1,0 +1,102 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: From what amount must a bank keep records of a funds transfer it originates? Transmittals of funds of $3,000 or more.\n\nRegulation text:\n[ecfr:31/1010.410#e]\nNonbank financial institutions. Each agent, agency, branch, or office located within the United States of a financial institution other than a bank is subject to the requirements of this paragraph (e) with respect to a transmittal of funds in the amount of $3,000 or more:",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We need to determine if the claim \"From what amount must a bank keep records of a funds transfer it originates? Transmittals of funds of $3,000 or more.\" is supported by the regulation text given. The regulation text is only about nonbank financial institutions, not banks. It states that each agent, agency, branch, or office located within the United States of a financial institution other than a bank is subject to the requirements of paragraph (e) with respect to a transmittal of funds in the amount of $3,000 or more. So the regulation text states that for nonbank institutions, transmittals of funds of $3,000 or more trigger requirements. Does that answer the claim? The claim: \"From what amount must a bank keep records of a funds transfer it originates? Transmittals of funds of $3,000 or more.\" The claim seems to be asserting that a bank must keep records for transmittals of funds $3,000 or more. The text doesn't mention banks; it mentions nonbank financial institutions. So the text does not support that a bank must keep records from $3,000. It does not state anything about banks. Thus the claim is unsupported.\n\nBut we need to check if the text contradicts the claim. The text does not mention banks, so it doesn't contradict. So it's unsupported.\n\nThus label: UNSUPPORTED, quote empty, reason: the regulation text refers only to nonbank financial institutions, not banks.",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"UNSUPPORTED\",\"quote\":\"\",\"reason\":\"The regulation text refers only to nonbank financial institutions, not banks.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_82fafff7-61c2-4d36-836a-520f8edfca42",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1796299529,
+  "id": "chatcmpl-fc7fb2cf-601d-48e9-8a29-5c5b1443f928",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_e189667b30",
+  "usage": {
+   "completion_time": 0.368048215,
+   "completion_tokens": 346,
+   "completion_tokens_details": {
+    "reasoning_tokens": 303
+   },
+   "prompt_time": 0.12713781,
+   "prompt_tokens": 408,
+   "queue_time": 0.320269334,
+   "total_time": 0.495186025,
+   "total_tokens": 754
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01m8xwq6vwenvs0ybmp97y06s3",
+   "seed": 124982602
+  }
+ },
+ "seconds": 1.504
+}

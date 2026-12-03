@@ -1,0 +1,102 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: Does a special measure bar U.S. banks from keeping correspondent accounts for Bank of Dandong? It shall not open or maintain such an account.\n\nRegulation text:\n[ecfr:31/1010.660#b/1]\nOpening or maintaining correspondent accounts for Bank of Dandong. A covered financial institution shall not open or maintain in the United States a correspondent account for, or on behalf of, Bank of Dandong.",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We need to check claim: \"Does a special measure bar U.S. banks from keeping correspondent accounts for Bank of Dandong? It shall not open or maintain such an account.\" The regulation text: \"[ecfr:31/1010.660#b/1] Opening or maintaining correspondent accounts for Bank of Dandong. A covered financial institution shall not open or maintain in the United States a correspondent account for, or on behalf of, Bank of Dandong.\"\n\nSo the claim states: \"Does a special measure bar U.S. banks from keeping correspondent accounts for Bank of Dandong? It shall not open or maintain such an account.\" The regulation states that covered financial institution shall not open or maintain such account. So claim is that this special measure bars U.S. banks from keeping correspondent accounts for Bank of Dandong. The regulation indeed says they shall not open or maintain such account. So it's supported.\n\nThus verdict: SUPPORTED. Quote: \"A covered financial institution shall not open or maintain in the United States a correspondent account for, or on behalf of, Bank of Dandong.\" Reason: The regulation explicitly prohibits opening/maintaining such accounts.",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"SUPPORTED\",\"quote\":\"A covered financial institution shall not open or maintain in the United States a correspondent account for, or on behalf of, Bank of Dandong.\",\"reason\":\"The regulation explicitly prohibits U.S. banks from opening or maintaining correspondent accounts for Bank of Dandong.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_bd1aa1c5-236c-416c-9f45-2d4753df78e7",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1796299714,
+  "id": "chatcmpl-196583f1-ade4-42fd-bcb9-b6c383152449",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_5979a0e1b7",
+  "usage": {
+   "completion_time": 0.329984204,
+   "completion_tokens": 310,
+   "completion_tokens_details": {
+    "reasoning_tokens": 234
+   },
+   "prompt_time": 0.022754553,
+   "prompt_tokens": 392,
+   "queue_time": 0.368363132,
+   "total_time": 0.352738757,
+   "total_tokens": 702
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01m8xwwvpae8raq75qy1pk8xyv",
+   "seed": 1666014241
+  }
+ },
+ "seconds": 0.924
+}

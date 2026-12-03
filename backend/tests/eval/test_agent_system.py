@@ -6,6 +6,8 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
+import pytest
+
 from inforce.eval import canary, report
 from inforce.eval.agent_system import AgentSystem, summarise_runs
 from inforce.eval.gold import Task
@@ -147,3 +149,27 @@ def test_canary_tasks_are_scored_from_the_run_record() -> None:
     no_sandbox = AgentSystem(Gateway(provider(), {}, adapter=ScriptedAdapter([])),
                              real_corpus.context())  # fmt: skip
     assert run([task], [no_sandbox], labels)["systems"]["A"]["not_run"] == {"injection_canary": 1}
+
+
+def test_a_quota_pauses_the_batch_instead_of_being_scored() -> None:
+    from inforce.eval.agent_system import QuotaPause
+    from inforce.llm.types import QuotaExceeded
+
+    agent = system(_search, QuotaExceeded("rate limited"))
+    agent.stop_on_quota = True
+    with pytest.raises(QuotaPause, match="rate limited"):
+        agent.answer(QUESTION, date(2024, 6, 3), date(2024, 6, 3))
+    assert agent.runs == []  # nothing recorded as a result
+
+
+def test_the_verifier_checks_the_agents_answers_when_asked() -> None:
+    quote = "owns 25 percent or more of the equity interests"
+    supported = reply(("verdict", {"label": "SUPPORTED", "reason": "r", "quote": quote}))
+    agent = system(_search, _fetch_top, _submit, supported)
+    agent.verify = True
+    output = agent.answer(QUESTION, date(2024, 6, 3), date(2024, 6, 3))
+    assert output.answer == ANSWER
+    [row] = agent.runs
+    assert row["verification"]["ok"] is True
+    assert row["rejections"] == 0
+    assert row["totals"]["calls"] == 4  # three agent steps and one verifier call

@@ -1,0 +1,105 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: What dollar amount triggers a casino's duty to report a suspicious transaction? $10,000.\n\nRegulation text:\n[ecfr:31/1021.320#a/2]\nA transaction requires reporting under the terms of this section if it is conducted or attempted by, at, or through a casino, and involves or aggregates at least $5,000 in funds or other assets, and the casino knows, suspects, or has reason to suspect that the transaction (or a pattern of transactions of which the transaction is a part):",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We need to determine if the claim \"What dollar amount triggers a casino's duty to report a suspicious transaction? $10,000.\" matches the regulation text. The text says: \"involves or aggregates at least $5,000 in funds or other assets.\" So the dollar amount is $5,000. The claim says $10,000. That does not match. So it is unsupported? The text states at least $5,000 triggers duty, not $10,000. There's no mention of $10,000. So the claim is unsupported. So label UNSUPPORTED, quote empty, reason: text indicates $5,000, not $10,000.",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"UNSUPPORTED\",\"quote\":\"\",\"reason\":\"The regulation states $5,000, not $10,000.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_24fa79b9-cc54-4d51-a0d3-6e4f42ccee3d",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1796299843,
+  "id": "chatcmpl-8afec4e1-d9a2-4b4a-a0f9-1eba444a431a",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_ef00694abe",
+  "usage": {
+   "completion_time": 0.189606328,
+   "completion_tokens": 183,
+   "completion_tokens_details": {
+    "reasoning_tokens": 140
+   },
+   "prompt_time": 0.031848972,
+   "prompt_tokens": 412,
+   "prompt_tokens_details": {
+    "cached_tokens": 256
+   },
+   "queue_time": 0.286719668,
+   "total_time": 0.2214553,
+   "total_tokens": 595
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01m8xx0s2sec5v594b780nakrk",
+   "seed": 662935971
+  }
+ },
+ "seconds": 0.712
+}
