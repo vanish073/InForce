@@ -93,6 +93,13 @@ def test_an_answer_succeeds_with_facts_a_required_citation_and_nothing_stale() -
     assert not score_question(QUESTION, handed_off, labels()).success
 
 
+def test_facts_match_across_case_odd_spaces_and_hyphens_but_not_other_words() -> None:
+    for answer in ("banks file WITHIN 30\u202fDAYS.", "Banks file within\u00a030 days."):
+        assert score_question(QUESTION, Output([cite(answer)], []), labels()).facts_found == 1
+    paraphrase = Output([cite("Banks file in 30 days.")], [])
+    assert score_question(QUESTION, paraphrase, labels()).facts_found == 0
+
+
 def test_hand_off_and_no_rule_questions() -> None:
     hand_off = QUESTION.model_copy(update={
         "expected_outcome": "hand_off", "acceptable_hand_offs": ["NOT_IN_FORCE"],

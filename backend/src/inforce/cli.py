@@ -369,6 +369,8 @@ def _cmd_eval_run(args: argparse.Namespace) -> int:
         tasks = [t for t in tasks if t.id in wanted_ids]
     if args.types:
         tasks = [t for t in tasks if t.type in {x.strip() for x in args.types.split(",")}]
+    if args.interleave:
+        tasks = run.interleave(tasks)
     labels = Labels.from_data(data_dir)
     problems = [p for task in tasks for p in gold.check(task, labels)]
     if problems:
@@ -677,6 +679,8 @@ def build_parser() -> argparse.ArgumentParser:
     )
     eval_run.add_argument("--stop-on-quota", action="store_true", help="pause the batch when the "
                           "provider's quota runs out, instead of scoring a hand-off")  # fmt: skip
+    eval_run.add_argument("--interleave", action="store_true", help="take the tasks in turn from "
+                          "each type, so a long run covers every type early")  # fmt: skip
     eval_run.add_argument("--reports", default="eval/reports")
     eval_run.add_argument("--baselines", help="also write eval/baselines/<system>.json here")
     eval_run.add_argument("--readme", help="also update the scoreboard in this README")

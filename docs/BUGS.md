@@ -196,6 +196,37 @@ Each found by the first live runs, after every scripted test had passed:
 * **`inforce ask` leaked its MongoDB connection.** *Found* by the end-to-end test of the command,
   because pytest turns an unclosed client into an error. *Fix:* the store is closed on every exit.
 
+The first 16 gold questions of the full run (recorded on Groq, 2026-12-03 to 12-04) succeeded 7
+times. Every failure was ours. They were *found* by replaying the recordings and reading each
+failed run's messages before recording the other 64, and all were fixed before the run began again:
+
+* **A list took one call per item.** `fetch_clause` returned one paragraph, so the model read
+  (c)(1)(ii)(A), then (B), then (C), and four runs spent their 12 calls before answering. Two more
+  calls failed because `path` was refused next to `clause_id`, which models pass naturally. *Fix:*
+  one call returns the clause, the lead-ins of the paragraphs around it and all its subparagraphs
+  (each with its own id and interval, up to 3,000 characters, the rest named in `more`); `path`
+  with a `clause_id` reads that paragraph of the same section.
+* **The last call was spent on another search.** After the budget warning the model still asked
+  for a tool it could not use in time. *Fix:* the call after the warning offers only
+  `submit_answer` and `hand_off`.
+* **One nudge per run.** A second plain-text answer, however late, ended the run as `PROTOCOL`.
+  *Fix:* a nudge answers one reply; only two in a row end the run (also on resume).
+* **The verifier judged a clause without its lead-in.** "(d)(1) … owns 25 percent or more" does
+  not say "beneficial owner"; the lead-in of (d) does. *Fix:* each cited clause is shown with its
+  lead-ins and subparagraphs, as the agent read it.
+* **The verifier rejected the question's own date** ("As of September 2, 2025, …"), which no
+  clause states, and **a bare "Yes."**, which states nothing. *Fix:* Gate B accepts the as-of
+  date; "Yes." and "No." belong to the sentence after them.
+* **Quotes through a list, and hyphens.** Models join a list's items with "; " and write
+  "legal-entity customer" (with U+2011) for "legal entity customer". *Fix:* a quote may be pieces
+  of the text, each long enough, and hyphens fold to spaces.
+* **The scorer missed right answers.** "More than 20 full‑time employees" (U+2011) did not match
+  the gold "full time". *Fix:* facts match with case, odd spaces and hyphens folded; the words
+  must still be the gold's ("no later than" for the gold "not later than" still fails, and the
+  prompt now asks for the regulation's exact words).
+
+*Lesson:* look at the first results of a long run before paying for the rest of it.
+
 ---
 
 ## 4. Process mistakes (caught before they shipped)

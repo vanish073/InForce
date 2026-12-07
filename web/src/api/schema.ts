@@ -65,6 +65,9 @@ export interface ClauseView {
   child_paths: string[];
   interval: Interval;
   witness: string[];
+  context?: Excerpt[];
+  subparagraphs?: Excerpt[];
+  more?: string[];
 }
 
 export interface Counts {
@@ -186,6 +189,13 @@ export type ErrorCode = "NO_MATCH" | "NO_MATCH_IN_FORCE" | "WITHDRAWN_AS_OF" | "
 export interface ErrorDetail {
   code: string;
   message: string;
+}
+
+export interface Excerpt {
+  clause_id: string;
+  citation: string;
+  text: string;
+  interval: Interval;
 }
 
 export interface FetchClauseInput {

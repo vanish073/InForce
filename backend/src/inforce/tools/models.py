@@ -115,16 +115,27 @@ class SearchOutput(_Model):
 class FetchClauseInput(_Model):
     clause_id: str | None = None
     doc_ref: str | None = None  # "31 CFR 1010.380", "§ 1010.380"
-    path: str | None = None  # "a/1/i" or "(a)(1)(i)"; empty: the section itself
+    # "a/1/i" or "(a)(1)(i)"; empty: the section itself. With clause_id: a paragraph of that
+    # clause's section (models pass a clause_id and the path of one of its subparagraphs).
+    path: str | None = None
     as_of: date
 
     @model_validator(mode="after")
     def _one_way(self) -> FetchClauseInput:
-        if (self.clause_id is None) == (self.doc_ref is None):
+        if self.clause_id is None and self.doc_ref is None:
             raise ValueError("give either clause_id, or doc_ref (and path)")
-        if self.clause_id is not None and self.path is not None:
-            raise ValueError("path goes with doc_ref, not with clause_id")
+        if self.clause_id is not None and self.doc_ref is not None:
+            raise ValueError("give either clause_id or doc_ref, not both")
         return self
+
+
+class Excerpt(_Model):
+    """A clause around the one fetched: an enclosing paragraph's lead-in, or a subparagraph."""
+
+    clause_id: str
+    citation: str
+    text: str
+    interval: Interval
 
 
 class ClauseView(_Model):
@@ -141,6 +152,12 @@ class ClauseView(_Model):
     child_paths: list[str]
     interval: Interval
     witness: list[str]  # edges that set this interval
+    # The enclosing paragraphs' lead-ins, outermost first ("(d) Beneficial owner means each of
+    # the following:"), and the subparagraphs in document order, all in force on as_of, so one
+    # call reads a whole list. Subparagraphs stop at a size limit: ``more`` names what is left.
+    context: list[Excerpt] = Field(default_factory=list)
+    subparagraphs: list[Excerpt] = Field(default_factory=list)
+    more: list[str] = Field(default_factory=list)
 
 
 # -- outline --------------------------------------------------------------------------------------

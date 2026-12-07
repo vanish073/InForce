@@ -10,7 +10,7 @@ from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 
 from inforce.domain.timeline import ValidityStatus
-from inforce.tools.read import ReadContext, call
+from inforce.tools.read import SUBPARAGRAPHS, ReadContext, call
 from tests import real_corpus
 
 
@@ -44,6 +44,39 @@ def test_fetch_clause_returns_the_text_in_force_with_its_interval_and_witness() 
     assert new["parent_path"] == "a/1"
     again = data("fetch_clause", {"clause_id": new["clause_id"], "as_of": "2025-06-01"})
     assert again == new
+
+
+def test_fetch_clause_reads_a_list_in_one_call() -> None:
+    """The lead-ins above a clause and its subparagraphs, in document order, each with its own
+    id, citation and interval; past the size limit the rest are named in ``more``."""
+    initial = data("fetch_clause", {"doc_ref": "1010.380(a)(1)", "as_of": "2025-06-01"})
+    assert [c["citation"] for c in initial["context"]] == ["31 CFR 1010.380(a)"]
+    items = [s["citation"] for s in initial["subparagraphs"]]
+    assert items[:3] == ["31 CFR 1010.380(a)(1)(i)", "31 CFR 1010.380(a)(1)(ii)",
+                         "31 CFR 1010.380(a)(1)(iii)"]  # fmt: skip
+    assert all(s["interval"]["valid_from"] <= "2025-06-01" for s in initial["subparagraphs"])
+    leaf = data("fetch_clause", {"doc_ref": "1010.380(a)(1)(ii)", "as_of": "2025-06-01"})
+    assert leaf["subparagraphs"] == leaf["more"] == []
+    assert [c["citation"] for c in leaf["context"]] == ["31 CFR 1010.380(a)",
+                                                        "31 CFR 1010.380(a)(1)"]  # fmt: skip
+    whole = data("fetch_clause", {"doc_ref": "1010.380", "as_of": "2025-06-01"})
+    shown = sum(len(s["text"]) for s in whole["subparagraphs"])
+    assert shown <= SUBPARAGRAPHS
+    assert whole["more"]  # the section is longer than one call returns
+    assert set(whole["more"]).isdisjoint(s["citation"] for s in whole["subparagraphs"])
+
+
+def test_fetch_clause_takes_a_path_with_a_clause_id() -> None:
+    parent = data("fetch_clause", {"doc_ref": "1010.380(a)(1)", "as_of": "2025-06-01"})
+    for path in ("(a)(1)(ii)", "a/1/ii", "(ii)", "ii"):  # absolute, or under that clause
+        child = data("fetch_clause", {"clause_id": parent["clause_id"], "path": path,
+                                      "as_of": "2025-06-01"})  # fmt: skip
+        assert child["citation"] == "31 CFR 1010.380(a)(1)(ii)", path
+    other = data("fetch_clause", {"clause_id": parent["clause_id"], "path": "(b)",
+                                  "as_of": "2025-06-01"})  # fmt: skip
+    assert other["citation"] == "31 CFR 1010.380(b)"  # a path of the same section
+    both = {"clause_id": parent["clause_id"], "doc_ref": "1010.380", "as_of": "2025-06-01"}
+    assert error("fetch_clause", both)["code"] == "INVALID_ARGUMENT"
 
 
 def test_fetch_clause_errors_say_why_and_never_carry_text() -> None:
@@ -196,8 +229,8 @@ def requests(draw: st.DrawFn) -> tuple[str, dict[str, Any], date]:
 def returned_clause_ids(tool: str, out: dict[str, Any]) -> list[str]:
     if tool == "search":
         return [h["clause_id"] for h in out["hits"]]
-    if tool == "fetch_clause":
-        return [out["clause_id"]]
+    if tool == "fetch_clause":  # the clause, the lead-ins around it and its subparagraphs
+        return [out["clause_id"]] + [x["clause_id"] for x in out["context"] + out["subparagraphs"]]
     return [e["clause_id"] for e in out["entries"]]
 
 

@@ -17,6 +17,7 @@ from datetime import date
 from inforce.eval.gold import Question, Task, parse_ref, ref_text
 from inforce.eval.labels import Labels, Status, norm
 from inforce.eval.systems import FR_COMMENTARY, Cited, Output
+from inforce.verify.verifier import fold
 
 FRESH = "fresh"
 STALE = "stale"
@@ -81,12 +82,14 @@ class QuestionResult:
 def score_question(question: Question, output: Output, labels: Labels) -> QuestionResult:
     classes = [classify(c, question, labels) for c in output.citations]
     context = [classify(c, question, labels) for c in output.context]
-    answer = norm(output.answer)
+    answer = fold(output.answer)
     satisfied = sum(
         any(satisfies(c, ref, labels, question.as_of) for c in output.citations for ref in group)
         for group in question.required_citations
     )
-    facts_found = sum(all(norm(v) in answer for v in f.values) for f in question.must_include)
+    # Facts are matched as the verifier matches quotes: case, odd spaces and hyphens folded
+    # ("full-time" written with U+2011 is "full time"); the words themselves must be the gold's.
+    facts_found = sum(all(fold(v) in answer for v in f.values) for f in question.must_include)
     stale = STALE in classes
     if question.expected_outcome == "hand_off":
         success = output.hand_off in question.acceptable_hand_offs

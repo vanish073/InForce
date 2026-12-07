@@ -240,6 +240,29 @@ def test_a_long_run_continues_in_a_new_segment_with_its_evidence() -> None:
     assert comparable(again.run()) == comparable(result)
 
 
+def test_a_seed_stays_small_however_much_was_read() -> None:
+    """Fetching whole lists adds every item to the evidence; the seed repeats the latest reads in
+    reading order, names the others, and keeps the tail of the work log, inside a fixed size."""
+    from inforce.agent.loop import SEED_EVIDENCE, SEED_NAMED, SEED_WORK, Evidence
+
+    gateway = Gateway(provider(), {}, adapter=ScriptedAdapter([]))
+    run = Run(gateway, context(), AsOfTask("q?", date(2024, 6, 3), date(2024, 6, 3)), BUDGET)
+    interval = {"valid_from": "2024-01-01", "valid_until": None}
+    for i in range(200):
+        run.evidence[f"dc_{i}"] = Evidence(f"dc_{i}", f"31 CFR 1010.380(c)(2)({i})", interval,
+                                           f"Clause {i} text. " * 20, True)  # fmt: skip
+    run.work = [f"step {i}: fetch_clause(...) → read 31 CFR 1010.380(c)(2)({i})" for i in range(60)]
+    seed = run._seed()
+    header = len(run.task.render()) + 400
+    assert len(seed) <= header + SEED_EVIDENCE + SEED_NAMED + SEED_WORK + 200
+    assert "dc_199 |" in seed  # the latest read, with its text
+    assert "dc_0 |" not in seed  # an early one is only named, if at all
+    assert "also read (fetch_clause again to quote): " in seed
+    assert seed.index("dc_198 |") < seed.index("dc_199 |")  # in reading order
+    assert "(earlier calls omitted)" in seed
+    assert "step 59: " in seed
+
+
 def test_new_tool_results_alone_can_start_a_segment() -> None:
     """The last prompt was small; the next request also carries ten search hits. The limit is
     checked on the request about to be sent (Shift 10: Groq refused one the old rule allowed)."""

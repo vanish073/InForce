@@ -173,3 +173,14 @@ def test_the_verifier_checks_the_agents_answers_when_asked() -> None:
     assert row["verification"]["ok"] is True
     assert row["rejections"] == 0
     assert row["totals"]["calls"] == 4  # three agent steps and one verifier call
+
+
+def test_interleave_takes_the_types_in_turn() -> None:
+    from types import SimpleNamespace
+
+    from inforce.eval.run import interleave
+
+    tasks = [SimpleNamespace(id=i, type=t) for i, t in
+             enumerate(["a", "a", "a", "b", "c", "c"])]  # fmt: skip
+    ordered = interleave(tasks)  # type: ignore[arg-type]
+    assert [t.id for t in ordered] == [0, 3, 4, 1, 5, 2]

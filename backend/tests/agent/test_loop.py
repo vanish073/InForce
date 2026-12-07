@@ -15,7 +15,7 @@ from typing import Any
 
 import pytest
 
-from inforce.agent.loop import ANSWERED, HANDED_OFF, AsOfTask, Budget, Run, _norm
+from inforce.agent.loop import ANSWERED, HANDED_OFF, AsOfTask, Budget, Run
 from inforce.agent.tools import AS_OF_TOOLS, BUDGET_SPENT, NUDGE, SYSTEM, HandOff, prompt_hash
 from inforce.domain.ids import normalize_text
 from inforce.llm import config as cfg
@@ -25,6 +25,7 @@ from inforce.llm.gateway import Gateway
 from inforce.llm.quota import QuotaPolicy
 from inforce.llm.types import CassetteMiss, Json, ProviderError, QuotaExceeded
 from inforce.tools.read import ReadContext
+from inforce.verify.verifier import fold
 from tests import real_corpus
 from tests.llm.fakes import ScriptedAdapter, provider, reply, tool_outputs
 
@@ -142,8 +143,8 @@ def test_quotes_match_across_odd_spaces_hyphens_and_quote_marks() -> None:
         quote = "relationship or\u00a0otherwise, owns 25\u202fpercent or more"
         hyphen = "non\u2011breaking"
         assert normalize_text(hyphen) != "non-breaking"  # NFKC alone does not fold it
-        assert _norm(hyphen) == "non-breaking"
-        assert _norm("\u201cbeneficial owner\u201d") == '"beneficial owner"'
+        assert fold(hyphen) == fold("non-breaking") == "non breaking"
+        assert fold("\u201cbeneficial owner\u201d") == '"beneficial owner"'
         return reply(("submit_answer", {"answer": "25 percent", "citations": [
             {"clause_id": clause["clause_id"], "quote": quote}]}))  # fmt: skip
 
@@ -261,6 +262,82 @@ def test_two_replies_without_tools_hand_off_protocol() -> None:
     assert (result.status, result.hand_off) == (HANDED_OFF, HandOff.PROTOCOL)
 
 
+def test_a_nudge_answers_one_reply_not_the_whole_run() -> None:
+    """Plain text, then research, then plain text again: two nudges, no PROTOCOL hand-off (the
+    model tends to write its answer out once before calling submit_answer)."""
+
+    def nudged(body: Json) -> Json:
+        assert body["messages"][-1] == {"role": "user", "content": NUDGE}
+        return _fetch_top(body)
+
+    gw, adapter = gateway([_search, reply(text="25 percent."), nudged,
+                           reply(text="It is 25 percent."), _submit])  # fmt: skip
+    result = run(gw)
+    assert result.status == ANSWERED
+    assert sum(1 for b in adapter.sent if b["messages"][-1].get("content") == NUDGE) == 2
+
+
+def test_a_resumed_run_knows_a_nudge_was_answered() -> None:
+    from inforce.agent.runlog import RunLog
+
+    log = RunLog.memory()
+    gw, _ = gateway([_search, reply(text="25 percent."), _fetch_top, RuntimeError("crash")])
+    with pytest.raises(RuntimeError):
+        run(gw, log=log)
+    gw, _ = gateway([reply(text="Still 25 percent."), _submit])
+    result = Run(gw, context(), TASK, Budget(), log=log).run()
+    assert result.status == ANSWERED  # the second text reply is nudged, not a PROTOCOL hand-off
+
+
+def test_one_fetch_reads_a_list_and_its_items_can_be_cited_and_quoted_through() -> None:
+    """fetch_clause returns the lead-in above a clause and its subparagraphs; each subparagraph
+    is evidence of its own, and a quote of the parent may run through its items."""
+
+    def fetch_list(body: Json) -> Json:
+        del body
+        return reply(("fetch_clause", {"doc_ref": "31 CFR 1010.230", "path": "(d)",
+                                       "as_of": "2024-06-03"}))  # fmt: skip
+
+    def cite_item(body: Json) -> Json:
+        data = tool_outputs(body)[-1]["data"]
+        assert "interval" not in data["subparagraphs"][0]  # kept out of the model's tokens
+        item = next(x for x in data["subparagraphs"] if x["citation"] == CDD_D1)
+        return reply(("submit_answer", {"answer": ANSWER, "citations": [
+            {"clause_id": item["clause_id"], "quote": "owns 25 percent or more"},
+            {"clause_id": data["clause_id"],
+             "quote": "beneficial owner means each of the following: ... owns 25 percent or more"},
+        ]}))  # fmt: skip
+
+    gw, _ = gateway([fetch_list, cite_item])
+    result = run(gw)
+    assert result.status == ANSWERED, result.explanation
+    assert [c.citation for c in result.citations] == [CDD_D1, "31 CFR 1010.230(d)"]
+    item = next(e for e in result.evidence if e.citation == CDD_D1)
+    assert item.complete
+    assert item.interval["valid_from"] <= "2024-06-03"
+
+
+def test_a_path_with_a_clause_id_reads_that_paragraph() -> None:
+    def fetch_parent(body: Json) -> Json:
+        del body
+        return reply(("fetch_clause", {"doc_ref": "31 CFR 1010.230(d)", "as_of": "2024-06-03"}))
+
+    def fetch_child(body: Json) -> Json:
+        parent = tool_outputs(body)[-1]["data"]["clause_id"]
+        return reply(
+            ("fetch_clause", {"clause_id": parent, "path": "(d)(1)", "as_of": "2024-06-03"}),
+            ("fetch_clause", {"clause_id": parent, "path": "1", "as_of": "2024-06-03"}),
+        )
+
+    def check(body: Json) -> Json:
+        absolute, relative = tool_outputs(body)[-2:]
+        assert absolute["data"]["citation"] == relative["data"]["citation"] == CDD_D1
+        return _submit({"messages": [m for m in body["messages"] if m["role"] == "tool"][-1:]})
+
+    gw, _ = gateway([fetch_parent, fetch_child, check])
+    assert run(gw).status == ANSWERED
+
+
 # -- budgets ------------------------------------------------------------------------------------
 
 
@@ -273,6 +350,10 @@ def test_a_spent_step_budget_asks_for_a_terminal_tool_then_hands_off() -> None:
     result = run(gw, Budget(steps=1))
     assert (result.status, result.hand_off) == (HANDED_OFF, HandOff.BUDGET_EXHAUSTED)
     assert len(adapter.sent) == 2  # one call past the budget, to let it finish
+    # and that call offers only the terminal tools, so it cannot be spent on another search
+    offered = [[t["function"]["name"] for t in b["tools"]] for b in adapter.sent]
+    assert offered[0] == [t.name for t in AS_OF_TOOLS]
+    assert offered[1] == ["submit_answer", "hand_off"]
     assert any(e["payload"].get("purpose") == "budget" for e in result.events)
 
 

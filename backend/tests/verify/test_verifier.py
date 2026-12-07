@@ -18,7 +18,7 @@ from inforce.llm.types import Json, QuotaExceeded
 from inforce.store.base import MemoryStore
 from inforce.tools.read import ReadContext
 from inforce.verify.numbers import missing, quantities
-from inforce.verify.verifier import Label, Source, Verifier, claims
+from inforce.verify.verifier import Label, Source, Verifier, claims, quoted
 from tests import real_corpus
 from tests.agent.test_loop import ANSWER, _fetch_top, _search, _submit
 from tests.llm.fakes import ScriptedAdapter, provider, reply, tool_outputs
@@ -93,6 +93,72 @@ def test_an_answer_splits_into_claims_without_breaking_abbreviations() -> None:
         "The threshold is $10,000.",
     ]
     assert claims("One claim without a full stop") == ["One claim without a full stop"]
+
+
+def test_a_bare_yes_or_no_is_part_of_the_claim_that_follows() -> None:
+    assert claims("Yes. FinCEN may disclose it to a Federal agency. No other use.") == [
+        "Yes. FinCEN may disclose it to a Federal agency.", "No other use.",
+    ]  # fmt: skip
+    assert claims("No, it does not.") == ["No, it does not."]
+
+
+@pytest.mark.parametrize(
+    ("quote", "found"),
+    [
+        ("owns 25\u202fpercent or more", True),  # odd spaces
+        ("a legal\u2011entity customer", True),  # a hyphen where the text has a space
+        ("Each individual, if any; owns 25 percent or more", True),  # pieces of one text
+        ("Each individual, if any ... a legal entity customer", True),
+        ("Each individual, if any; owns 10 percent or more", False),  # one piece is not there
+        ("owns", False),  # too short to prove anything
+        ("percent; or", False),  # no piece is long enough
+    ],
+)
+def test_a_quote_may_run_through_pieces_of_the_text(quote: str, found: bool) -> None:
+    assert quoted(quote, [D1]) is found
+
+
+def test_an_answer_may_restate_the_questions_date() -> None:
+    sources = [SOURCE]
+    claim = "As of June 3, 2024, an owner of 25 percent or more is a beneficial owner."
+    assert Verifier(None).check_claim(claim, sources).missing == ["date:2024-06-03"]
+    assert Verifier(None).check_claim(claim, sources, as_of=AS_OF).missing == []
+    other = "As of June 4, 2024, an owner of 25 percent or more is a beneficial owner."
+    assert Verifier(None).check_claim(other, sources, as_of=AS_OF).missing == ["date:2024-06-04"]
+
+
+def test_a_cited_clause_is_checked_with_its_lead_in_and_subparagraphs() -> None:
+    """(d)(1) says "owns 25 percent or more"; only the lead-in of (d) says that this makes a
+    beneficial owner. The verifier sees both, as the agent did."""
+    adapter = ScriptedAdapter(
+        [verdict("SUPPORTED", "beneficial owner means each of the following")]
+    )
+    clause_id = _clause_id("31 CFR 1010.230(d)(1)", AS_OF)
+    report = Verifier(Gateway(provider(), {}, adapter=adapter)).check(
+        "A beneficial owner owns 25 percent or more.", [clause_id], context().at(AS_OF), AS_OF
+    )
+    assert report.ok
+    text = adapter.sent[0]["messages"][1]["content"]
+    assert "(within 31 CFR 1010.230(d): Beneficial owner." in text
+    assert "owns 25 percent or more" in text
+
+
+def test_a_quote_may_run_from_a_lead_in_into_its_items() -> None:
+    """The model reads (c)(1)(ii) "Any entity that is:" with items (A) to (C), and quotes them as
+    one passage; the citations between the items in its prompt are not part of the quote."""
+    as_of = date(2025, 6, 2)
+    quote = (
+        "Any entity that is: A corporation, limited liability company, or other entity; "
+        "Formed under the law of a foreign country; and Registered to do business"
+    )
+    adapter = ScriptedAdapter([verdict("SUPPORTED", quote)])
+    clause_id = _clause_id("31 CFR 1010.380(c)(1)(ii)", as_of)
+    report = Verifier(Gateway(provider(), {}, adapter=adapter)).check(
+        "A reporting company is a corporation formed under the law of a foreign country.",
+        [clause_id], context().at(as_of), as_of,
+    )  # fmt: skip
+    [claim] = report.claims
+    assert (claim.label, claim.quote_failed) == (Label.SUPPORTED, False)
 
 
 # -- Gate C ---------------------------------------------------------------------------------------

@@ -38,6 +38,7 @@ from inforce.tools.models import (
     DiffOutput,
     EdgeEntry,
     ErrorCode,
+    Excerpt,
     FetchClauseInput,
     HistoryInput,
     HistoryOutput,
@@ -58,6 +59,8 @@ from inforce.tools.models import (
 )
 
 SNIPPET = 300
+SUBPARAGRAPHS = 3000  # characters of subparagraph text one fetch_clause returns
+LEAD_IN = 400  # characters of each enclosing paragraph's text
 OUTLINE_PAGE = 200
 DIFF_PAGE = 100
 TITLE_MATCH = 0.6  # a title matches a description at this fuzzy score or above
@@ -199,6 +202,25 @@ def _view(ctx: ReadContext, clause: Clause, version: SectionVersion, as_of: date
     ]
     interval = _interval(clause.revision(ctx.known_at))
     assert interval is not None
+    in_version = _clauses_of(ctx, version)  # document order; a path can occur twice (eCFR)
+    first = _first_by_path(in_version)
+    context = []
+    for depth_up in range(1, clause.path.count("/") + 1 if clause.path else 0):
+        above = first.get("/".join(clause.path.split("/")[:depth_up]))
+        if above is not None and above.text:
+            context.append(_excerpt(ctx, above, LEAD_IN))
+    subparagraphs: list[Excerpt] = []
+    more: list[str] = []
+    room = SUBPARAGRAPHS
+    for below in in_version:
+        inside = below.path.startswith(clause.path + "/") if clause.path else bool(below.path)
+        if not inside:
+            continue
+        if more or len(below.text) > room:
+            more.append(below.path)  # in document order: the reader fetches these next
+            continue
+        subparagraphs.append(_excerpt(ctx, below, None))
+        room -= len(below.text)
     return ClauseView(
         clause_id=clause.id,
         citation=citation(clause.section, clause.path),
@@ -213,7 +235,25 @@ def _view(ctx: ReadContext, clause: Clause, version: SectionVersion, as_of: date
         child_paths=children,
         interval=interval,
         witness=list(clause.witness(ctx.known_at)),
+        context=context,
+        subparagraphs=subparagraphs,
+        more=more,
     )
+
+
+def _first_by_path(clauses: list[Clause]) -> dict[str, Clause]:
+    first: dict[str, Clause] = {}
+    for clause in clauses:
+        first.setdefault(clause.path, clause)
+    return first
+
+
+def _excerpt(ctx: ReadContext, clause: Clause, limit: int | None) -> Excerpt:
+    text = clause.text if limit is None or len(clause.text) <= limit else clause.text[:limit] + "…"
+    interval = _interval(clause.revision(ctx.known_at))
+    assert interval is not None
+    return Excerpt(clause_id=clause.id, citation=citation(clause.section, clause.path), text=text,
+                   interval=interval)  # fmt: skip
 
 
 def _not_in_force(ctx: ReadContext, clause: Clause, as_of: date) -> ToolFailure:
@@ -296,24 +336,32 @@ def search(ctx: ReadContext, request: SearchInput) -> SearchOutput:
 
 def fetch_clause(ctx: ReadContext, request: FetchClauseInput) -> ClauseView:
     as_of = request.as_of
+    relative: str | None = None  # with clause_id and path: the path read under that clause
     if request.clause_id is not None:
         position = ctx.corpus.position.get(request.clause_id)
         clause = ctx.corpus.clauses[position] if position is not None else None
         if clause is None or clause.revision(ctx.known_at) is None:
             raise fail(ErrorCode.UNKNOWN_REFERENCE, f"no clause {request.clause_id!r}")
-        if clause.status(as_of, ctx.known_at) is not ValidityStatus.IN_FORCE:
-            raise _not_in_force(ctx, clause, as_of)
-        version = ctx.corpus.version_at(clause.section, as_of, ctx.known_at)
-        if version is None or clause.id not in version.clause_ids:
-            raise AssertionError("a clause in force must be in the section version in force")
-        return _view(ctx, clause, version, as_of)
-    assert request.doc_ref is not None
-    section, ref_path = parse_ref(request.doc_ref)
-    path = parse_path(request.path) if request.path is not None else (ref_path or "")
-    version = _version(ctx, section, as_of)
-    for clause in _clauses_of(ctx, version):
-        if clause.path == path:
+        if request.path is None:
+            if clause.status(as_of, ctx.known_at) is not ValidityStatus.IN_FORCE:
+                raise _not_in_force(ctx, clause, as_of)
+            version = ctx.corpus.version_at(clause.section, as_of, ctx.known_at)
+            if version is None or clause.id not in version.clause_ids:
+                raise AssertionError("a clause in force must be in the section version in force")
             return _view(ctx, clause, version, as_of)
+        section, path = clause.section, parse_path(request.path)
+        if clause.path and path and not path.startswith(clause.path):
+            relative = f"{clause.path}/{path}"
+    else:
+        assert request.doc_ref is not None
+        section, ref_path = parse_ref(request.doc_ref)
+        path = parse_path(request.path) if request.path is not None else (ref_path or "")
+    version = _version(ctx, section, as_of)
+    by_path = _first_by_path(_clauses_of(ctx, version))
+    if path not in by_path and relative in by_path:
+        path = relative
+    if path in by_path:
+        return _view(ctx, by_path[path], version, as_of)
     others = [
         c
         for c in ctx.corpus.clauses

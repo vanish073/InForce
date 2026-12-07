@@ -27,10 +27,13 @@ from inforce.domain.ids import normalize_text
 from inforce.domain.timeline import ValidityStatus
 from inforce.llm.gateway import Gateway
 from inforce.llm.types import Message, Request, ToolSpec
-from inforce.tools.read import ReadContext, citation
+from inforce.tools.models import FetchClauseInput
+from inforce.tools.read import ReadContext, citation, fetch_clause
 from inforce.verify.numbers import missing
 
 QUOTE_MIN = 8
+SOURCES_CHARS = 9000  # subparagraph text shown with an answer's cited clauses, in all
+SUBPARAGRAPH_FLOOR = 1500  # but at least this much for each cited clause
 
 
 class Label(StrEnum):
@@ -48,8 +51,26 @@ _ASCII = str.maketrans({"\u2010": "-", "\u2011": "-", "\u2012": "-", "\u2018": "
 
 def fold(text: str) -> str:
     """Text for substring checks: models write odd spaces (U+202F), non-breaking hyphens and curly
-    quotes where the regulation has plain ones, and the reverse."""
-    return normalize_text(text).translate(_ASCII).lower()
+    quotes where the regulation has plain ones, and the reverse; and they hyphenate compounds the
+    regulation writes open ("legal-entity customer", "full-time") or the reverse, so a hyphen
+    folds to a space."""
+    folded = normalize_text(text).translate(_ASCII).lower().replace("-", " ")
+    return " ".join(folded.split())
+
+
+_PIECES = re.compile(r"\s*(?:\.\.\.|\u2026|;)\s*")
+
+
+def quoted(quote: str, texts: list[str]) -> bool:
+    """Whether ``quote`` is copied from ``texts``. A quote may run through a list's items, which
+    models join with "; " or elide with "...": each piece must be in the text, in any of them (or
+    across two that follow each other), and together they must be long enough to prove anything."""
+    haystack = fold(" ".join(texts))
+    pieces = [fold(p) for p in _PIECES.split(quote)]
+    pieces = [p for p in pieces if len(p) >= 3]
+    if not pieces or max(len(p) for p in pieces) < QUOTE_MIN:
+        return False
+    return all(p in haystack for p in pieces)
 
 
 # -- claims ---------------------------------------------------------------------------------------
@@ -72,7 +93,13 @@ def claims(answer: str) -> list[str]:
         sentences.append(candidate.strip())
         start = end
     sentences.append(text[start:].strip())
-    return [s for s in sentences if len(s) > 3]
+    merged: list[str] = []
+    for sentence in sentences:
+        if merged and re.fullmatch(r"(?i)(?:yes|no)\W*", merged[-1]):
+            merged[-1] = f"{merged[-1]} {sentence}"  # "Yes." says nothing a clause can support
+        else:
+            merged.append(sentence)
+    return [s for s in merged if len(s) > 3]
 
 
 # -- results --------------------------------------------------------------------------------------
@@ -153,7 +180,14 @@ decides it; for UNSUPPORTED, leave it empty. reason: one short sentence."""
 @dataclass(frozen=True, slots=True)
 class Source:
     citation: str
-    text: str
+    text: str  # as the model reads it (with the subparagraphs' citations)
+    # The regulation's own words, in document order, for quote checks: a quote may run from a
+    # lead-in into its items ("Any entity that is: A corporation, …"), which ``text`` interrupts
+    # with citations. Empty: ``text`` is the clause's own words.
+    parts: tuple[str, ...] = ()
+
+    def words(self) -> list[str]:
+        return list(self.parts) or [self.text]
 
 
 class Verifier:
@@ -176,21 +210,26 @@ class Verifier:
             return str(Label.UNSUPPORTED), "", "the verifier gave no verdict", False
         label, quote = str(verdict["label"]), str(verdict.get("quote") or "")
         reason = str(verdict.get("reason") or "")
-        if label != Label.UNSUPPORTED:
-            found = len(quote.strip()) >= QUOTE_MIN and any(
-                fold(quote) in fold(s.text) for s in sources
-            )
-            if not found:
-                return str(Label.UNSUPPORTED), quote, reason, True
+        if label != Label.UNSUPPORTED and not any(quoted(quote, s.words()) for s in sources):
+            return str(Label.UNSUPPORTED), quote, reason, True
         return label, quote, reason, False
 
     def check_claim(
-        self, claim: str, sources: list[Source], *, quantities_of: str | None = None
+        self,
+        claim: str,
+        sources: list[Source],
+        *,
+        quantities_of: str | None = None,
+        as_of: date | None = None,
     ) -> ClaimCheck:
         """``quantities_of``: the part of the claim whose amounts and dates Gate B checks (all of
-        it by default; the evaluation passes the answer of a question-and-answer claim)."""
+        it by default; the evaluation passes the answer of a question-and-answer claim).
+        ``as_of``: the question's date, which an answer may restate ("As of September 2, 2025,
+        …") though no clause states it."""
         checked = claim if quantities_of is None else quantities_of
-        gaps = [f"{unit}:{value}" for unit, value in missing(checked, [s.text for s in sources])]
+        known = {("date", as_of.isoformat())} if as_of is not None else set()
+        gaps = [f"{unit}:{value}" for unit, value in missing(checked, [s.text for s in sources])
+                if (unit, value) not in known]  # fmt: skip
         if self.gateway is None:
             return ClaimCheck(claim, gaps, str(Label.SUPPORTED), "", "", False, False)
         label, quote, reason, failed = self.support(claim, sources)
@@ -199,6 +238,9 @@ class Verifier:
     def check(self, answer: str, clause_ids: list[str], reader: ReadContext, as_of: date) -> Report:
         corpus = reader.corpus
         stale, sources = [], []
+        # Subparagraph text per cited clause, so a claim's prompt stays inside a free tier's
+        # request limit however many clauses an answer cites (each clause's own text is whole).
+        room = max(SUBPARAGRAPH_FLOOR, SOURCES_CHARS // max(1, len(set(clause_ids))))
         for clause_id in dict.fromkeys(clause_ids):
             position = corpus.position.get(clause_id)
             if position is None:
@@ -208,8 +250,29 @@ class Verifier:
             cited = citation(clause.section, clause.path)
             if clause.status(as_of, reader.known_at) is not ValidityStatus.IN_FORCE:
                 stale.append(cited)
-            sources.append(Source(cited, clause.text))
+                sources.append(Source(cited, clause.text))
+                continue
+            sources.append(_in_context(reader, clause_id, as_of, room))
         report = Report(stale)
         for claim in claims(answer):
-            report.claims.append(self.check_claim(claim, sources))
+            report.claims.append(self.check_claim(claim, sources, as_of=as_of))
         return report
+
+
+def _in_context(reader: ReadContext, clause_id: str, as_of: date, room: int) -> Source:
+    """A cited clause as the agent read it: the lead-ins of the paragraphs around it ("beneficial
+    owner means each of the following:"), its text, and its subparagraphs, up to ``room``
+    characters of them."""
+    view = fetch_clause(reader, FetchClauseInput(clause_id=clause_id, as_of=as_of))
+    lines = [f"(within {c.citation}: {c.text})" for c in view.context]
+    parts = [c.text for c in view.context]
+    lines.append(view.text)
+    parts.append(view.text)
+    for part in view.subparagraphs:
+        line = f"{part.citation}: {part.text}"
+        if not part.text or len(line) > room:
+            continue
+        lines.append(line)
+        parts.append(part.text)
+        room -= len(line)
+    return Source(view.citation, "\n".join(lines), tuple(parts))

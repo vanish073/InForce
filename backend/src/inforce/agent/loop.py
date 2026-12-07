@@ -11,7 +11,7 @@ model call → tool calls → results until a terminal tool ends it. Every exit 
   terminal tool; if the next reply still has none → ``BUDGET_EXHAUSTED``.
 * A provider quota (client-side, or the provider's 429) → ``PROVIDER_QUOTA``; another provider
   failure → ``PROVIDER_ERROR``; a refusal → ``MODEL_REFUSAL``.
-* A reply with no tool call is nudged once; a second → ``PROTOCOL``.
+* A reply with no tool call is nudged; a second one in a row → ``PROTOCOL``.
 
 **Durable** (decision 2). Each model reply is appended to the run log before any of its tool calls
 runs, and the tool results (with what they added to the evidence ledger) right after. ``Run.run``
@@ -46,6 +46,7 @@ from inforce.agent.tools import (
     NUDGE,
     SUBMIT,
     SYSTEM,
+    TERMINAL_TOOLS,
     HandOff,
     prompt_hash,
 )
@@ -66,13 +67,18 @@ from inforce.llm.types import (
     Usage,
 )
 from inforce.tools.read import ReadContext, call
-from inforce.verify.verifier import Verifier, fold
+from inforce.verify.verifier import Verifier, quoted
 
 ANSWERED = "answered"
 HANDED_OFF = "handed_off"
 QUOTE_MIN = 8  # characters: a shorter quote proves nothing
 SEGMENT_TOKENS = 60_000  # a prompt above this starts a new segment
 EXCERPT = 600  # characters of each clause in a segment's seed
+# A seed's parts, in characters: what fits beside the frozen prefix (about 6,400 characters)
+# under the smallest segment limit (Groq's 5,200 tokens) with room left for a long tool result.
+SEED_EVIDENCE = 4000  # clauses repeated with their text, the latest reads first
+SEED_NAMED = 400  # the other clauses read, named only
+SEED_WORK = 2000  # the work log's latest lines
 
 type Checkpoint = Callable[[str], None]
 
@@ -181,9 +187,6 @@ class RunResult:
         return cls(**fields, events=events)
 
 
-_norm = fold  # quote checks fold odd spaces, hyphens and quote marks (verify.verifier.fold)
-
-
 def _without_nulls(payload: dict[str, Any]) -> dict[str, Any]:
     """Absent optional arguments: strict schemas send null, and some models send an empty list
     (``"sections": []``), which would otherwise mean "search no section at all"."""
@@ -211,6 +214,9 @@ def compact(envelope: dict[str, Any]) -> dict[str, Any]:
                                  for h in data["hits"]]}  # fmt: skip
     else:
         data = {k: v for k, v in data.items() if k not in drop}
+        for key in ("context", "subparagraphs"):  # their intervals stay in the evidence ledger
+            if data.get(key):
+                data[key] = [{k: v for k, v in x.items() if k != "interval"} for x in data[key]]
     return {**envelope, "data": data}
 
 
@@ -340,6 +346,8 @@ class Run:
                 self.steps = payload["step"]
                 self.messages.append(response.message())
                 self._pending = response
+                if response.tool_calls:
+                    self.nudged = False
             elif kind == "message":
                 self.messages.append(Message(role=payload["role"], text=payload["text"]))
                 if payload["purpose"] == "nudge":
@@ -405,6 +413,11 @@ class Run:
                 data["clause_id"], data["citation"], data["interval"], data["text"], True
             )
             changed.append(data["clause_id"])
+            for part in data.get("subparagraphs") or []:  # whole, each with its own interval
+                self.evidence[part["clause_id"]] = Evidence(
+                    part["clause_id"], part["citation"], part["interval"], part["text"], True
+                )
+                changed.append(part["clause_id"])
         elif tool == "search":
             for hit in data["hits"]:
                 known = self.evidence.get(hit["clause_id"])
@@ -419,7 +432,10 @@ class Run:
         seen = self.evidence.get(clause_id)
         if seen is None:
             return f"{clause_id} was not read in this run: search or fetch_clause it first"
-        if len(quote.strip()) < QUOTE_MIN or _norm(quote) not in _norm(seen.text):
+        # A clause's text includes its subparagraphs': models quote a list through its items.
+        inside = seen.citation + "("
+        below = [e.text for e in self.evidence.values() if e.citation.startswith(inside)]
+        if not quoted(quote, [seen.text, *below]):
             hint = "" if seen.complete else " (only a snippet was read: fetch_clause it)"
             return f"the quote for {clause_id} is not in its text{hint}"
         return None
@@ -532,11 +548,12 @@ class Run:
             if response.stop_reason is StopReason.PAUSE:
                 return None  # a paused turn: send it back as is to continue
             if self.nudged:
-                return self._hand_off(HandOff.PROTOCOL, "two replies without a tool call")
+                return self._hand_off(HandOff.PROTOCOL, "two replies in a row without a tool call")
             self.nudged = True
             self.messages.append(Message(role="user", text=NUDGE))
             self._append("message", {"role": "user", "text": NUDGE, "purpose": "nudge"})
             return None
+        self.nudged = False  # a nudge answers one reply in plain text, not the whole run
         self._verifier_entries = []
         results: list[dict[str, Any]] = []
         work: list[str] = []
@@ -601,13 +618,41 @@ class Run:
             "everything read so far and the calls made. Cite clauses by clause_id, quoting their "
             "text; fetch_clause any you need in full.", "", "Evidence read so far:",
         ]  # fmt: skip
-        for e in self.evidence.values():
-            until = e.interval.get("valid_until") or "further notice"
-            part = "" if e.complete else " (a search snippet)"
-            lines.append(f"- {e.clause_id} | {e.citation} | in force {e.interval['valid_from']} "
-                         f"to {until}{part} | {e.text[:EXCERPT]}")  # fmt: skip
-        lines += ["", "Work so far:", *(f"- {w}" for w in self.work)]
+        # The seed must leave room for the next tool result inside the segment limit, however
+        # much was read: a list fetched whole adds every item to the evidence. The latest reads
+        # are repeated with their text (in reading order), the rest named, the work log's tail.
+        shown: list[Evidence] = []
+        room = SEED_EVIDENCE
+        for e in reversed([e for e in self.evidence.values() if e.text]):
+            line = self._seed_line(e)
+            if len(line) > room:
+                break
+            shown.insert(0, e)
+            room -= len(line)
+        lines += [self._seed_line(e) for e in shown]
+        others = [e.citation for e in self.evidence.values() if e.text and e not in shown]
+        if others:
+            named = ", ".join(others)
+            if len(named) > SEED_NAMED:
+                named = named[:SEED_NAMED].rsplit(", ", 1)[0] + ", …"
+            lines.append(f"- also read (fetch_clause again to quote): {named}")
+        work: list[str] = []
+        room = SEED_WORK
+        for w in reversed(self.work):
+            if len(w) + 3 > room:
+                work.insert(0, "(earlier calls omitted)")
+                break
+            work.insert(0, w)
+            room -= len(w) + 3
+        lines += ["", "Work so far:", *(f"- {w}" for w in work)]
         return "\n".join(lines)
+
+    @staticmethod
+    def _seed_line(e: Evidence) -> str:
+        until = e.interval.get("valid_until") or "further notice"
+        part = "" if e.complete else " (a search snippet)"
+        return (f"- {e.clause_id} | {e.citation} | in force {e.interval['valid_from']} to "
+                f"{until}{part} | {e.text[:EXCERPT]}")  # fmt: skip
 
     def _rollover(self) -> None:
         seed = self._seed()
@@ -650,8 +695,15 @@ class Run:
     def _hand_off(self, reason: HandOff, explanation: str) -> RunResult:
         return self._finish(HANDED_OFF, hand_off=str(reason), explanation=explanation)
 
+    def _offered(self) -> tuple[ToolSpec, ...]:
+        """The tools of the next call: after the budget warning, only the terminal ones, so the
+        last call cannot be spent on another search."""
+        if self.warned_at is None:
+            return self.tools
+        return tuple(t for t in self.tools if t.name in {s.name for s in TERMINAL_TOOLS})
+
     def _model(self) -> Response:
-        request = Request(route="planner", system=self.task.system, tools=self.tools,
+        request = Request(route="planner", system=self.task.system, tools=self._offered(),
                           messages=tuple(self.messages))  # fmt: skip
         response = self.gateway.call(request)
         entry = self.gateway.ledger.entries[-1]

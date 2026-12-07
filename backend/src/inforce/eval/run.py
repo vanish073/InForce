@@ -126,6 +126,19 @@ def _canaries(results: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
     }
 
 
+def interleave(tasks: Sequence[Task]) -> list[Task]:
+    """The tasks taken in turn from each type (in gold order within a type), so the first hours
+    of a long, quota-bound run already cover every kind of question."""
+    by_type: dict[str, list[Task]] = {}
+    for task in tasks:
+        by_type.setdefault(task.type, []).append(task)
+    queues = list(by_type.values())
+    ordered: list[Task] = []
+    while any(queues):
+        ordered += [queue.pop(0) for queue in queues if queue]
+    return ordered
+
+
 def run(
     tasks: Sequence[Task],
     systems: Sequence[System],
