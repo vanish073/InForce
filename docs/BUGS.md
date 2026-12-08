@@ -250,6 +250,19 @@ each and saved nothing.
 *Lesson:* a fix that restricts what a model may do must be tested against the real provider, not
 only a scripted one; and a resumable batch must never turn an error into a result.
 
+The first three questions on the fixed code (replayed 2026-12-08) showed two more false rejections
+by the verifier, both in one correct answer (boi-disclosure-limits):
+
+* **A sentence that only cites was checked as a claim.** "(See § 1010.955(b)(5)(i) and (ii))."
+  states nothing a clause can support, so Gate C called it UNSUPPORTED. *Fix:* a sentence made
+  only of references ("§", "31 CFR", paragraph designators, "see", "and") is not a claim. Gate C
+  asks about each claim separately, so dropping one changes no other request.
+* **A quote of two sentences failed the quote check.** The small model quoted two sentences of
+  the clause that are not next to each other, joined by a full stop or a line break; only "...",
+  "…" and ";" were allowed as jumps. *Fix:* a sentence end or a line break is a jump too, and each
+  piece must still be in the text. The verifier evaluation is unchanged (precision 93.2%, recall
+  97.6%), so it hides no wrong claims there.
+
 ---
 
 ## 4. Process mistakes (caught before they shipped)

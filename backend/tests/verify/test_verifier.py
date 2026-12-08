@@ -102,6 +102,15 @@ def test_a_bare_yes_or_no_is_part_of_the_claim_that_follows() -> None:
     assert claims("No, it does not.") == ["No, it does not."]
 
 
+def test_a_sentence_that_only_cites_is_not_a_claim() -> None:
+    # It states nothing a clause could support: Gate C labelled one UNSUPPORTED and rejected a
+    # correct answer (boi-disclosure-limits, 2026-12-08).
+    answer = ("Disclosure is limited to § 1010.955. (See § 1010.955(b)(5)(i) and (ii).) "
+              "See 31 CFR 1010.230(b). It also applies under paragraph (d)(1).")  # fmt: skip
+    assert claims(answer) == ["Disclosure is limited to § 1010.955.",
+                              "It also applies under paragraph (d)(1)."]  # fmt: skip
+
+
 @pytest.mark.parametrize(
     ("quote", "found"),
     [
@@ -112,6 +121,9 @@ def test_a_bare_yes_or_no_is_part_of_the_claim_that_follows() -> None:
         ("Each individual, if any; owns 10 percent or more", False),  # one piece is not there
         ("owns", False),  # too short to prove anything
         ("percent; or", False),  # no piece is long enough
+        ("Each individual, if any. A legal entity customer", True),  # two sentences, joined
+        ("Each individual, if any\nowns 25 percent or more", True),  # two lines
+        ("Each individual, if any. Owns 10 percent or more", False),
     ],
 )
 def test_a_quote_may_run_through_pieces_of_the_text(quote: str, found: bool) -> None:

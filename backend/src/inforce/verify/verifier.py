@@ -58,15 +58,18 @@ def fold(text: str) -> str:
     return " ".join(folded.split())
 
 
-_PIECES = re.compile(r"\s*(?:\.\.\.|\u2026|;)\s*")
+# Where a quote may jump: an ellipsis, a semicolon between list items, a line break, or the end
+# of a sentence (models quote two sentences of a clause that are not next to each other).
+_PIECES = re.compile(r"\s*(?:\.\.\.|\u2026|;|\n)\s*|(?<=[.!?])\s+(?=[A-Z])")
 
 
 def quoted(quote: str, texts: list[str]) -> bool:
     """Whether ``quote`` is copied from ``texts``. A quote may run through a list's items, which
-    models join with "; " or elide with "...": each piece must be in the text, in any of them (or
-    across two that follow each other), and together they must be long enough to prove anything."""
+    models join with "; " or elide with "...", or join two of a clause's sentences: each piece must
+    be in the text, in any of them (or across two that follow each other), and together they must
+    be long enough to prove anything."""
     haystack = fold(" ".join(texts))
-    pieces = [fold(p) for p in _PIECES.split(quote)]
+    pieces = [fold(p).strip().rstrip(".!?").strip() for p in _PIECES.split(quote) if p]
     pieces = [p for p in pieces if len(p) >= 3]
     if not pieces or max(len(p) for p in pieces) < QUOTE_MIN:
         return False
@@ -78,6 +81,40 @@ def quoted(quote: str, texts: list[str]) -> bool:
 _ABBREVIATIONS = ("u.s.", "e.g.", "i.e.", "c.f.r.", "u.s.c.", "no.", "sec.", "fed.", "reg.",
                   "inc.", "corp.", "co.", "etc.", "vs.", "jan.", "feb.", "mar.", "apr.", "jun.",
                   "jul.", "aug.", "sept.", "sep.", "oct.", "nov.", "dec.")  # fmt: skip
+
+
+# A reference to the regulation: "§ 1010.955(b)(5)(i)", "31 CFR 1010.230(b)", "(ii)".
+_REFERENCE = re.compile(
+    r"(?i)(?:\d+\s*c\.?\s*f\.?\s*r\.?\s*(?:part\s*)?|§+\s*|¶+\s*)?"
+    r"\d+(?:\.\d+)?(?:\([0-9a-z]+\))*"
+    r"|\((?:[0-9]{1,3}|[a-z]{1,5}|[A-Z])\)"
+)
+_REFERENCE_WORDS = frozenset(
+    [
+        "see",
+        "also",
+        "and",
+        "or",
+        "cf",
+        "of",
+        "at",
+        "under",
+        "section",
+        "sections",
+        "paragraph",
+        "paragraphs",
+        "part",
+        "cfr",
+        "id",
+    ]
+)
+
+
+def _reference_only(sentence: str) -> bool:
+    """Whether a sentence only points at provisions ("(See § 1010.955(b)(5)(i) and (ii)).") and
+    so states nothing a clause could support or contradict."""
+    words = re.findall(r"[A-Za-z]+", _REFERENCE.sub(" ", sentence))
+    return all(w.lower() in _REFERENCE_WORDS for w in words)
 
 
 def claims(answer: str) -> list[str]:
@@ -99,7 +136,7 @@ def claims(answer: str) -> list[str]:
             merged[-1] = f"{merged[-1]} {sentence}"  # "Yes." says nothing a clause can support
         else:
             merged.append(sentence)
-    return [s for s in merged if len(s) > 3]
+    return [s for s in merged if len(s) > 3 and not _reference_only(s)]
 
 
 # -- results --------------------------------------------------------------------------------------
