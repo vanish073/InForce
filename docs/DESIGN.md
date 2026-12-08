@@ -768,8 +768,12 @@ config, so we always know which recorded runs a change invalidates.
 * **Segments.** When the next request would pass `segment_tokens` (60,000 by default; a route can
   set its own, as Groq's free tier must: it counts prompt plus `max_tokens` against 8,000 tokens a
   minute, so its limit is 5,200), the run continues in a new conversation seeded with the task,
-  every clause read (id, citation, interval and up to 600 characters of text) and a work log of
-  every call so far. The seed is built from the run's records, not by a model: it costs nothing, it
+  the clauses read and the tail of a work log of its calls, within fixed sizes (4,000 characters
+  of clauses, 2,000 of work log). Each clause is shown as its id, citation, interval and text: every
+  top-level paragraph read gets a short line (160 characters) in turn, the latest reads first,
+  before any line grows to 600 characters, so a long list read last cannot push out the clause the
+  answer needs; clauses that do not fit are named, and cut search snippets are left out. The seed
+  is built from the run's records, not by a model: it costs nothing, it
   is exact, and a rollover replays like any other step. "The next request" is the larger of the last
   prompt the provider counted and an estimate of the request about to go out (its characters divided
   by 4, within about 10% of Groq's counts). The estimate is a pure function of the request, so the

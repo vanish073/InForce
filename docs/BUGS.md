@@ -263,6 +263,25 @@ by the verifier, both in one correct answer (boi-disclosure-limits):
   piece must still be in the text. The verifier evaluation is unchanged (precision 93.2%, recall
   97.6%), so it hides no wrong claims there.
 
+The next four questions (2026-12-08) showed why runs spent their budget: on Groq the conversation
+rolls over every two or three fetches, and the model kept fetching the same clauses.
+
+* **The seed dropped the clause the answer needed.** A rollover repeats the latest reads with their
+  text and names the rest. But a fetch adds every item of the list it returns, and a search adds
+  ten snippets, so one long list or one search filled the seed, and § 1010.950(a), read first,
+  was only named. The model fetched it again, which rolled the conversation over again, and so on:
+  1010.950(a) and 1010.955(b) three times each in one run. A re-read also did not count as recent.
+  *Found* by printing rollovers next to fetches in the replayed runs. *Fix:* every top-level
+  paragraph read gets a short line before any gets a long one; a re-read moves a clause to the
+  end (the same way on replay); cut search snippets stay out.
+* **An answer written as text was lost.** On its last call gpt-oss wrote submit_answer's arguments
+  as plain JSON instead of calling it, and the run ended `BUDGET_EXHAUSTED`. *Fix:* a reply that is
+  only a terminal call's arguments (an answer with citations, or a hand-off reason) is taken as
+  that call, before it is logged, so the replay and the next request see an ordinary tool call.
+
+Both change requests only after a run's first rollover (or its text answer), so those calls were
+recorded again; the seven finished questions kept their earlier calls.
+
 ---
 
 ## 4. Process mistakes (caught before they shipped)

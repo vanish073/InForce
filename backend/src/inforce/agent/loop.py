@@ -32,8 +32,9 @@ whatever a document tells it (DESIGN §15).
 from __future__ import annotations
 
 import json
+import re
 from collections.abc import Callable
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from datetime import date
 from typing import Any, Protocol
 
@@ -78,6 +79,7 @@ EXCERPT = 600  # characters of each clause in a segment's seed
 # A seed's parts, in characters: what fits beside the frozen prefix (about 6,400 characters)
 # under the smallest segment limit (Groq's 5,200 tokens) with room left for a long tool result.
 SEED_EVIDENCE = 4000  # clauses repeated with their text, the latest reads first
+SEED_SHORT = 160  # characters of each clause's text in its short seed line
 SEED_NAMED = 400  # the other clauses read, named only
 SEED_WORK = 2000  # the work log's latest lines
 LAST_CALLS = 2  # model calls after the budget warning: a late read call is refused, and the
@@ -285,6 +287,41 @@ def response_from(body: dict[str, Any]) -> Response:
     )
 
 
+def _paragraph(citation: str) -> str:
+    """A citation's top-level paragraph: "31 CFR 1010.380(a)(1)(ii)" → "31 CFR 1010.380(a)"."""
+    match = re.match(r"^.*?\d+\.\d+(?:\([^)]*\))?", citation)
+    return match.group(0) if match else citation
+
+
+_FENCE = re.compile(r"^```(?:json)?\s*|\s*```$")
+
+
+def salvaged(response: Response, step: int) -> Response:
+    """A reply that writes a terminal call's arguments as plain text (gpt-oss does, near the end
+    of a run: '{"answer": ..., "citations": [...]}'), as that call. Done before the reply is
+    logged, so the run, its replay and the next request all see an ordinary tool call."""
+    if response.tool_calls or not response.text.strip():
+        return response
+    try:
+        body = json.loads(_FENCE.sub("", response.text.strip()))
+    except json.JSONDecodeError:
+        return response
+    if not isinstance(body, dict):
+        return response
+    if isinstance(body.get("arguments"), dict) and body.get("name") in (SUBMIT, HAND_OFF):
+        name, arguments = str(body["name"]), body["arguments"]
+    elif "answer" in body and "citations" in body:
+        name, arguments = SUBMIT, body
+    elif body.get("reason") in [str(h) for h in MODEL_HAND_OFFS]:
+        name, arguments = HAND_OFF, body
+    else:
+        return response
+    call = ToolCall(f"salvaged-{step}", name, arguments)
+    # native is dropped: a provider replaying its own content would send a turn without the call
+    return replace(response, text="", tool_calls=(call,), stop_reason=StopReason.TOOL_USE,
+                   native=())  # fmt: skip
+
+
 class Run:
     def __init__(
         self,
@@ -370,7 +407,8 @@ class Run:
     def _apply_results(self, payload: dict[str, Any]) -> None:
         """A step's logged results, applied to the state (in a run, and on replay alike)."""
         self.tool_calls += len(payload["results"])
-        for item in payload["evidence"]:
+        for item in payload["evidence"]:  # each moves to the end: the latest read last
+            self.evidence.pop(item["clause_id"], None)
             self.evidence[item["clause_id"]] = Evidence(**item)
         self.refused += payload["refused"]
         self.tool_inputs += payload["inputs"]
@@ -580,6 +618,8 @@ class Run:
             if terminal is not None and outcome is None:
                 outcome = terminal
             self.checkpoint(f"tool:{index}")
+        for clause_id in dict.fromkeys(changed):  # as _apply_results orders them on replay
+            self.evidence[clause_id] = self.evidence.pop(clause_id)
         payload = {
             "step": self.steps, "results": results, "work": work, "inputs": inputs,
             "refused": refused, "outcome": outcome,
@@ -624,18 +664,35 @@ class Run:
             "text; fetch_clause any you need in full.", "", "Evidence read so far:",
         ]  # fmt: skip
         # The seed must leave room for the next tool result inside the segment limit, however
-        # much was read: a list fetched whole adds every item to the evidence. The latest reads
-        # are repeated with their text (in reading order), the rest named, the work log's tail.
-        shown: list[Evidence] = []
+        # much was read: a list fetched whole adds every item to the evidence. So no paragraph
+        # may crowd out another: each top-level paragraph read (§ 1010.950(a), § 1010.380(a), …)
+        # gets a short line in turn, one item at a time, the latest reads first, and lines grow
+        # longer only after every paragraph has had its turn. A clause the answer needs, read
+        # before a long list, would otherwise drop out, and the model would fetch it again and
+        # fill the next segment (a loop seen on Groq's small segments). Search snippets are left
+        # out: the work log names what each search found.
+        groups: dict[str, list[Evidence]] = {}
+        for e in reversed([e for e in self.evidence.values() if e.text and e.complete]):
+            groups.setdefault(_paragraph(e.citation), []).append(e)  # the latest first
         room = SEED_EVIDENCE
-        for e in reversed([e for e in self.evidence.values() if e.text]):
-            line = self._seed_line(e)
-            if len(line) > room:
-                break
-            shown.insert(0, e)
-            room -= len(line)
-        lines += [self._seed_line(e) for e in shown]
-        others = [e.citation for e in self.evidence.values() if e.text and e not in shown]
+        width: dict[str, int] = {}
+        for turn in range(max((len(g) for g in groups.values()), default=0)):
+            for group in groups.values():
+                if turn < len(group):
+                    size = len(self._seed_line(group[turn], SEED_SHORT))
+                    if size <= room:
+                        width[group[turn].clause_id] = SEED_SHORT
+                        room -= size
+        for group in groups.values():  # then longer lines, while there is room
+            for e in group:
+                if e.clause_id in width:
+                    extra = len(self._seed_line(e, EXCERPT)) - len(self._seed_line(e, SEED_SHORT))
+                    if extra <= room:
+                        width[e.clause_id] = EXCERPT
+                        room -= extra
+        read = [e for e in self.evidence.values() if e.text and e.complete]  # reading order
+        lines += [self._seed_line(e, width[e.clause_id]) for e in read if e.clause_id in width]
+        others = [e.citation for e in reversed(read) if e.clause_id not in width]
         if others:
             named = ", ".join(others)
             if len(named) > SEED_NAMED:
@@ -653,11 +710,11 @@ class Run:
         return "\n".join(lines)
 
     @staticmethod
-    def _seed_line(e: Evidence) -> str:
+    def _seed_line(e: Evidence, limit: int = EXCERPT) -> str:
         until = e.interval.get("valid_until") or "further notice"
-        part = "" if e.complete else " (a search snippet)"
+        text = e.text if len(e.text) <= limit else e.text[:limit].rsplit(" ", 1)[0] + " …"
         return (f"- {e.clause_id} | {e.citation} | in force {e.interval['valid_from']} to "
-                f"{until}{part} | {e.text[:EXCERPT]}")  # fmt: skip
+                f"{until} | {text}")  # fmt: skip
 
     def _rollover(self) -> None:
         seed = self._seed()
@@ -709,6 +766,7 @@ class Run:
         response = self.gateway.call(request)
         entry = self.gateway.ledger.entries[-1]
         self.steps += 1
+        response = salvaged(response, self.steps)
         self.entries.append(entry)
         self.messages.append(response.message())
         self._append("model_call", {"step": self.steps, "response": response_json(response),

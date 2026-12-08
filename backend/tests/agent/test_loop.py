@@ -338,6 +338,46 @@ def test_a_path_with_a_clause_id_reads_that_paragraph() -> None:
     assert run(gw).status == ANSWERED
 
 
+def test_an_answer_written_as_json_text_is_taken_as_the_call() -> None:
+    # gpt-oss wrote submit_answer's arguments as plain text on its last call, and the run ended
+    # BUDGET_EXHAUSTED with its answer unread (pair-boi-disclosure, 2026-12-08).
+    def as_text(body: Json) -> Json:
+        clause = tool_outputs(body)[-1]["data"]
+        arguments = {
+            "answer": "Each individual who owns 25 percent or more of the equity interests.",
+            "citations": [
+                {
+                    "clause_id": clause["clause_id"],
+                    "quote": "owns 25 percent or more of the equity interests",
+                }
+            ],
+        }
+        return reply(text="```json\n" + json.dumps(arguments) + "\n```")
+
+    gw, adapter = gateway([_search, _fetch_top, as_text])
+    result = run(gw)
+    assert result.status == ANSWERED
+    assert len(adapter.sent) == 3
+    replayed = [e for e in result.events if e["type"] == "model_call"][-1]["payload"]["response"]
+    assert replayed["tool_calls"][0]["name"] == "submit_answer"  # logged as the call it was
+
+
+def parse_reply(raw: Json) -> Any:
+    return ScriptedAdapter([]).parse(raw, "scripted")
+
+
+def test_plain_text_that_is_not_a_call_is_still_nudged() -> None:
+    from inforce.agent.loop import salvaged
+
+    for text in ["The answer is 25 percent.", '{"note": "thinking"}', "[1, 2]", "{broken"]:
+        response = salvaged(parse_reply(reply(text=text)), 3)
+        assert response.tool_calls == ()
+    hand_off = salvaged(
+        parse_reply(reply(text='{"reason": "OUT_OF_COVERAGE", "explanation": "state law"}')), 3
+    )
+    assert [c.name for c in hand_off.tool_calls] == ["hand_off"]
+
+
 # -- budgets ------------------------------------------------------------------------------------
 
 

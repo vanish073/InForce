@@ -263,6 +263,59 @@ def test_a_seed_stays_small_however_much_was_read() -> None:
     assert "step 59: " in seed
 
 
+def test_a_long_list_read_last_does_not_push_an_earlier_clause_out_of_the_seed() -> None:
+    """Each paragraph gets a line before any gets two. On Groq's small segments the clause the
+    answer needed (§ 1010.950(a)) fell out behind a list read later, and the model fetched it
+    again and again, rolling over each time (pair-boi-disclosure, 2026-12-08)."""
+    from inforce.agent.loop import Evidence
+
+    gateway = Gateway(provider(), {}, adapter=ScriptedAdapter([]))
+    run = Run(gateway, context(), AsOfTask("q?", date(2024, 2, 19), date(2024, 2, 19)), BUDGET)
+    interval = {"valid_from": "2024-01-01", "valid_until": None}
+    run.evidence["dc_key"] = Evidence(
+        "dc_key",
+        "31 CFR 1010.950(a)",
+        interval,
+        "The Secretary may within his discretion disclose.",
+        True,
+    )
+    run.evidence["dc_snip"] = Evidence("dc_snip", "31 CFR 1010.955(a)", interval, "A snippet…",
+                                       False)  # fmt: skip
+    for i in range(60):
+        run.evidence[f"dc_{i}"] = Evidence(f"dc_{i}", f"31 CFR 1010.380(a)(1)({i})", interval,
+                                           f"List item {i}. " * 30, True)  # fmt: skip
+    seed = run._seed()
+    assert "dc_key | 31 CFR 1010.950(a)" in seed
+    assert "The Secretary may within his discretion disclose." in seed
+    assert "dc_snip" not in seed  # a cut search snippet: the work log names searches
+    assert "dc_59 |" in seed  # the list still shows its latest items
+    assert seed.index("dc_key |") < seed.index("dc_59 |")  # in reading order
+
+
+def test_a_reread_clause_counts_as_the_latest_read_in_a_run_and_its_replay() -> None:
+    def fetch(path: str) -> Json:
+        return reply(("fetch_clause", {"doc_ref": "31 CFR 1010.230", "path": path,
+                                       "as_of": "2024-06-03"}))  # fmt: skip
+
+    script = [
+        fetch("(a)"),
+        fetch("(b)"),
+        fetch("(a)"),
+        reply(("hand_off", {"reason": "INSUFFICIENT_EVIDENCE", "explanation": "x"})),
+    ]
+    task = AsOfTask("q?", date(2024, 6, 3), date(2024, 6, 3))
+    log = RunLog.memory()
+    run = Run(Gateway(provider(), {}, adapter=ScriptedAdapter(script)), context(), task, BUDGET,
+              log=log)  # fmt: skip
+    run.run()
+    order = [e.citation for e in run.evidence.values()]
+    assert order[-1] == "31 CFR 1010.230(a)"  # read again last
+    replayed = Run(Gateway(provider(), {}, adapter=ScriptedAdapter([])), context(), task, BUDGET,
+                   log=log)  # fmt: skip
+    replayed._replay()
+    assert [e.citation for e in replayed.evidence.values()] == order
+
+
 def test_new_tool_results_alone_can_start_a_segment() -> None:
     """The last prompt was small; the next request also carries ten search hits. The limit is
     checked on the request about to be sent (Shift 10: Groq refused one the old rule allowed)."""
