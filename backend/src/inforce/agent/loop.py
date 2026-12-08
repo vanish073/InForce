@@ -71,6 +71,7 @@ from inforce.verify.verifier import Verifier, quoted
 
 ANSWERED = "answered"
 HANDED_OFF = "handed_off"
+TERMINAL_NAMES = frozenset(t.name for t in TERMINAL_TOOLS)
 QUOTE_MIN = 8  # characters: a shorter quote proves nothing
 SEGMENT_TOKENS = 60_000  # a prompt above this starts a new segment
 EXCERPT = 600  # characters of each clause in a segment's seed
@@ -79,6 +80,8 @@ EXCERPT = 600  # characters of each clause in a segment's seed
 SEED_EVIDENCE = 4000  # clauses repeated with their text, the latest reads first
 SEED_NAMED = 400  # the other clauses read, named only
 SEED_WORK = 2000  # the work log's latest lines
+LAST_CALLS = 2  # model calls after the budget warning: a late read call is refused, and the
+# next call can still finish
 
 type Checkpoint = Callable[[str], None]
 
@@ -470,6 +473,8 @@ class Run:
         name = tool_call.name
         if name not in self.tool_names:
             return {"tool": name, "error": f"there is no tool named {name} in this task"}, None
+        if self.warned_at is not None and name not in TERMINAL_NAMES:
+            return {"tool": name, "error": BUDGET_SPENT}, None  # the budget is spent: finish
         if name == SUBMIT:
             citations, problem = self._check_answer(payload)
             if problem is not None:
@@ -695,15 +700,11 @@ class Run:
     def _hand_off(self, reason: HandOff, explanation: str) -> RunResult:
         return self._finish(HANDED_OFF, hand_off=str(reason), explanation=explanation)
 
-    def _offered(self) -> tuple[ToolSpec, ...]:
-        """The tools of the next call: after the budget warning, only the terminal ones, so the
-        last call cannot be spent on another search."""
-        if self.warned_at is None:
-            return self.tools
-        return tuple(t for t in self.tools if t.name in {s.name for s in TERMINAL_TOOLS})
-
     def _model(self) -> Response:
-        request = Request(route="planner", system=self.task.system, tools=self._offered(),
+        # Every call offers every tool, even after the budget warning: a provider such as Groq
+        # rejects a reply that calls a tool missing from the request (HTTP 400), and models do
+        # call the tools they used earlier. _execute refuses the late read calls instead.
+        request = Request(route="planner", system=self.task.system, tools=self.tools,
                           messages=tuple(self.messages))  # fmt: skip
         response = self.gateway.call(request)
         entry = self.gateway.ledger.entries[-1]
@@ -717,7 +718,7 @@ class Run:
     def _step(self) -> RunResult | None:
         spent = self._spent()
         if spent is not None:
-            if self.warned_at is not None and self.steps > self.warned_at:
+            if self.warned_at is not None and self.steps >= self.warned_at + LAST_CALLS:
                 return self._hand_off(HandOff.BUDGET_EXHAUSTED, f"budget spent: {spent}")
             if self.warned_at is None:
                 self.warned_at = self.steps

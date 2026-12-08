@@ -162,6 +162,18 @@ def test_a_quota_pauses_the_batch_instead_of_being_scored() -> None:
     assert agent.runs == []  # nothing recorded as a result
 
 
+def test_a_provider_failure_pauses_the_batch_instead_of_being_scored() -> None:
+    # Scored, it would be a hand-off with no cassette behind it, and the final replay would miss.
+    from inforce.eval.agent_system import ProviderPause
+    from inforce.llm.types import ProviderError
+
+    agent = system(_search, ProviderError("HTTP 400: tool call validation failed"))
+    agent.stop_on_quota = True
+    with pytest.raises(ProviderPause, match="HTTP 400"):
+        agent.answer(QUESTION, date(2024, 6, 3), date(2024, 6, 3))
+    assert agent.runs == []
+
+
 def test_the_verifier_checks_the_agents_answers_when_asked() -> None:
     quote = "owns 25 percent or more of the equity interests"
     supported = reply(("verdict", {"label": "SUPPORTED", "reason": "r", "quote": quote}))

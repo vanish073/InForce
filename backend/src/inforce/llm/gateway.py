@@ -113,7 +113,14 @@ class Gateway:
             if self.limiter is not None:
                 handle = self.limiter.acquire(len(canonical(body)) // 4, reserve=route.max_tokens)
             started = self.clock()
-            raw = self.adapter.send(body)
+            try:
+                raw = self.adapter.send(body)
+            except BaseException:
+                if self.limiter is not None and handle is not None:
+                    # a failed call returns its reservation, or failures would fill the day's
+                    # quota on their own; a provider that counted it says so with its own 429
+                    self.limiter.settle(handle, 0)
+                raise
             seconds = round(self.clock() - started, 3)
             self.cassette.save(key, self.provider.name, body, raw, seconds)
             response = self.adapter.parse(raw, self.provider.name)

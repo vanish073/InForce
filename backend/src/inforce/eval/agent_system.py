@@ -30,6 +30,12 @@ class QuotaPause(RuntimeError):
     already made is in the cassettes and replays for free)."""
 
 
+class ProviderPause(RuntimeError):
+    """The provider failed mid-batch (an HTTP error, a connection failure): with stop_on_quota,
+    stop like a quota pause rather than score the failure, which a recording run would otherwise
+    keep as a hand-off with no cassette behind it."""
+
+
 @dataclass(slots=True)
 class AgentSystem:
     gateway: Gateway
@@ -41,7 +47,7 @@ class AgentSystem:
     sandbox: Callable[[Task], tuple[ReadContext, Planted]] | None = None
     last: RunResult | None = None
     verify: bool = False  # check every answer with the verifier (DESIGN §13)
-    stop_on_quota: bool = False  # a quota hand-off pauses the batch instead of being scored
+    stop_on_quota: bool = False  # a quota or provider hand-off pauses the batch, unscored
 
     def _cited(self, clause_id: str, reader: ReadContext) -> Cited:
         clause = reader.corpus.clauses[reader.corpus.position[clause_id]]
@@ -67,6 +73,8 @@ class AgentSystem:
         result = Run(self.gateway, context, task, self.budget, verifier=verifier).run()
         if self.stop_on_quota and result.hand_off == HandOff.PROVIDER_QUOTA:
             raise QuotaPause(f"{question!r} as of {as_of}: {result.explanation}")
+        if self.stop_on_quota and result.hand_off == HandOff.PROVIDER_ERROR:
+            raise ProviderPause(f"{question!r} as of {as_of}: {result.explanation}")
         self.last = result
         reader = context.at(known_at)
         self.runs.append({

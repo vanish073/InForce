@@ -723,7 +723,9 @@ config, so we always know which recorded runs a change invalidates.
   retrieval scores, version ids and fields its citations already carry. Wall time is counted as the
   model calls' durations (recorded ones under replay; the tools are local and take milliseconds).
   When a budget (12 model calls, $0.50, 600 s by default) is spent, one `role: "system"` message
-  asks for a terminal tool; the next reply without one ends the run with `BUDGET_EXHAUSTED`. The
+  asks for a terminal tool. Every call still offers every tool (Groq rejects a reply that calls a
+  tool the request lacks), but a read call after the warning is refused with the warning as its
+  result; if neither of the next two replies ends the run, it ends with `BUDGET_EXHAUSTED`. The
   model's hand-off reasons are the gold set's (`OUT_OF_COVERAGE`, `NOT_IN_FORCE`,
   `NOT_YET_EFFECTIVE`, `AMBIGUOUS_REFERENCE`, `CONFLICTING`) plus `INSUFFICIENT_EVIDENCE`; the
   loop's own are `BUDGET_EXHAUSTED`, `PROVIDER_QUOTA`, `PROVIDER_ERROR`, `MODEL_REFUSAL` and

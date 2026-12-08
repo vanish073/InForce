@@ -243,6 +243,20 @@ def test_a_quota_hit_never_reaches_the_provider() -> None:
     assert len(adapter.sent) == 1
 
 
+def test_a_failed_call_returns_its_reservation() -> None:
+    # Groq rejected a reply calling a tool missing from the request (HTTP 400): each failure kept
+    # its 2048-token reply reservation, until failures alone filled the day's 200K tokens.
+    adapter = ScriptedAdapter([ProviderError("HTTP 400"), ProviderError("HTTP 400"),
+                               reply(text="hi")])  # fmt: skip
+    quota = QuotaPolicy(tokens_per_day=3000)
+    gateway = Gateway(provider(quota=quota), {}, adapter=adapter)
+    for _ in range(2):
+        with pytest.raises(ProviderError):
+            gateway.call(request())
+    gateway.call(request())  # not refused: the two failures hold no tokens
+    assert len(adapter.sent) == 3
+
+
 # -- cassettes ----------------------------------------------------------------------------------
 
 
@@ -594,8 +608,12 @@ def test_openai_send_retries_short_waits_and_hands_off_long_ones() -> None:
         adapter.send({"model": "m"})
     client, _ = _http(*[httpx.Response(400, json=slip)] * 3)
     adapter = OpenAICompatibleAdapter("https://x.invalid/v1", "k", http=client, sleep=slept.append)
-    with pytest.raises(ProviderError, match="output_parse_failed"):
-        adapter.send({"model": "m"})
+    # every sample slipped: a plain-text reply (the agent nudges), not an error that would stop
+    # the batch on this request each time it resumed
+    slipped = adapter.parse(adapter.send({"model": "m"}), "groq")
+    assert (slipped.tool_calls, slipped.model) == ((), "m")
+    assert slipped.stop_reason is StopReason.END_TURN
+    assert "output_parse_failed" in slipped.text
     client, _ = _http(httpx.Response(400, text="bad tool schema"))
     adapter = OpenAICompatibleAdapter("https://x.invalid/v1", "k", http=client, sleep=slept.append)
     with pytest.raises(ProviderError, match="HTTP 400: bad tool schema"):

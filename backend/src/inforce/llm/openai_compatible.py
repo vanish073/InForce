@@ -6,7 +6,8 @@ Features degrade explicitly: no thinking blocks (an assistant turn is rebuilt fr
 text and tool calls), caching only where the provider does it on its own (``cached_tokens`` is
 read when reported), no strict schemas (tool inputs are validated by the tools, which answer
 ``INVALID_ARGUMENT``), and a ``content_filter`` stop is a refusal. A 429 is retried when the
-provider asks for a short wait, and is otherwise a quota hand-off.
+provider asks for a short wait, and is otherwise a quota hand-off. A generation the provider
+cannot parse into a tool call is resampled, and after the last try becomes a plain-text reply.
 """
 
 from __future__ import annotations
@@ -114,6 +115,22 @@ def _model_slip(response: httpx.Response) -> bool:
     return False
 
 
+def _slipped(body: Json, response: httpx.Response) -> Json:
+    """A reply that slipped on every sample, as a plain-text reply the agent can answer (with a
+    nudge) and a cassette can keep: an error here would stop a batch on the same request every
+    time it resumed."""
+    return {
+        "model": body.get("model"),
+        "choices": [{
+            "index": 0, "finish_reason": "stop",
+            "message": {"role": "assistant", "content": (
+                "(The provider rejected this reply: it was not a valid call to one of the tools "
+                f"offered. {response.text[:300]})")},
+        }],
+        "usage": {"prompt_tokens": 0, "completion_tokens": 0},
+    }  # fmt: skip
+
+
 class OpenAICompatibleAdapter:
     kind = "openai_compatible"
 
@@ -183,8 +200,10 @@ class OpenAICompatibleAdapter:
             if response.status_code >= 500 and attempt < RETRIES:
                 self._sleep(2.0 * (attempt + 1))
                 continue
-            if response.status_code == 400 and _model_slip(response) and attempt < RETRIES:
-                continue  # the model's output was not a valid tool call: a new sample usually is
+            if response.status_code == 400 and _model_slip(response):
+                if attempt < RETRIES:
+                    continue  # not a valid tool call: a new sample usually is
+                return _slipped(body, response)
             if response.status_code >= 400:
                 raise ProviderError(
                     f"openai_compatible: HTTP {response.status_code}: {response.text[:300]}"

@@ -346,15 +346,29 @@ def test_a_spent_step_budget_asks_for_a_terminal_tool_then_hands_off() -> None:
         assert body["messages"][-1] == {"role": "system", "content": BUDGET_SPENT}
         return reply(("search", QUERY))  # ignores it
 
-    gw, adapter = gateway([_search, warned, _search])
+    gw, adapter = gateway([_search, warned, _search, _search])
     result = run(gw, Budget(steps=1))
     assert (result.status, result.hand_off) == (HANDED_OFF, HandOff.BUDGET_EXHAUSTED)
-    assert len(adapter.sent) == 2  # one call past the budget, to let it finish
-    # and that call offers only the terminal tools, so it cannot be spent on another search
+    assert len(adapter.sent) == 3  # two calls past the budget, to let it finish
+    # every call offers every tool: Groq rejects a reply calling a tool the request lacks (HTTP
+    # 400), and models call the tools they used before. The late searches are refused instead.
     offered = [[t["function"]["name"] for t in b["tools"]] for b in adapter.sent]
-    assert offered[0] == [t.name for t in AS_OF_TOOLS]
-    assert offered[1] == ["submit_answer", "hand_off"]
+    assert offered == [[t.name for t in AS_OF_TOOLS]] * 3
+    late = [m for m in adapter.sent[2]["messages"] if m["role"] == "tool"][-1]
+    assert BUDGET_SPENT in late["content"]
+    assert result.tool_calls == 3  # all three logged, the last two refused, not run
     assert any(e["payload"].get("purpose") == "budget" for e in result.events)
+
+
+def test_a_refused_late_call_still_lets_the_model_finish() -> None:
+    def finish(body: Json) -> Json:  # answers from the clause fetched before the refusal
+        assert "error" in tool_outputs(body)[-1]
+        return _submit({"messages": [m for m in body["messages"] if m["role"] == "tool"][:-1]})
+
+    gw, adapter = gateway([_search, _fetch_top, reply(("search", QUERY)), finish])
+    result = run(gw, Budget(steps=2))
+    assert result.status == ANSWERED
+    assert len(adapter.sent) == 4
 
 
 def test_the_warning_still_lets_the_model_finish() -> None:
@@ -372,7 +386,7 @@ def test_cost_and_wall_time_budgets() -> None:
     gw, _ = gateway([expensive, expensive, expensive], **paid)
     result = run(gw, Budget(cost_usd=0.30))  # $0.42 per call: spent after the first
     assert result.hand_off == HandOff.BUDGET_EXHAUSTED
-    assert result.totals["cost_usd"] == pytest.approx(0.84)
+    assert result.totals["cost_usd"] == pytest.approx(1.26)  # and two calls to finish
 
     now = [0.0]
 
@@ -380,12 +394,12 @@ def test_cost_and_wall_time_budgets() -> None:
         now[0] += 50.0
         return now[0]
 
-    adapter = ScriptedAdapter([_search, _search, _search, _search])
+    adapter = ScriptedAdapter([_search, _search, _search, _search, _search])
     gw = Gateway(provider(), {}, adapter=adapter, clock=tick)
     result = run(gw, Budget(wall_seconds=100))
     assert result.hand_off == HandOff.BUDGET_EXHAUSTED
-    assert result.explanation == "budget spent: 150 s of model calls"
-    assert len(adapter.sent) == 3  # spent after two calls, one more to let it finish
+    assert result.explanation == "budget spent: 200 s of model calls"
+    assert len(adapter.sent) == 4  # spent after two calls, two more to let it finish
 
 
 # -- providers ----------------------------------------------------------------------------------

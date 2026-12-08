@@ -351,7 +351,12 @@ def _cmd_eval_check(args: argparse.Namespace) -> int:
 
 def _cmd_eval_run(args: argparse.Namespace) -> int:
     from inforce.eval import assemble, gold, report, run, systems
-    from inforce.eval.agent_system import AgentSystem, QuotaPause, summarise_runs
+    from inforce.eval.agent_system import (
+        AgentSystem,
+        ProviderPause,
+        QuotaPause,
+        summarise_runs,
+    )
     from inforce.eval.labels import Labels
     from inforce.graph.build import read_inputs
     from inforce.llm import gateway as llm_gateway
@@ -416,6 +421,13 @@ def _cmd_eval_run(args: argparse.Namespace) -> int:
             file=sys.stderr,
         )
         return 3
+    except ProviderPause as pause:
+        print(
+            f"paused: the provider failed ({pause}). Every call made so far is recorded: run the "
+            "same command again later to continue.",
+            file=sys.stderr,
+        )
+        return 4
     if agent is not None:
         result["systems"]["A"]["agent"] = summarise_runs(agent.runs)
         result["systems"]["A"]["runs"] = agent.runs
@@ -678,7 +690,8 @@ def build_parser() -> argparse.ArgumentParser:
         help="the agent's answers go through the verifier (DESIGN §13)",
     )
     eval_run.add_argument("--stop-on-quota", action="store_true", help="pause the batch when the "
-                          "provider's quota runs out, instead of scoring a hand-off")  # fmt: skip
+                          "provider's quota runs out (exit 3) or the provider fails (exit 4), "
+                          "instead of scoring a hand-off")  # fmt: skip
     eval_run.add_argument("--interleave", action="store_true", help="take the tasks in turn from "
                           "each type, so a long run covers every type early")  # fmt: skip
     eval_run.add_argument("--reports", default="eval/reports")

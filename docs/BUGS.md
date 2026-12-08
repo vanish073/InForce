@@ -227,6 +227,29 @@ failed run's messages before recording the other 64, and all were fixed before t
 
 *Lesson:* look at the first results of a long run before paying for the rest of it.
 
+The restarted run (2026-12-07) then stopped making progress: two hourly attempts ran 30 minutes
+each and saved nothing.
+
+* **The last-call fix above broke the last call.** Offering only `submit_answer` and `hand_off`
+  after the warning made Groq reject the reply (HTTP 400, "attempted to call tool 'fetch_clause'
+  which was not in request.tools"): models call the tools they used before, and Groq checks tool
+  names before returning anything. Every question that reached its budget failed there, saved no
+  cassette, and failed again on every resume. *Found* by wrapping the provider calls of one real
+  attempt in a trace. *Fix:* every call offers every tool; after the warning a read call is
+  refused with the warning as its result, and the run has two calls, not one, to finish.
+* **Failed calls kept their quota reservations.** The client-side limiter reserved each call's
+  prompt and 2,048 reply tokens and released them only on success, so the failures above alone
+  filled its 200,000 tokens a day. *Fix:* a failed call returns its reservation (a provider that
+  did count it says so with its own 429).
+* **A provider failure was scored, not paused.** With `--stop-on-quota` a quota hand-off paused
+  the batch, but any other provider error became a `PROVIDER_ERROR` result with no cassette
+  behind it, so the batch could have finished "done" and missed on replay. *Fix:* it pauses too
+  (exit 4), and a reply Groq cannot parse on any of its three samples becomes a plain-text reply
+  (the agent nudges) instead of an error that would stop the batch on the same request each time.
+
+*Lesson:* a fix that restricts what a model may do must be tested against the real provider, not
+only a scripted one; and a resumable batch must never turn an error into a result.
+
 ---
 
 ## 4. Process mistakes (caught before they shipped)
