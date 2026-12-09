@@ -282,6 +282,18 @@ rolls over every two or three fetches, and the model kept fetching the same clau
 Both change requests only after a run's first rollover (or its text answer), so those calls were
 recorded again; the seven finished questions kept their earlier calls.
 
+* **Search hits still crowded fetched clauses out of the seed.** A short clause a search returns
+  whole counts as read, and each is its own paragraph, so three searches put thirty paragraphs
+  ahead of the second item of a section the model had fetched. In handoff-ambiguous-2016-rule,
+  § 1010.230(b)(1), fetched at step 11, was only named after the next rollover; with the budget
+  spent, the model handed off saying it had no text to quote. *Found* by printing the last seed of
+  a failed run. *Fix:* clauses fetch_clause read take their turns first; search hits get the room
+  left. This too changes only requests after a rollover.
+
+The mypy check of the tests also failed on two tests added in this shift (a list passed where the
+fake adapter's parameter was invariant, and an interleave test comparing string ids to integers);
+both are fixed, and `make typecheck` now runs before each commit here.
+
 ---
 
 ## 4. Process mistakes (caught before they shipped)

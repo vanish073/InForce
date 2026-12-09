@@ -250,7 +250,7 @@ def test_a_seed_stays_small_however_much_was_read() -> None:
     interval = {"valid_from": "2024-01-01", "valid_until": None}
     for i in range(200):
         run.evidence[f"dc_{i}"] = Evidence(f"dc_{i}", f"31 CFR 1010.380(c)(2)({i})", interval,
-                                           f"Clause {i} text. " * 20, True)  # fmt: skip
+                                           f"Clause {i} text. " * 20, True, True)  # fmt: skip
     run.work = [f"step {i}: fetch_clause(...) → read 31 CFR 1010.380(c)(2)({i})" for i in range(60)]
     seed = run._seed()
     header = len(run.task.render()) + 400
@@ -278,18 +278,56 @@ def test_a_long_list_read_last_does_not_push_an_earlier_clause_out_of_the_seed()
         interval,
         "The Secretary may within his discretion disclose.",
         True,
+        True,
     )
     run.evidence["dc_snip"] = Evidence("dc_snip", "31 CFR 1010.955(a)", interval, "A snippet…",
                                        False)  # fmt: skip
     for i in range(60):
         run.evidence[f"dc_{i}"] = Evidence(f"dc_{i}", f"31 CFR 1010.380(a)(1)({i})", interval,
-                                           f"List item {i}. " * 30, True)  # fmt: skip
+                                           f"List item {i}. " * 30, True, True)  # fmt: skip
     seed = run._seed()
     assert "dc_key | 31 CFR 1010.950(a)" in seed
     assert "The Secretary may within his discretion disclose." in seed
     assert "dc_snip" not in seed  # a cut search snippet: the work log names searches
     assert "dc_59 |" in seed  # the list still shows its latest items
     assert seed.index("dc_key |") < seed.index("dc_59 |")  # in reading order
+
+
+def test_search_hits_do_not_push_a_fetched_clause_out_of_the_seed() -> None:
+    """Short clauses a search returns whole come after the clauses fetch_clause read. Three
+    searches once pushed § 1010.230(b)(1), fetched the step before, into the named list, and the
+    model handed off for want of a quote it had read (handoff-ambiguous-2016-rule, 2026-12-08)."""
+    from inforce.agent.loop import Evidence
+
+    gateway = Gateway(provider(), {}, adapter=ScriptedAdapter([]))
+    run = Run(gateway, context(), AsOfTask("q?", date(2017, 1, 3), date(2017, 1, 3)), BUDGET)
+    interval = {"valid_from": "2016-12-23", "valid_until": None}
+    for i in range(12):
+        run.evidence[f"dc_f{i}"] = Evidence(f"dc_f{i}", "31 CFR 1010.230(b)", interval,
+                                            f"Fetched {i}. " * 15, True, True)  # fmt: skip
+    for i in range(60):
+        run.evidence[f"dc_s{i}"] = Evidence(f"dc_s{i}", f"31 CFR 10{i:02d}.620", interval,
+                                            f"Found {i}. " * 15, True)  # fmt: skip
+    seed = run._seed()
+    assert all(f"dc_f{i} |" in seed for i in range(12))  # every fetched clause, read before
+    assert "dc_s59 |" in seed  # the room left goes to the latest search hits
+    assert "dc_s0 |" not in seed
+
+
+def test_a_fetched_clause_stays_fetched_when_a_search_returns_it() -> None:
+    script = [
+        reply(
+            ("fetch_clause", {"doc_ref": "31 CFR 1010.230", "path": "(a)", "as_of": "2024-06-03"})
+        ),
+        reply(("search", {"query": "beneficial owner", "as_of": "2024-06-03"})),
+        reply(("hand_off", {"reason": "INSUFFICIENT_EVIDENCE", "explanation": "x"})),
+    ]
+    task = AsOfTask("q?", date(2024, 6, 3), date(2024, 6, 3))
+    run = Run(Gateway(provider(), {}, adapter=ScriptedAdapter(script)), context(), task, BUDGET)
+    result = run.run()
+    fetched = {e.citation for e in result.evidence if e.fetched}
+    assert "31 CFR 1010.230(a)" in fetched
+    assert any(not e.fetched for e in result.evidence)  # what only the search returned
 
 
 def test_a_reread_clause_counts_as_the_latest_read_in_a_run_and_its_replay() -> None:

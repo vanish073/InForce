@@ -770,9 +770,10 @@ config, so we always know which recorded runs a change invalidates.
   minute, so its limit is 5,200), the run continues in a new conversation seeded with the task,
   the clauses read and the tail of a work log of its calls, within fixed sizes (4,000 characters
   of clauses, 2,000 of work log). Each clause is shown as its id, citation, interval and text: every
-  top-level paragraph read gets a short line (160 characters) in turn, the latest reads first,
-  before any line grows to 600 characters, so a long list read last cannot push out the clause the
-  answer needs; clauses that do not fit are named, and cut search snippets are left out. The seed
+  top-level paragraph fetched gets a short line (160 characters) in turn, the latest reads first,
+  then the short clauses searches returned whole, before any line grows to 600 characters, so
+  neither a long list read last nor a run of searches can push out the clause the answer needs;
+  clauses that do not fit are named, and cut search snippets are left out. The seed
   is built from the run's records, not by a model: it costs nothing, it
   is exact, and a rollover replays like any other step. "The next request" is the larger of the last
   prompt the provider counted and an estimate of the request about to go out (its characters divided

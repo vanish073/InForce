@@ -145,7 +145,8 @@ class Evidence:
     citation: str
     interval: dict[str, Any]
     text: str
-    complete: bool  # the whole clause (fetch_clause), not a search snippet
+    complete: bool  # the whole clause, not a search snippet
+    fetched: bool = False  # read by fetch_clause, not only returned by a search
 
 
 @dataclass(frozen=True, slots=True)
@@ -451,12 +452,12 @@ class Run:
             return
         if tool == "fetch_clause":
             self.evidence[data["clause_id"]] = Evidence(
-                data["clause_id"], data["citation"], data["interval"], data["text"], True
+                data["clause_id"], data["citation"], data["interval"], data["text"], True, True
             )
             changed.append(data["clause_id"])
             for part in data.get("subparagraphs") or []:  # whole, each with its own interval
                 self.evidence[part["clause_id"]] = Evidence(
-                    part["clause_id"], part["citation"], part["interval"], part["text"], True
+                    part["clause_id"], part["citation"], part["interval"], part["text"], True, True
                 )
                 changed.append(part["clause_id"])
         elif tool == "search":
@@ -669,30 +670,38 @@ class Run:
         # gets a short line in turn, one item at a time, the latest reads first, and lines grow
         # longer only after every paragraph has had its turn. A clause the answer needs, read
         # before a long list, would otherwise drop out, and the model would fetch it again and
-        # fill the next segment (a loop seen on Groq's small segments). Search snippets are left
-        # out: the work log names what each search found.
+        # fill the next segment (a loop seen on Groq's small segments). Clauses fetch_clause read
+        # come before the short whole clauses a search merely returned: three searches return up
+        # to thirty, and they once pushed out a clause fetched the step before, so the model
+        # handed off for want of a quote it had read. Search snippets are left out: the work log
+        # names what each search found.
+        read = [e for e in self.evidence.values() if e.text and e.complete]  # reading order
+        fetched = [e for e in reversed(read) if e.fetched]  # the latest first
+        found = [e for e in reversed(read) if not e.fetched]
         groups: dict[str, list[Evidence]] = {}
-        for e in reversed([e for e in self.evidence.values() if e.text and e.complete]):
-            groups.setdefault(_paragraph(e.citation), []).append(e)  # the latest first
+        for e in fetched:
+            groups.setdefault(_paragraph(e.citation), []).append(e)
+        turns = [
+            group[turn]
+            for turn in range(max((len(g) for g in groups.values()), default=0))
+            for group in groups.values()
+            if turn < len(group)
+        ]
         room = SEED_EVIDENCE
         width: dict[str, int] = {}
-        for turn in range(max((len(g) for g in groups.values()), default=0)):
-            for group in groups.values():
-                if turn < len(group):
-                    size = len(self._seed_line(group[turn], SEED_SHORT))
-                    if size <= room:
-                        width[group[turn].clause_id] = SEED_SHORT
-                        room -= size
-        for group in groups.values():  # then longer lines, while there is room
-            for e in group:
-                if e.clause_id in width:
-                    extra = len(self._seed_line(e, EXCERPT)) - len(self._seed_line(e, SEED_SHORT))
-                    if extra <= room:
-                        width[e.clause_id] = EXCERPT
-                        room -= extra
-        read = [e for e in self.evidence.values() if e.text and e.complete]  # reading order
+        for e in [*turns, *found]:
+            size = len(self._seed_line(e, SEED_SHORT))
+            if size <= room:
+                width[e.clause_id] = SEED_SHORT
+                room -= size
+        for e in [*(e for g in groups.values() for e in g), *found]:  # then longer lines
+            if e.clause_id in width:
+                extra = len(self._seed_line(e, EXCERPT)) - len(self._seed_line(e, SEED_SHORT))
+                if extra <= room:
+                    width[e.clause_id] = EXCERPT
+                    room -= extra
         lines += [self._seed_line(e, width[e.clause_id]) for e in read if e.clause_id in width]
-        others = [e.citation for e in reversed(read) if e.clause_id not in width]
+        others = [e.citation for e in [*fetched, *found] if e.clause_id not in width]
         if others:
             named = ", ".join(others)
             if len(named) > SEED_NAMED:

@@ -192,7 +192,7 @@ def test_interleave_takes_the_types_in_turn() -> None:
 
     from inforce.eval.run import interleave
 
-    tasks = [SimpleNamespace(id=i, type=t) for i, t in
+    tasks = [SimpleNamespace(id=str(i), type=t) for i, t in
              enumerate(["a", "a", "a", "b", "c", "c"])]  # fmt: skip
     ordered = interleave(tasks)  # type: ignore[arg-type]
-    assert [t.id for t in ordered] == [0, 3, 4, 1, 5, 2]
+    assert [t.id for t in ordered] == ["0", "3", "4", "1", "5", "2"]

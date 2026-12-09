@@ -4,7 +4,7 @@ wire format), with replies written by the test. Nothing reaches a network."""
 from __future__ import annotations
 
 import json
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from typing import Any
 
 from inforce.llm.config import Provider, Route
@@ -47,7 +47,7 @@ class ScriptedAdapter(OpenAICompatibleAdapter):
     """Answers each send with the next step: a reply, a function of the request body, or an
     exception to raise. Keeps every body it was sent."""
 
-    def __init__(self, steps: list[Step]) -> None:
+    def __init__(self, steps: Sequence[Step]) -> None:
         super().__init__("https://scripted.invalid/v1", "test-key")
         self.steps = list(steps)
         self.sent: list[Json] = []
