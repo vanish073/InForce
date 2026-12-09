@@ -290,6 +290,14 @@ recorded again; the seven finished questions kept their earlier calls.
   a failed run. *Fix:* clauses fetch_clause read take their turns first; search hits get the room
   left. This too changes only requests after a rollover.
 
+* **A numbered list's lead-in was a claim of its own.** Claims are an answer's sentences, and the
+  splitter joined lines first, so "requires covered financial institutions to:\n1. Establish …"
+  became "… to: 1." and "Establish …"; Gate C labelled the first UNSUPPORTED (incomplete), and the
+  answer was rejected. *Found* in handoff-ambiguous-2016-rule's final verification (2026-12-09).
+  *Fix:* each list item (a number, a letter or a bullet at the start of a line) starts a claim
+  without its marker, and a lead-in ending in a colon is read with the first item. No text in the
+  verifier set splits differently, so its recorded measurement stands.
+
 The mypy check of the tests also failed on two tests added in this shift (a list passed where the
 fake adapter's parameter was invariant, and an interleave test comparing string ids to integers);
 both are fixed, and `make typecheck` now runs before each commit here.

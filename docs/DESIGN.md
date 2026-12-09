@@ -816,7 +816,8 @@ and recall.
 `verify/` holds the verifier, `verify/numbers.py` Gate B's vocabulary. Decisions:
 
 * **Claims** are the answer's sentences (a splitter that keeps "U.S.", "e.g." and "31 C.F.R."
-  whole). `submit_answer` cites per answer, not per sentence, so each claim is checked against
+  whole; each list item is a claim without its number, and a lead-in ending in a colon is read
+  with the first item). `submit_answer` cites per answer, not per sentence, so each claim is checked against
   every clause the answer cites.
 * **Gate A** reads each cited clause's validity in the run's own corpus: it must be in force on the
   question's `as_of`, as known on its `known_at`. The read tools already return only such text, so

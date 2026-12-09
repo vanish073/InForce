@@ -111,6 +111,29 @@ def test_a_sentence_that_only_cites_is_not_a_claim() -> None:
                               "It also applies under paragraph (d)(1)."]  # fmt: skip
 
 
+def test_a_numbered_list_is_one_claim_per_item_without_its_number() -> None:
+    # The lead-in "requires covered financial institutions to: 1." was a claim of its own, and
+    # Gate C rejected it as incomplete (handoff-ambiguous-2016-rule, 2026-12-09).
+    answer = ("The rule requires covered financial institutions to:\n"
+              "1. Establish written procedures.\n2) Identify each beneficial owner.\n\n"
+              "These apply from May 11, 2018.")  # fmt: skip
+    assert claims(answer) == [
+        "The rule requires covered financial institutions to: Establish written procedures.",
+        "Identify each beneficial owner.",
+        "These apply from May 11, 2018.",
+    ]
+    inline = "It requires: 1. A record. 2. A copy kept for five years."
+    assert claims(inline) == ["It requires: A record.", "A copy kept for five years."]
+
+
+def test_bullets_and_wrapped_lines() -> None:
+    answer = "- First item\n* Second item, wrapped\n  over two lines.\n(a) Third.\nThe end."
+    assert claims(answer) == ["First item", "Second item, wrapped over two lines.", "Third.",
+                              "The end."]  # fmt: skip
+    assert claims("The threshold is $10,000. It applies in 2018. Next.") == [
+        "The threshold is $10,000.", "It applies in 2018.", "Next."]  # fmt: skip
+
+
 @pytest.mark.parametrize(
     ("quote", "found"),
     [

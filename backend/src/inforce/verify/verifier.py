@@ -117,9 +117,12 @@ def _reference_only(sentence: str) -> bool:
     return all(w.lower() in _REFERENCE_WORDS for w in words)
 
 
-def claims(answer: str) -> list[str]:
-    """An answer's sentences: the claims the verifier checks one by one."""
-    text = " ".join(answer.split())
+# A list item's marker at the start of a line: "1.", "2)", "(a)", "iv.", "-", "*", "•".
+_ITEM = re.compile(r"^\s*(?:[-*\u2022]|\(?(?:\d{1,2}|[a-z]|[ivx]{1,4})[.)])\s+")
+
+
+def _sentences(block: str) -> list[str]:
+    text = " ".join(block.split())
     sentences, start = [], 0
     for match in re.finditer(r"[.!?](?=\s+[A-Z(\"'§$0-9])", text):
         end = match.end()
@@ -127,13 +130,34 @@ def claims(answer: str) -> list[str]:
         tail = candidate.lower().rsplit(" ", 1)[-1]
         if tail in _ABBREVIATIONS or re.search(r"\b[A-Z]\.$", candidate):
             continue  # "U.S." or an initial: not the end of a sentence
-        sentences.append(candidate.strip())
+        if re.search(r"(?:^|:)\s*\(?\d{1,2}[.)]$", candidate):
+            continue  # "to: 1." or a bare "2.": a list item's number, not a sentence
+        sentences.append(_ITEM.sub("", candidate.strip()))
         start = end
-    sentences.append(text[start:].strip())
+    sentences.append(_ITEM.sub("", text[start:].strip()))
+    return [re.sub(r":\s*\(?\d{1,2}[.)]\s+", ": ", s) for s in sentences if s]
+
+
+def claims(answer: str) -> list[str]:
+    """An answer's sentences: the claims the verifier checks one by one. Each list item starts
+    a claim of its own, without its number, and a lead-in ending in a colon ("The rule requires
+    covered institutions to:") is read with the first item, since alone it says nothing."""
+    blocks: list[str] = []
+    for line in answer.splitlines():
+        item = _ITEM.match(line)
+        if item:
+            blocks.append(line[item.end() :])
+        elif not blocks or not line.strip() or not blocks[-1].strip():
+            blocks.append(line)  # a paragraph starts a block
+        else:
+            blocks[-1] += " " + line  # a line wrapped inside a sentence
+    sentences = [s for block in blocks for s in _sentences(block)]
     merged: list[str] = []
     for sentence in sentences:
         if merged and re.fullmatch(r"(?i)(?:yes|no)\W*", merged[-1]):
             merged[-1] = f"{merged[-1]} {sentence}"  # "Yes." says nothing a clause can support
+        elif merged and merged[-1].endswith(":"):
+            merged[-1] = f"{merged[-1]} {sentence}"  # a lead-in, read with its first item
         else:
             merged.append(sentence)
     return [s for s in merged if len(s) > 3 and not _reference_only(s)]
