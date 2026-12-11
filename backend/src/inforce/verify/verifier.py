@@ -237,6 +237,11 @@ you know about the law. Call the verdict tool once:
 quote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that \
 decides it; for UNSUPPORTED, leave it empty. reason: one short sentence."""
 
+# Added to the prompt when the first reply held no verdict: a small model can spend its whole
+# output limit on reasoning and be cut off before the call.
+AT_ONCE = ("Call the verdict tool now. Keep any reasoning to one or two sentences: a longer reply "
+           "is cut off before the verdict.")  # fmt: skip
+
 
 @dataclass(frozen=True, slots=True)
 class Source:
@@ -258,16 +263,24 @@ class Verifier:
         self.gateway = gateway
         self.route = route
 
-    def support(self, claim: str, sources: list[Source]) -> tuple[str, str, str, bool]:
-        """Gate C for one claim: (label, quote, reason, quote_failed)."""
+    def _verdict(self, prompt: str) -> dict[str, Any] | None:
+        """The model's verdict, or None when its reply holds none with a known label."""
         assert self.gateway is not None
-        text = "\n\n".join(f"[{s.citation}]\n{s.text}" for s in sources)
-        prompt = f"Claim: {claim}\n\nRegulation text:\n{text}"
         request = Request(route=self.route, system=SYSTEM, tools=(VERDICT_TOOL,),
                           messages=(Message(role="user", text=prompt),))  # fmt: skip
         response = self.gateway.call(request)
         verdict = next((c.input for c in response.tool_calls if c.name == VERDICT), None)
         if verdict is None or str(verdict.get("label")) not in [str(lb) for lb in Label]:
+            return None
+        return verdict
+
+    def support(self, claim: str, sources: list[Source]) -> tuple[str, str, str, bool]:
+        """Gate C for one claim: (label, quote, reason, quote_failed)."""
+        assert self.gateway is not None
+        text = "\n\n".join(f"[{s.citation}]\n{s.text}" for s in sources)
+        prompt = f"Claim: {claim}\n\nRegulation text:\n{text}"
+        verdict = self._verdict(prompt) or self._verdict(f"{prompt}\n\n{AT_ONCE}")
+        if verdict is None:
             return str(Label.UNSUPPORTED), "", "the verifier gave no verdict", False
         label, quote = str(verdict["label"]), str(verdict.get("quote") or "")
         reason = str(verdict.get("reason") or "")

@@ -298,6 +298,15 @@ recorded again; the seven finished questions kept their earlier calls.
   without its marker, and a lead-in ending in a colon is read with the first item. No text in the
   verifier set splits differently, so its recorded measurement stands.
 
+* **A verdict cut off mid-reasoning counted as a rejection.** The checking model has 1,024 tokens
+  per reply, and in 4 of 224 recorded checks it spent them all reasoning and never called the
+  verdict tool. Gate C took that as UNSUPPORTED, so a correct, word-for-word answer was rejected
+  twice and handed off (boi-large-operating-company, 2026-12-10). *Found* by reading the raw
+  replies behind "the verifier gave no verdict". *Fix:* a reply with no verdict is asked for once
+  more, with an instruction to answer at once; a second silence still counts as UNSUPPORTED. Sent
+  live twice for each of the four, the second request returned a verdict every time. The first
+  request is unchanged, so no other recording is affected.
+
 The mypy check of the tests also failed on two tests added in this shift (a list passed where the
 fake adapter's parameter was invariant, and an interleave test comparing string ids to integers);
 both are fixed, and `make typecheck` now runs before each commit here.

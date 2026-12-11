@@ -18,7 +18,7 @@ from inforce.llm.types import Json, QuotaExceeded
 from inforce.store.base import MemoryStore
 from inforce.tools.read import ReadContext
 from inforce.verify.numbers import missing, quantities
-from inforce.verify.verifier import Label, Source, Verifier, claims, quoted
+from inforce.verify.verifier import AT_ONCE, Label, Source, Verifier, claims, quoted
 from tests import real_corpus
 from tests.agent.test_loop import ANSWER, _fetch_top, _search, _submit
 from tests.llm.fakes import ScriptedAdapter, provider, reply, tool_outputs
@@ -203,6 +203,21 @@ def verifier(*steps: Any) -> Verifier:
     return Verifier(Gateway(provider(), {}, adapter=ScriptedAdapter(list(steps))))
 
 
+def test_gate_c_asks_once_more_when_a_reply_holds_no_verdict() -> None:
+    # A reply cut off while reasoning counted as UNSUPPORTED, and a correct answer was handed off
+    # as VERIFIER_REJECTED (boi-large-operating-company, 2026-12-10).
+    adapter = ScriptedAdapter([reply(text=""), verdict("SUPPORTED", "owns 25 percent or more")])
+    check = Verifier(Gateway(provider(), {}, adapter=adapter)).check_claim(
+        "An owner of 25 percent or more is a beneficial owner.", [SOURCE]
+    )
+    assert (check.label, check.ok) == (Label.SUPPORTED, True)
+    first, second = (body["messages"][-1]["content"] for body in adapter.sent)
+    assert second == f"{first}\n\n{AT_ONCE}"  # the first request is as it always was
+    answered = ScriptedAdapter([verdict("UNSUPPORTED", "")])
+    Verifier(Gateway(provider(), {}, adapter=answered)).check_claim("It is blue.", [SOURCE])
+    assert len(answered.sent) == 1  # a verdict, whatever it says, is never asked for again
+
+
 def test_gate_c_labels_with_a_quote_that_must_be_in_the_text() -> None:
     supported = verifier(verdict("SUPPORTED", "owns 25 percent or more of the equity interests"))
     check = supported.check_claim("An owner of 25 percent or more is a beneficial owner.", [SOURCE])
@@ -210,7 +225,7 @@ def test_gate_c_labels_with_a_quote_that_must_be_in_the_text() -> None:
     faked = verifier(verdict("SUPPORTED", "owns 10 percent or more of the equity interests"))
     check = faked.check_claim("An owner of 25 percent or more is a beneficial owner.", [SOURCE])
     assert (check.label, check.quote_failed, check.ok) == (Label.UNSUPPORTED, True, False)
-    silent = verifier(reply(text="Looks fine to me."))
+    silent = verifier(reply(text="Looks fine to me."), reply(text="Still fine."))
     check = silent.check_claim("An owner of 25 percent or more is a beneficial owner.", [SOURCE])
     assert (check.label, check.reason) == (Label.UNSUPPORTED, "the verifier gave no verdict")
     contradicted = verifier(verdict("CONTRADICTED", "owns 25 percent or more"))
