@@ -284,7 +284,11 @@ class Verifier:
             return str(Label.UNSUPPORTED), "", "the verifier gave no verdict", False
         label, quote = str(verdict["label"]), str(verdict.get("quote") or "")
         reason = str(verdict.get("reason") or "")
-        if label != Label.UNSUPPORTED and not any(quoted(quote, s.words()) for s in sources):
+        # A quote may join sentences of two cited clauses ("… (d)(4)(i). United States persons
+        # are exempt …"): each piece is checked against all the cited text.
+        if label != Label.UNSUPPORTED and not quoted(
+            quote, [w for s in sources for w in s.words()]
+        ):
             return str(Label.UNSUPPORTED), quote, reason, True
         return label, quote, reason, False
 

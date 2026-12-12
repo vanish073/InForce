@@ -203,6 +203,29 @@ def verifier(*steps: Any) -> Verifier:
     return Verifier(Gateway(provider(), {}, adapter=ScriptedAdapter(list(steps))))
 
 
+def test_a_quote_may_join_sentences_of_two_cited_clauses() -> None:
+    # The model labelled the claim SUPPORTED with a quote of § 1010.380(d)(4)(i) then (d)(4)(ii),
+    # and the check, made one clause at a time, overruled it (pair-boi-us-person-exemption).
+    first = Source(
+        "31 CFR 1010.380(d)(4)(i)",
+        "Reporting companies are exempt from the requirement to report the information of any "
+        "United States persons.",
+    )
+    second = Source(
+        "31 CFR 1010.380(d)(4)(ii)",
+        "United States persons are exempt from the requirement to provide the information.",
+    )
+    quote = ("Reporting companies are exempt from the requirement to report the information of any "
+             "United States persons. United States persons are exempt from the requirement to "
+             "provide the information.")  # fmt: skip
+    joined = verifier(verdict("SUPPORTED", quote))
+    check = joined.check_claim("Both are exempt.", [first, second])
+    assert (check.label, check.quote_failed) == (Label.SUPPORTED, False)
+    made_up = verifier(verdict("SUPPORTED", quote.replace("provide", "keep")))
+    check = made_up.check_claim("Both are exempt.", [first, second])
+    assert (check.label, check.quote_failed) == (Label.UNSUPPORTED, True)
+
+
 def test_gate_c_asks_once_more_when_a_reply_holds_no_verdict() -> None:
     # A reply cut off while reasoning counted as UNSUPPORTED, and a correct answer was handed off
     # as VERIFIER_REJECTED (boi-large-operating-company, 2026-12-10).

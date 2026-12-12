@@ -830,8 +830,8 @@ and recall.
 * **Gate C** is one call per claim on the `small` route, with a strict `verdict` tool (label,
   quote, reason) and a prompt that shows only the claim and the cited text. A reply with no verdict
   (cut off while reasoning) is asked for once more, with an instruction to answer at once; a
-  second one is UNSUPPORTED. A SUPPORTED, PARTIAL or CONTRADICTED label whose quote is not in the text (after
-  folding spaces, hyphens and quote marks) becomes UNSUPPORTED.
+  second one is UNSUPPORTED. A SUPPORTED, PARTIAL or CONTRADICTED label whose quote is not in the
+  cited text, taken together (after folding spaces, hyphens and quote marks), becomes UNSUPPORTED.
 * **Policy.** A claim passes with nothing missing in Gate B and SUPPORTED or PARTIAL in Gate C. On
   the first failure the specific failures go back to the agent as the result of its
   `submit_answer`, in the same conversation; on the second the run hands off with

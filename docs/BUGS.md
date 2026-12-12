@@ -307,6 +307,13 @@ recorded again; the seven finished questions kept their earlier calls.
   live twice for each of the four, the second request returned a verdict every time. The first
   request is unchanged, so no other recording is affected.
 
+* **A quote across two cited clauses failed the quote check.** Gate C's model labelled a claim
+  SUPPORTED, quoting § 1010.380(d)(4)(i) and then (d)(4)(ii) word for word, but the check looked for
+  the quote in one cited clause at a time and overruled it, so a correct answer was rejected twice
+  (pair-boi-us-person-exemption, 2026-12-12). *Found* by printing the full verdicts behind the
+  rejection. *Fix:* each piece of a quote is checked against all the cited text together; every
+  piece must still be copied from it.
+
 The mypy check of the tests also failed on two tests added in this shift (a list passed where the
 fake adapter's parameter was invariant, and an interleave test comparing string ids to integers);
 both are fixed, and `make typecheck` now runs before each commit here.
