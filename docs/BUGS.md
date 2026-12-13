@@ -314,6 +314,15 @@ recorded again; the seven finished questions kept their earlier calls.
   rejection. *Fix:* each piece of a quote is checked against all the cited text together; every
   piece must still be copied from it.
 
+* **A quote from a section's table was "not in its text".** The answer check reads a section's
+  subparagraphs by citation ("31 CFR 1010.821(…"), but a table's citation is its section's, with
+  no suffix. So a word-for-word quote of § 1010.821's penalty table, cited to the section the model
+  had fetched, was rejected; the model searched for other wording until its budget ran out
+  (pair-penalty-nonwillful-2023, 2026-12-13). *Found* by testing the rejected quote against the
+  fetched text in the recorded request. *Fix:* each subparagraph a fetch returns records the clause
+  it was fetched with, and that clause's quotes may come from it. Replaying the 36 other finished
+  questions with the fix changed none of them.
+
 The mypy check of the tests also failed on two tests added in this shift (a list passed where the
 fake adapter's parameter was invariant, and an interleave test comparing string ids to integers);
 both are fixed, and `make typecheck` now runs before each commit here.

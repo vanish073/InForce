@@ -147,6 +147,9 @@ class Evidence:
     text: str
     complete: bool  # the whole clause, not a search snippet
     fetched: bool = False  # read by fetch_clause, not only returned by a search
+    # The clause whose fetch returned this one as a subparagraph. A table's citation is its
+    # section's ("31 CFR 1010.821"), so the citation alone does not say it lies within it.
+    parent: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -451,14 +454,17 @@ class Run:
         if not isinstance(data, dict):
             return
         if tool == "fetch_clause":
+            known = self.evidence.get(data["clause_id"])
             self.evidence[data["clause_id"]] = Evidence(
-                data["clause_id"], data["citation"], data["interval"], data["text"], True, True
-            )
+                data["clause_id"], data["citation"], data["interval"], data["text"], True, True,
+                known.parent if known else None,
+            )  # fmt: skip
             changed.append(data["clause_id"])
             for part in data.get("subparagraphs") or []:  # whole, each with its own interval
                 self.evidence[part["clause_id"]] = Evidence(
-                    part["clause_id"], part["citation"], part["interval"], part["text"], True, True
-                )
+                    part["clause_id"], part["citation"], part["interval"], part["text"], True, True,
+                    data["clause_id"],
+                )  # fmt: skip
                 changed.append(part["clause_id"])
         elif tool == "search":
             for hit in data["hits"]:
@@ -476,7 +482,8 @@ class Run:
             return f"{clause_id} was not read in this run: search or fetch_clause it first"
         # A clause's text includes its subparagraphs': models quote a list through its items.
         inside = seen.citation + "("
-        below = [e.text for e in self.evidence.values() if e.citation.startswith(inside)]
+        below = [e.text for e in self.evidence.values()
+                 if e.citation.startswith(inside) or e.parent == clause_id]  # fmt: skip
         if not quoted(quote, [seen.text, *below]):
             hint = "" if seen.complete else " (only a snippet was read: fetch_clause it)"
             return f"the quote for {clause_id} is not in its text{hint}"

@@ -317,6 +317,36 @@ def test_one_fetch_reads_a_list_and_its_items_can_be_cited_and_quoted_through() 
     assert item.interval["valid_from"] <= "2024-06-03"
 
 
+def test_a_quote_of_a_section_may_come_from_its_table() -> None:
+    """A table's citation is its section's ("31 CFR 1010.821", not "…821(table-1)"): a quote of
+    the section from the table its fetch returned is in its text; another section's table is not."""
+    interval = {"valid_from": "2016-12-23", "valid_until": None}
+    row = "Foreign Financial Agency Transaction—Non-Willful Violation of Transaction 10,000 14,489"
+
+    def section(clause_id: str, table: str) -> dict[str, Any]:
+        return {"data": {
+            "clause_id": clause_id, "citation": "31 CFR 1010.821", "interval": interval,
+            "text": "§ 1010.821 Penalty adjustment and table.",
+            "subparagraphs": [
+                {"clause_id": f"{clause_id}-a", "citation": "31 CFR 1010.821(a)",
+                 "interval": interval, "text": "(a) Scope. This section adjusts penalties."},
+                {"clause_id": table, "citation": "31 CFR 1010.821", "interval": interval,
+                 "text": f"Table 1 31 U.S.C. 5321(a)(5)(B)(i) {row}"},
+            ],
+        }}  # fmt: skip
+
+    gw, _ = gateway([])
+    loop = Run(gw, context(), TASK, Budget())
+    loop._record("fetch_clause", section("dc_root", "dc_table"), [])
+    assert loop._quote_problem("dc_root", row) is None
+    assert loop._quote_problem("dc_table", row) is None
+    assert loop._quote_problem("dc_root", "Non-Willful Violation of Transaction 10,000 99,999")
+    # The table, fetched again by itself, is still read as part of its section.
+    table = section("dc_root", "dc_table")["data"]["subparagraphs"][1]
+    loop._record("fetch_clause", {"data": table}, [])
+    assert loop._quote_problem("dc_root", row) is None
+
+
 def test_a_path_with_a_clause_id_reads_that_paragraph() -> None:
     def fetch_parent(body: Json) -> Json:
         del body
