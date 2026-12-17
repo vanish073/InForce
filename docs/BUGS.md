@@ -330,6 +330,17 @@ recorded again; the seven finished questions kept their earlier calls.
   before matching facts; the words must still be the gold's. Scoring reads recorded runs, so no
   call was recorded again; re-scoring the 61 finished questions changed only this one.
 
+* **A drafting placeholder made a correct citation "stale".** Rule 2021-01919 printed "[INSERT
+  DATE OF PUBLICATION IN THE FEDERAL REGISTER]" in § 1010.821's penalty table; its correction
+  (C1-2021-01919) set "January 28, 2021", but our parser does not apply that correction's
+  instruction, so the derived table kept the placeholder until 2022. The derivation check listed it
+  as explained ("unparsed instructions"), which hid it until the agent cited the table for
+  2022-01-23 and the scorer, comparing with eCFR, called it stale (pair-penalty-msb-2022, after
+  the 14/n change; 2026-12-17). *Fix:* the placeholder is filled with the publication date when a
+  rule's text is derived; the check now reads the version as "eCFR corrected later". *Lesson:* an
+  explained difference can still be a defect; the one clause changed also shifted search scores
+  (term statistics are corpus-wide), so five more questions were recorded again.
+
 The mypy check of the tests also failed on two tests added in this shift (a list passed where the
 fake adapter's parameter was invariant, and an interleave test comparing string ids to integers);
 both are fixed, and `make typecheck` now runs before each commit here.
