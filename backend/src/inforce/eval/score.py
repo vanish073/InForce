@@ -10,6 +10,7 @@ section to check against is **unlabelled**. Neither is ever counted as fresh.
 from __future__ import annotations
 
 import random
+import re
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from datetime import date
@@ -18,6 +19,10 @@ from inforce.eval.gold import Question, Task, parse_ref, ref_text
 from inforce.eval.labels import Labels, Status, norm
 from inforce.eval.systems import FR_COMMENTARY, Cited, Output
 from inforce.verify.verifier import fold
+
+# Markdown emphasis and code marks: "**non-financed transfer** to a transferee entity" states the
+# gold's words, which a reader sees without the asterisks.
+_MARKUP = re.compile(r"\*+|`+|(?<!\w)_{1,3}|_{1,3}(?!\w)")
 
 FRESH = "fresh"
 STALE = "stale"
@@ -82,7 +87,7 @@ class QuestionResult:
 def score_question(question: Question, output: Output, labels: Labels) -> QuestionResult:
     classes = [classify(c, question, labels) for c in output.citations]
     context = [classify(c, question, labels) for c in output.context]
-    answer = fold(output.answer)
+    answer = fold(_MARKUP.sub("", output.answer))
     satisfied = sum(
         any(satisfies(c, ref, labels, question.as_of) for c in output.citations for ref in group)
         for group in question.required_citations

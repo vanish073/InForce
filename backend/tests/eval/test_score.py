@@ -98,6 +98,9 @@ def test_facts_match_across_case_odd_spaces_and_hyphens_but_not_other_words() ->
         assert score_question(QUESTION, Output([cite(answer)], []), labels()).facts_found == 1
     paraphrase = Output([cite("Banks file in 30 days.")], [])
     assert score_question(QUESTION, paraphrase, labels()).facts_found == 0
+    # Markdown emphasis is formatting, not words.
+    for answer in ("Banks file **within 30 days**.", "Banks file *within* `30` __days__."):
+        assert score_question(QUESTION, Output([cite(answer)], []), labels()).facts_found == 1
 
 
 def test_hand_off_and_no_rule_questions() -> None:

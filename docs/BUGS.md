@@ -323,6 +323,13 @@ recorded again; the seven finished questions kept their earlier calls.
   it was fetched with, and that clause's quotes may come from it. Replaying the 36 other finished
   questions with the fix changed none of them.
 
+* **Markdown emphasis hid a fact from the scorer.** An answer stating "**non‑financed transfer** to
+  a transferee entity or transferee trust" failed its fact: the asterisks interrupt the gold's
+  words, which a reader sees without them (rre-reportable-transfer, 2026-12-16). *Found* by reading
+  the failed answer against its gold value. *Fix:* the scorer removes emphasis and code marks
+  before matching facts; the words must still be the gold's. Scoring reads recorded runs, so no
+  call was recorded again; re-scoring the 61 finished questions changed only this one.
+
 The mypy check of the tests also failed on two tests added in this shift (a list passed where the
 fake adapter's parameter was invariant, and an interleave test comparing string ids to integers);
 both are fixed, and `make typecheck` now runs before each commit here.
