@@ -15,7 +15,7 @@ from typing import Any
 
 import pytest
 
-from inforce.agent.loop import ANSWERED, HANDED_OFF, AsOfTask, Budget, Run
+from inforce.agent.loop import ANSWERED, HANDED_OFF, AsOfTask, Budget, Citation, Run
 from inforce.agent.tools import AS_OF_TOOLS, BUDGET_SPENT, NUDGE, SYSTEM, HandOff, prompt_hash
 from inforce.domain.ids import normalize_text
 from inforce.llm import config as cfg
@@ -345,6 +345,14 @@ def test_a_quote_of_a_section_may_come_from_its_table() -> None:
     table = section("dc_root", "dc_table")["data"]["subparagraphs"][1]
     loop._record("fetch_clause", {"data": table}, [])
     assert loop._quote_problem("dc_root", row) is None
+    # Reported at the clause holding the quote; a quote of the section's own words stays put.
+    assert loop._pinpoint(Citation("dc_root", "31 CFR 1010.821", row, interval)).clause_id == (
+        "dc_table"
+    )
+    own = "§ 1010.821 Penalty adjustment and table."
+    assert loop._pinpoint(Citation("dc_root", "31 CFR 1010.821", own, interval)).clause_id == (
+        "dc_root"
+    )
 
 
 def test_a_path_with_a_clause_id_reads_that_paragraph() -> None:
@@ -439,6 +447,24 @@ def test_a_refused_late_call_still_lets_the_model_finish() -> None:
     result = run(gw, Budget(steps=2))
     assert result.status == ANSWERED
     assert len(adapter.sent) == 4
+
+
+def test_giving_up_after_the_tools_said_not_yet_effective_hands_off_for_that() -> None:
+    """A vague hand-off (too little evidence, or the budget spent) takes the reason the tools gave
+    (banco-delta-asia-removed, 2026-12-10: three searches said NO_MATCH_IN_FORCE, then the budget
+    ran out); a reason the model chose for itself stands."""
+    known = AS_OF  # after the 2024 rule was published, so the tools know it
+    task = AsOfTask(
+        "Who must file a beneficial ownership information report?", date(2023, 6, 1), known
+    )
+    fetch = reply(("fetch_clause", {"doc_ref": "31 CFR 1010.380", "as_of": "2023-06-01"}))
+    for said, expected in [("INSUFFICIENT_EVIDENCE", HandOff.NOT_YET_EFFECTIVE),
+                           ("OUT_OF_COVERAGE", HandOff.OUT_OF_COVERAGE)]:  # fmt: skip
+        give_up = reply(("hand_off", {"reason": said, "explanation": "nothing found"}))
+        gw, _ = gateway([fetch, give_up])
+        result = Run(gw, context(), task, Budget()).run()
+        assert (result.status, result.hand_off) == (HANDED_OFF, expected)
+        assert ("not in force before 2024-01-01" in result.explanation) == (said != expected)
 
 
 def test_the_warning_still_lets_the_model_finish() -> None:

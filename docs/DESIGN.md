@@ -839,6 +839,24 @@ and recall.
   run's cost and time budgets, are logged with the step (a resume replays them), and a quota or
   provider failure inside the verifier hands off like any other. A run without a verifier is byte
   for byte what it was before Shift 11, so every earlier recording still replays.
+
+After the first full gold run, three changes aimed at its failures. Each leaves a recorded request
+unchanged unless the run reads a civil penalty, so only seven questions were recorded again:
+
+* **Penalty amounts.** Civil penalties are adjusted for inflation each year in § 1010.821's
+  table, not in the paragraphs that state them, and the model answered the statutory amount
+  ("$5,000") in six questions. A `fetch_clause` result whose text states a civil penalty amount
+  ("a civil penalty of $5,000") carries `adjusted_in`: the table in force on `as_of`, read whole
+  and citable. The field is absent otherwise.
+* **Hand-off reasons from the tools.** A run that ends with `BUDGET_EXHAUSTED`, or that the model
+  hands off with `INSUFFICIENT_EVIDENCE`, after a read found the text asked about only outside the
+  as-of date (a search's `NO_MATCH_IN_FORCE`, a fetch's `WITHDRAWN_AS_OF` or `NOT_YET_EFFECTIVE`)
+  hands off with that reason (`NOT_IN_FORCE` or `NOT_YET_EFFECTIVE`), the tool's words added to
+  its explanation. A reason the model chose for itself stands. It decides nothing a model sees.
+* **Pinpoint citations.** A quote is checked against the clause cited and what the run read inside
+  it, but the answer reports each citation at the one clause that holds its quote: a table, or a
+  list item. A quote running from a lead-in into its items keeps the clause cited. The verifier
+  checks the citations as the model gave them, so no request changes.
 * **Measured** on its own set (EVALUATION §7.1): Gates B and C flag the 84 false claims with
   precision 92.1% and recall 97.6% (`openai/gpt-oss-20b`); Gate B alone, with no model, has
   precision 100% and recall 51.2%.

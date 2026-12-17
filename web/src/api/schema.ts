@@ -68,6 +68,7 @@ export interface ClauseView {
   context?: Excerpt[];
   subparagraphs?: Excerpt[];
   more?: string[];
+  adjusted_in?: Excerpt[];
 }
 
 export interface Counts {

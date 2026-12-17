@@ -10,6 +10,10 @@ from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 
 from inforce.domain.timeline import ValidityStatus
+from inforce.graph.build import lineage_base
+from inforce.graph.materialize import materialize
+from inforce.retrieval.corpus import Corpus
+from inforce.retrieval.search import Retriever
 from inforce.tools.read import SUBPARAGRAPHS, ReadContext, call
 from tests import real_corpus
 
@@ -254,3 +258,29 @@ def test_no_read_tool_returns_a_clause_outside_its_interval(
         revision = clause.revision(known_at)
         assert revision is not None
         assert revision.recorded_at <= known_at  # nothing learned after known_at
+
+
+def test_a_fetched_civil_penalty_comes_with_the_inflation_table_in_force() -> None:
+    """Penalty amounts are adjusted each year in § 1010.821's table, not where they are stated
+    (pair-penalty-msb-2022: "$5,000" answered where the table said $8,708, then $9,250)."""
+    rows = materialize(
+        {"1010.821": real_corpus.ecfr("1010.821", "2016-12-23"),
+         "1010.230": real_corpus.ecfr("1010.230", "2017-09-28")},
+        [], [], {}, baseline_date=date(2017, 9, 28), lineage_base=lineage_base,
+    )  # fmt: skip
+    penalty = "Any person who fails to comply shall be liable for a civil penalty of $5,000."
+    clauses = [
+        {**c, "text": penalty} if (c["section"], c["path"]) == ("1010.230", "a") else c
+        for c in rows.clauses
+    ]
+    corpus = Corpus.from_rows(clauses, rows.section_versions)
+    context = ReadContext(corpus=corpus, retriever=Retriever(corpus), documents=[], edges=[],
+                          known_at=real_corpus.KNOWN)  # fmt: skip
+    as_of = {"as_of": "2020-01-02"}
+    item = data("fetch_clause", {"doc_ref": "31 CFR 1010.230(a)", **as_of}, context)
+    tables = item["adjusted_in"]
+    assert [t["citation"] for t in tables] == ["31 CFR 1010.821"]
+    assert "Money Transmitting Business" in tables[0]["text"]
+    assert data("fetch_clause", {"doc_ref": "31 CFR 1010.230", **as_of}, context)["adjusted_in"]
+    for quiet in ("31 CFR 1010.230(b)", "31 CFR 1010.821"):  # no penalty; the table itself
+        assert data("fetch_clause", {"doc_ref": quiet, **as_of}, context)["adjusted_in"] == []

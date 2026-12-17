@@ -84,6 +84,14 @@ SEED_NAMED = 400  # the other clauses read, named only
 SEED_WORK = 2000  # the work log's latest lines
 LAST_CALLS = 2  # model calls after the budget warning: a late read call is refused, and the
 # next call can still finish
+# A run that gives up (its budget spent, or the model finding too little) after a read found the
+# text asked about only outside the as-of date hands off for that reason: the tools know it.
+OUT_OF_WINDOW = {
+    "NO_MATCH_IN_FORCE": HandOff.NOT_IN_FORCE,
+    "WITHDRAWN_AS_OF": HandOff.NOT_IN_FORCE,
+    "NOT_YET_EFFECTIVE": HandOff.NOT_YET_EFFECTIVE,
+}
+VAGUE_HAND_OFFS = {str(HandOff.BUDGET_EXHAUSTED), str(HandOff.INSUFFICIENT_EVIDENCE)}
 
 type Checkpoint = Callable[[str], None]
 
@@ -223,7 +231,9 @@ def compact(envelope: dict[str, Any]) -> dict[str, Any]:
                                  for h in data["hits"]]}  # fmt: skip
     else:
         data = {k: v for k, v in data.items() if k not in drop}
-        for key in ("context", "subparagraphs"):  # their intervals stay in the evidence ledger
+        if not data.get("adjusted_in"):  # absent unless a penalty was read (older recordings)
+            data.pop("adjusted_in", None)
+        for key in ("context", "subparagraphs", "adjusted_in"):  # intervals: in the ledger
             if data.get(key):
                 data[key] = [{k: v for k, v in x.items() if k != "interval"} for x in data[key]]
     return {**envelope, "data": data}
@@ -466,6 +476,12 @@ class Run:
                     data["clause_id"],
                 )  # fmt: skip
                 changed.append(part["clause_id"])
+            for table in data.get("adjusted_in") or []:  # read whole, and citable
+                self.evidence[table["clause_id"]] = Evidence(
+                    table["clause_id"], table["citation"], table["interval"], table["text"], True,
+                    True,
+                )  # fmt: skip
+                changed.append(table["clause_id"])
         elif tool == "search":
             for hit in data["hits"]:
                 known = self.evidence.get(hit["clause_id"])
@@ -481,13 +497,32 @@ class Run:
         if seen is None:
             return f"{clause_id} was not read in this run: search or fetch_clause it first"
         # A clause's text includes its subparagraphs': models quote a list through its items.
-        inside = seen.citation + "("
-        below = [e.text for e in self.evidence.values()
-                 if e.citation.startswith(inside) or e.parent == clause_id]  # fmt: skip
+        below = [e.text for e in self._below(seen)]
         if not quoted(quote, [seen.text, *below]):
             hint = "" if seen.complete else " (only a snippet was read: fetch_clause it)"
             return f"the quote for {clause_id} is not in its text{hint}"
         return None
+
+    def _below(self, seen: Evidence) -> list[Evidence]:
+        """What the run read inside a clause: its subparagraphs, and the tables a fetch of it
+        returned (a table's citation is its section's)."""
+        inside = seen.citation + "("
+        return [e for e in self.evidence.values()
+                if e.citation.startswith(inside) or e.parent == seen.clause_id]  # fmt: skip
+
+    def _pinpoint(self, citation: Citation) -> Citation:
+        """The citation of the clause that holds its quote: a quote of a section from its table,
+        or of a list from one item, cites that table or item ("31 CFR 1010.821" cited for Table
+        1's row did not carry the row, 2026-12-13). A quote across a lead-in and its items keeps
+        the clause cited."""
+        seen = self.evidence[citation.clause_id]
+        if quoted(citation.quote, [seen.text]):
+            return citation
+        holders = [e for e in self._below(seen) if quoted(citation.quote, [e.text])]
+        if len(holders) != 1:
+            return citation
+        part = holders[0]
+        return Citation(part.clause_id, part.citation, citation.quote, part.interval)
 
     def _check_answer(self, payload: dict[str, Any]) -> tuple[list[Citation], str | None]:
         """The answer's citations, or the reason they fail (sent back as a tool error)."""
@@ -530,8 +565,9 @@ class Run:
                 rejected = self._verify(answer, citations)
                 if rejected is not None:
                     return rejected
-            outcome = {"status": ANSWERED, "answer": answer,
-                       "citations": [asdict(c) for c in citations]}  # fmt: skip
+            # Checked as the model cited them; reported at the clause that holds each quote.
+            pinpointed = [asdict(self._pinpoint(c)) for c in citations]
+            outcome = {"status": ANSWERED, "answer": answer, "citations": pinpointed}
             return {"accepted": True}, outcome
         if name == HAND_OFF:
             reason = payload.get("reason")
@@ -741,6 +777,11 @@ class Run:
     # -- the loop -------------------------------------------------------------------------------
 
     def _finish(self, status: str, **fields: Any) -> RunResult:
+        window = self._window() if fields.get("hand_off") in VAGUE_HAND_OFFS else None
+        if window is not None:  # the tools said why there is no answer: that is the reason
+            reason, said = window
+            fields["hand_off"] = str(reason)
+            fields["explanation"] = f"{fields.get('explanation') or ''} (the tools: {said})".strip()
         ledger = Ledger(list(self.entries))
         result = RunResult(
             status=status,
@@ -769,6 +810,25 @@ class Run:
         result.events = self.log.events
         self._result = result
         return result
+
+    def _window(self) -> tuple[HandOff, str] | None:
+        """The last read in this run that found the text asked about only outside the as-of date
+        (a search's NO_MATCH_IN_FORCE, a fetch's WITHDRAWN_AS_OF or NOT_YET_EFFECTIVE), as a
+        hand-off reason and the tool's words."""
+        found = None
+        for event in self.log.events:
+            if event["type"] != "tool_results":
+                continue
+            for result in event["payload"]["results"]:
+                if not result["is_error"]:
+                    continue
+                try:
+                    error = json.loads(result["content"]).get("error")
+                except (ValueError, AttributeError):
+                    continue
+                if isinstance(error, dict) and error.get("code") in OUT_OF_WINDOW:
+                    found = OUT_OF_WINDOW[error["code"]], str(error.get("reason") or error["code"])
+        return found
 
     def _hand_off(self, reason: HandOff, explanation: str) -> RunResult:
         return self._finish(HANDED_OFF, hand_off=str(reason), explanation=explanation)

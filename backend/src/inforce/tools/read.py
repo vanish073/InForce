@@ -61,6 +61,11 @@ from inforce.tools.models import (
 SNIPPET = 300
 SUBPARAGRAPHS = 3000  # characters of subparagraph text one fetch_clause returns
 LEAD_IN = 400  # characters of each enclosing paragraph's text
+# Civil penalty amounts in this chapter are adjusted for inflation each year, in § 1010.821's
+# table, not in the paragraphs that state them ("a civil penalty of $5,000"). A fetch of such a
+# paragraph also returns the table in force on as_of: a model stops at the statutory amount.
+ADJUSTMENTS = "1010.821"
+_PENALTY = re.compile(r"\ba civil penalty\b[^.;]*?\$\s?\d", re.IGNORECASE)
 OUTLINE_PAGE = 200
 DIFF_PAGE = 100
 TITLE_MATCH = 0.6  # a title matches a description at this fuzzy score or above
@@ -238,7 +243,21 @@ def _view(ctx: ReadContext, clause: Clause, version: SectionVersion, as_of: date
         context=context,
         subparagraphs=subparagraphs,
         more=more,
+        adjusted_in=_adjustments(ctx, clause, subparagraphs, as_of),
     )
+
+
+def _adjustments(
+    ctx: ReadContext, clause: Clause, subparagraphs: list[Excerpt], as_of: date
+) -> list[Excerpt]:
+    """§ 1010.821's tables in force on as_of, when the text read states a civil penalty amount."""
+    texts = [clause.text, *(s.text for s in subparagraphs)]
+    if clause.section == ADJUSTMENTS or not any(_PENALTY.search(t) for t in texts):
+        return []
+    version = ctx.corpus.version_at(ADJUSTMENTS, as_of, ctx.known_at)
+    if version is None:
+        return []
+    return [_excerpt(ctx, c, None) for c in _clauses_of(ctx, version) if c.kind == "table"]
 
 
 def _first_by_path(clauses: list[Clause]) -> dict[str, Clause]:

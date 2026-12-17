@@ -158,6 +158,9 @@ class ClauseView(_Model):
     context: list[Excerpt] = Field(default_factory=list)
     subparagraphs: list[Excerpt] = Field(default_factory=list)
     more: list[str] = Field(default_factory=list)
+    # With a paragraph stating a civil penalty amount: the inflation adjustment table in force on
+    # as_of (§ 1010.821), which sets the amount that applies. Empty otherwise.
+    adjusted_in: list[Excerpt] = Field(default_factory=list)
 
 
 # -- outline --------------------------------------------------------------------------------------
