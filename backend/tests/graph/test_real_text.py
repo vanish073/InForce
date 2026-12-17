@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from datetime import date
 
-from inforce.graph.build import lineage_base
+from inforce.graph.build import filled, lineage_base
 from inforce.graph.derive import derive
 from inforce.graph.oracle import reading
 from tests.real_corpus import KNOWN, START, ecfr, rules, start
@@ -53,3 +53,14 @@ def test_lineage_survives_the_redesignation_of_a_1_iv() -> None:
     assert new_iii is not None
     assert new_iii.lineage == old_iv.lineage
     assert new_iii.text == old_iv.text
+
+
+def test_the_publication_date_placeholder_reads_as_the_cfr_prints_it() -> None:
+    """2021-01919 printed "[INSERT DATE OF PUBLICATION IN THE FEDERAL REGISTER]" in § 1010.821's
+    table, where eCFR prints "January 28, 2021"; a citation of it was scored stale (2026-12-17)."""
+    published = date(2021, 1, 28)
+    text = "Penalties assessed on or after [Insert date of publication in the Federal Register]"
+    assert filled(text, published) == "Penalties assessed on or after January 28, 2021"
+    assert filled("[INSERT DATE 30 DAYS AFTER PUBLICATION]", published) == (
+        "[INSERT DATE 30 DAYS AFTER PUBLICATION]"  # no date to read off: left as printed
+    )

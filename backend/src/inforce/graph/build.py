@@ -103,19 +103,35 @@ def quoted_sections(root: Clause) -> Iterator[tuple[int, str, Clause]]:
             yield position, str(clause.attrs["identifier"]), clause
 
 
-def _relative(section: Clause) -> Clause:
+# The drafter's placeholder for the publication date, which the rule should have printed as the
+# date. 2021-01919 left one in § 1010.821's table; its correction (C1-2021-01919, whose instruction
+# is not parsed) set "January 28, 2021", as eCFR prints it. A correction fixes the document as
+# published, so the date is filled in from the start.
+_PUBLICATION_DATE = re.compile(r"\[\s*insert date of publication in the federal register\s*\]",
+                               re.IGNORECASE)  # fmt: skip
+
+
+def filled(text: str, published: date) -> str:
+    """``text`` with the publication-date placeholder filled in, as the CFR prints it."""
+    return _PUBLICATION_DATE.sub(f"{published:%B} {published.day}, {published.year}", text)
+
+
+def _relative(section: Clause, published: date) -> Clause:
     """A quoted section with paths relative to it (``.../sec-1010.380/a/1`` → ``a/1``)."""
     prefix = section.path + "/"
+    return _copy(section, published, lambda path: path[len(prefix) :]
+                 if path.startswith(prefix) else "")  # fmt: skip
 
-    def visit(clause: Clause) -> Clause:
-        path = clause.path[len(prefix) :] if clause.path.startswith(prefix) else ""
-        return Clause(
-            path=path, kind=clause.kind, text=clause.text, marker=clause.marker,
-            heading=clause.heading, level=clause.level, ordinal=clause.ordinal,
-            attrs=dict(clause.attrs), children=[visit(c) for c in clause.children],
-        )  # fmt: skip
 
-    return visit(section)
+def _copy(clause: Clause, published: date, path: Callable[[str], str]) -> Clause:
+    """A clause tree with new paths and the publication date filled in."""
+    return Clause(
+        path=path(clause.path), kind=clause.kind, text=filled(clause.text, published),
+        marker=clause.marker,
+        heading=filled(clause.heading, published) if clause.heading else clause.heading,
+        level=clause.level, ordinal=clause.ordinal, attrs=dict(clause.attrs),
+        children=[_copy(c, published, path) for c in clause.children],
+    )  # fmt: skip
 
 
 def trailing_tables(root: Clause) -> dict[str, list[Clause]]:
@@ -138,14 +154,17 @@ def trailing_tables(root: Clause) -> dict[str, list[Clause]]:
     return found
 
 
-def _quotation(doc_id: str, section: Clause, tables: list[Clause]) -> Node:
+def _quotation(doc_id: str, section: Clause, tables: list[Clause], published: date) -> Node:
     """A quoted section as a tree; ``tables`` printed after its REGTEXT join it when it quotes
     no table of its own."""
-    node = from_clause(_relative(section), source=_source(doc_id))
+    node = from_clause(_relative(section, published), source=_source(doc_id))
     if not tables or any(child.kind == ClauseKind.TABLE.value for _, child in node.walk()):
         return node
     extra = tuple(
-        replace(from_clause(table, source=_source(doc_id)), label=f"table-{number}")
+        replace(
+            from_clause(_copy(table, published, lambda p: p), source=_source(doc_id)),
+            label=f"table-{number}",
+        )
         for number, table in enumerate(tables, 1)
     )
     return replace(node, children=node.children + extra)
@@ -157,7 +176,11 @@ def document_edges(doc: FrDocument, parsed: ParsedDocument) -> list[Edge]:
     position_of = {clause.path: index for index, clause in enumerate(clauses)}
     after_regtext = trailing_tables(parsed.root)
     quotations = [
-        (position, section, _quotation(doc.doc_id, clause, after_regtext.get(clause.path, [])))
+        (
+            position,
+            section,
+            _quotation(doc.doc_id, clause, after_regtext.get(clause.path, []), doc.published),
+        )
         for position, section, clause in quoted_sections(parsed.root)
     ]
     edges: list[Edge] = []

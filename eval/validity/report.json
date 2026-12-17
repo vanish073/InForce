@@ -276,8 +276,8 @@
       "match": 53,
       "placeholder": 8,
       "early": 1,
-      "ecfr_corrected_later": 3,
-      "unparsed_instruction": 3,
+      "ecfr_corrected_later": 4,
+      "unparsed_instruction": 2,
       "ecfr_editorial": 4,
       "future": 28,
       "ecfr_late": 2,
@@ -487,11 +487,11 @@
       },
       {
         "section": "1010.821",
-        "day": "2021-02-02",
-        "ecfr_version": "2021-02-02",
-        "verdict": "unparsed_instruction",
+        "day": "2021-01-28",
+        "ecfr_version": "2021-01-28",
+        "verdict": "ecfr_corrected_later",
         "derived_version": "2021-01-28",
-        "detail": "unparsed instructions in fr:C1-2021-01919",
+        "detail": "eCFR's version of 2021-02-02 has the derived text",
         "differing_paths": [
           "table-1"
         ]
