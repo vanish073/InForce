@@ -116,6 +116,55 @@ def filled(text: str, published: date) -> str:
     return _PUBLICATION_DATE.sub(f"{published:%B} {published.day}, {published.year}", text)
 
 
+# A correction (the ``C1-`` documents) fixes the printed text of the document it corrects. One
+# form is applied: a table's far-right column heading "is corrected to read" the paragraph the
+# correction quotes. C1-2023-00943 (published 2023-02-03) sets 2023-00943's "… on or after
+# 1/19/2022" in § 1010.821's table to "1/19/2023". The fix is the corrected document's edges
+# again, from the correction's publication: eCFR printed the error until then, and no reader of
+# the corpus could know of the fix before it was published.
+_FAR_RIGHT_HEADING = re.compile(
+    r"\bthe far right heading in the table (?:named|titled) [“\"](?P<title>[^”\"]+)[”\"],?"
+    r" is corrected to\b",
+    re.IGNORECASE,
+)
+
+
+def heading_corrections(parsed: ParsedDocument) -> list[tuple[str, str]]:
+    """``(table title, heading)`` for each far-right table heading a correction sets: the
+    heading is the first paragraph after the instruction."""
+    clauses = list(parsed.clauses())
+    found: list[tuple[str, str]] = []
+    for index, clause in enumerate(clauses):
+        match = (
+            _FAR_RIGHT_HEADING.search(clause.text)
+            if clause.kind is ClauseKind.AMENDATORY_INSTRUCTION
+            else None
+        )
+        heading = next(
+            (c.text for c in clauses[index + 1 :]
+             if c.kind in (ClauseKind.TEXT, ClauseKind.PARAGRAPH) and c.text),
+            None,
+        )  # fmt: skip
+        if match and heading:
+            found.append((match.group("title"), heading))
+    return found
+
+
+def corrected(clause: Clause, headings: list[tuple[str, str]]) -> Clause:
+    """``clause``'s tree with the far-right heading of each named table set (titles compared
+    without case: the correction prints the title in capitals)."""
+    children = [corrected(child, headings) for child in clause.children]
+    columns = clause.attrs.get("columns")
+    title = str(clause.attrs.get("title", "")).casefold()
+    for named, heading in headings:
+        if clause.kind is ClauseKind.TABLE and columns and named.casefold() == title:
+            old = columns[-1]
+            attrs = {**clause.attrs, "columns": [*columns[:-1], heading]}
+            return replace(clause, text=clause.text.replace(old, heading, 1), attrs=attrs,
+                           children=children)  # fmt: skip
+    return replace(clause, children=children)
+
+
 def _relative(section: Clause, published: date) -> Clause:
     """A quoted section with paths relative to it (``.../sec-1010.380/a/1`` → ``a/1``)."""
     prefix = section.path + "/"
@@ -303,6 +352,7 @@ def read_inputs(data_dir: Path) -> Inputs:
     """Read the corpus into the derivation's inputs (one pass over the parsed catalog)."""
     inputs = Inputs(ecfr_as_of=ecfr_as_of(data_dir))
     parsed_fr: list[tuple[FrDocument, ParsedDocument, str | None]] = []
+    corrections: list[tuple[FrDocument, str, list[tuple[str, str]]]] = []  # (doc, corrects, …)
     for outcome in parse_catalog(data_dir):
         record = outcome.record
         kind = record.get("source_kind")
@@ -316,6 +366,11 @@ def read_inputs(data_dir: Path) -> Inputs:
             doc = fr_document(record, outcome.parsed)
             inputs.documents[doc.doc_id] = doc
             parsed_fr.append((doc, outcome.parsed, outcome.parsed.meta.get("dates_statement")))
+            target = record.get("correction_of")  # ".../api/v1/documents/2023-00943"
+            headings = heading_corrections(outcome.parsed) if target else []
+            if headings:
+                corrects = "fr:" + str(target).rstrip("/").rsplit("/", 1)[-1]
+                corrections.append((doc, corrects, headings))
     for section_versions in inputs.ecfr.values():
         section_versions.sort(key=lambda version: version.day)
     for doc, parsed, statement in parsed_fr:
@@ -341,4 +396,39 @@ def read_inputs(data_dir: Path) -> Inputs:
                         quote=delay.quote,
                     )
                 )
+    parsed_by_id = {doc.doc_id: parsed for doc, parsed, _ in parsed_fr}
+    for correction, corrects, headings in corrections:
+        if corrects in inputs.documents:
+            inputs.edges.extend(
+                correction_edges(correction, inputs.documents[corrects], parsed_by_id[corrects],
+                                 headings)
+            )  # fmt: skip
     return inputs
+
+
+def correction_edges(
+    correction: FrDocument, doc: FrDocument, parsed: ParsedDocument, headings: list[tuple[str, str]]
+) -> list[Edge]:
+    """The edges of ``doc`` whose quoted text ``correction`` changes, with the corrected text, as
+    the correction's own: in force and recorded from its publication."""
+    instruction = correction.instructions[0] if correction.instructions else None
+    fixed = document_edges(doc, replace(parsed, root=corrected(parsed.root, headings)))
+    changed = [
+        edge
+        for edge, original in zip(fixed, document_edges(doc, parsed), strict=True)
+        if edge.content != original.content
+    ]
+    return [
+        replace(
+            edge,
+            id="ed_" + stable_id("correction", correction.doc_id, edge.id),
+            doc_id=correction.doc_id,
+            order=order,
+            effective_on=correction.effective.effective_on,
+            published=correction.published,
+            recorded_at=correction.published,
+            quote=instruction.text if instruction else edge.quote,
+            instruction=instruction.clause_path if instruction else edge.instruction,
+        )
+        for order, edge in enumerate(changed)
+    ]

@@ -341,6 +341,18 @@ recorded again; the seven finished questions kept their earlier calls.
   explained difference can still be a defect; the one clause changed also shifted search scores
   (term statistics are corpus-wide), so five more questions were recorded again.
 
+* **The same table, a second correction.** Rule 2023-00943 headed the table's last column "… on
+  or after 1/19/2022"; C1-2023-00943 (2023-02-03) corrected it to 1/19/2023, as eCFR printed from
+  that day. The derived table kept the misprint for good, so the agent's correct $9,966 citation
+  for 2024-01-24 scored stale (pair-penalty-msb-2024; 2026-12-18). The check had again filed it as
+  "unparsed instructions". *Fix:* a correction that sets a table's far-right heading is parsed, and
+  its fix becomes an edge of its own, in force and recorded from the correction's publication, so
+  the derived text matches eCFR on both sides of 2023-02-03. Applying it from the start would have
+  broken the 2023-01-19 half of pair-penalty-nonwillful-2023, where eCFR still shows the misprint.
+  *Lesson:* the first fix should have been followed by a look at every "unparsed instructions"
+  entry for the same section. The new table version shifted search scores again: 16 more
+  questions are recorded again.
+
 The mypy check of the tests also failed on two tests added in this shift (a list passed where the
 fake adapter's parameter was invariant, and an interleave test comparing string ids to integers);
 both are fixed, and `make typecheck` now runs before each commit here.

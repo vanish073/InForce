@@ -216,17 +216,17 @@
     "unresolved_delay_citations": []
   },
   "edges": {
-    "total": 805,
+    "total": 806,
     "by_type": {
       "amends_delete": 24,
       "amends_insert": 61,
-      "amends_substitute": 225,
+      "amends_substitute": 226,
       "consolidates_into": 16,
       "delays": 5,
       "supersedes": 475,
       "withdraws": 4
     },
-    "applied": 113,
+    "applied": 114,
     "skipped": {
       "effective on or before the baseline date: already in the baseline": 426,
       "never in force (a proposed rule)": 266
@@ -234,10 +234,10 @@
     "conflicts": []
   },
   "derivation": {
-    "knowledge_points": 32,
+    "knowledge_points": 33,
     "sections": 304,
-    "section_versions": 360,
-    "clause_versions": 3452,
+    "section_versions": 361,
+    "clause_versions": 3453,
     "1010.380": [
       {
         "start": "2016-12-23",
@@ -273,11 +273,11 @@
   },
   "oracle": {
     "summary": {
-      "match": 53,
+      "match": 54,
       "placeholder": 8,
       "early": 1,
       "ecfr_corrected_later": 4,
-      "unparsed_instruction": 2,
+      "unparsed_instruction": 1,
       "ecfr_editorial": 4,
       "future": 28,
       "ecfr_late": 2,
@@ -286,7 +286,7 @@
     },
     "ecfr_versions": {
       "checked": 71,
-      "match": 52
+      "match": 53
     },
     "derived_days": {
       "checked": 32,
@@ -492,17 +492,6 @@
         "verdict": "ecfr_corrected_later",
         "derived_version": "2021-01-28",
         "detail": "eCFR's version of 2021-02-02 has the derived text",
-        "differing_paths": [
-          "table-1"
-        ]
-      },
-      {
-        "section": "1010.821",
-        "day": "2023-02-03",
-        "ecfr_version": "2023-02-03",
-        "verdict": "unparsed_instruction",
-        "derived_version": "2023-01-19",
-        "detail": "unparsed instructions in fr:C1-2023-00943",
         "differing_paths": [
           "table-1"
         ]

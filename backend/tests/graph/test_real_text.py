@@ -11,9 +11,11 @@ from __future__ import annotations
 
 from datetime import date
 
-from inforce.graph.build import filled, lineage_base
+from inforce.graph.build import corrected, filled, heading_corrections, lineage_base
 from inforce.graph.derive import derive
 from inforce.graph.oracle import reading
+from inforce.parse.document import ParsedDocument
+from inforce.parse.tree import Clause, ClauseKind
 from tests.real_corpus import KNOWN, START, ecfr, rules, start
 
 
@@ -64,3 +66,28 @@ def test_the_publication_date_placeholder_reads_as_the_cfr_prints_it() -> None:
     assert filled("[INSERT DATE 30 DAYS AFTER PUBLICATION]", published) == (
         "[INSERT DATE 30 DAYS AFTER PUBLICATION]"  # no date to read off: left as printed
     )
+
+
+def test_a_correction_sets_the_far_right_heading_of_the_table_it_names() -> None:
+    """2023-00943 printed "... on or after 1/19/2022" over § 1010.821's table; C1-2023-00943
+    corrected it to "1/19/2023" when published (2023-02-03), as eCFR prints it from then. A
+    citation of the corrected table was scored stale (2026-12-18)."""
+    old, new = "Assessed on or after 1/19/2022", "Assessed on or after 1/19/2023"
+    correction = Clause("", ClauseKind.DOCUMENT, "", children=[
+        Clause("amdpar-1", ClauseKind.AMENDATORY_INSTRUCTION,
+               "On page 3312, the far right heading in the table named “TABLE 1 OF § 1010.821—"
+               "PENALTY ADJUSTMENT TABLE”, is corrected to read the following:"),
+        Clause("sec/text-1", ClauseKind.TEXT, new),
+    ])  # fmt: skip
+    headings = heading_corrections(ParsedDocument("fr:C1", "fr_document", correction, [], "", ""))
+    assert headings == [("TABLE 1 OF § 1010.821—PENALTY ADJUSTMENT TABLE", new)]
+    title = "Table 1 of § 1010.821—Penalty Adjustment Table"
+    table = Clause("t", ClauseKind.TABLE, f"{title} Citation {old} 5330(e) 9,966",
+                   attrs={"title": title, "columns": ["Citation", old]})  # fmt: skip
+    other = Clause("u", ClauseKind.TABLE, f"Other Citation {old}",
+                   attrs={"title": "Other", "columns": ["Citation", old]})  # fmt: skip
+    fixed = corrected(Clause("", ClauseKind.DOCUMENT, "", children=[table, other]), headings)
+    assert fixed.children[0].text == f"{title} Citation {new} 5330(e) 9,966"
+    assert fixed.children[0].attrs["columns"] == ["Citation", new]
+    assert fixed.children[1] == other  # a table the correction does not name is left as printed
+    assert table.attrs["columns"] == ["Citation", old]  # the parsed tree is not changed
