@@ -39,8 +39,12 @@ _PERCENT = re.compile(rf"({_COUNT})\s*(?:percent|per\s+cent|%)", re.I)
 _PERIOD = re.compile(
     rf"\b({_COUNT})[\s-]+(calendar\s+days?|business\s+days?|days?|weeks?|months?|years?)\b", re.I
 )
+# "January 24, 2022", "2022-01-24", and "1/24/2022" (month first, as the § 1010.821 penalty
+# tables head their columns: "penalties assessed on or after 1/24/2022").
 _DATE = re.compile(
-    rf"\b({'|'.join(MONTHS)})\s+(\d{{1,2}}),?\s+(\d{{4}})\b|\b(\d{{4}})-(\d{{2}})-(\d{{2}})\b", re.I
+    rf"\b({'|'.join(MONTHS)})\s+(\d{{1,2}}),?\s+(\d{{4}})\b|\b(\d{{4}})-(\d{{2}})-(\d{{2}})\b"
+    r"|(?<![\d/])(\d{1,2})/(\d{1,2})/(\d{4})\b",
+    re.I,
 )
 _SCALE = {"thousand": 1_000, "million": 1_000_000, "billion": 1_000_000_000}
 
@@ -81,8 +85,10 @@ def quantities(text: str) -> set[Quantity]:
         try:
             if match.group(1):
                 day = date(int(match.group(3)), MONTHS[match.group(1).lower()], int(match.group(2)))
-            else:
+            elif match.group(4):
                 day = date(int(match.group(4)), int(match.group(5)), int(match.group(6)))
+            else:
+                day = date(int(match.group(9)), int(match.group(7)), int(match.group(8)))
         except ValueError:
             continue  # "February 30": not a date
         found.add(("date", day.isoformat()))

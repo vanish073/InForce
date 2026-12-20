@@ -353,6 +353,14 @@ recorded again; the seven finished questions kept their earlier calls.
   entry for the same section. The new table version shifted search scores again: 16 more
   questions are recorded again.
 
+* **Gate B could not read the date a penalty table prints.** The § 1010.821 tables head their last
+  column "… assessed on or after 1/24/2022"; Gate B knew "January 24, 2022" and "2022-01-24" but
+  not "1/24/2022", so a correct "$14,489 for penalties assessed on or after January 24, 2022" was
+  rejected as stating a date no cited clause states, and the agent spent its budget and handed
+  off (pair-penalty-nonwillful-2023; 2026-12-20). *Fix:* month-first numeric dates are dates.
+  Gate B runs on our side, not the model's, so no recording was invalidated: on replay the first
+  answer is accepted where it had been rejected.
+
 The mypy check of the tests also failed on two tests added in this shift (a list passed where the
 fake adapter's parameter was invariant, and an interleave test comparing string ids to integers);
 both are fixed, and `make typecheck` now runs before each commit here.

@@ -59,6 +59,8 @@ def verdict(label: str, quote: str = "", reason: str = "r") -> Json:
         ("§ 1010.380(a)(1)(ii) and 31 CFR 1010.311", set()),  # references, not quantities
         ("a bank may file", set()),  # "may" is not a month
         ("February 30, 2024", set()),  # not a date
+        ("assessed on or after 1/24/2022", {("date", "2022-01-24")}),  # month first
+        ("13/1/2022 or 1/2", set()),  # no month 13; no year
     ],
 )
 def test_quantities_are_normalised(text: str, expected: set[tuple[str, str]]) -> None:
@@ -70,6 +72,14 @@ def test_a_table_amount_without_a_dollar_sign_counts_as_stated() -> None:
     assert missing("The maximum penalty is $9,250.", [table]) == []
     assert missing("The maximum penalty is $9,520.", [table]) == [("usd", "9520")]
     assert missing("It is $1,010.", ["See section 1010.380."]) == [("usd", "1010")]  # no commas
+
+
+def test_a_date_a_table_heading_prints_as_digits_counts_as_stated() -> None:
+    """The § 1010.821 tables head their last column "... on or after 1/24/2022"; Gate B rejected a
+    correct "on or after January 24, 2022" (pair-penalty-nonwillful-2023; 2026-12-20)."""
+    heading = "Maximum penalty amounts for penalties assessed on or after 1/24/2022 10,000 14,489"
+    assert missing("$14,489 for penalties assessed on or after January 24, 2022.", [heading]) == []
+    assert missing("On or after January 25, 2022.", [heading]) == [("date", "2022-01-25")]
 
 
 def test_gate_b_finds_what_no_source_states() -> None:
