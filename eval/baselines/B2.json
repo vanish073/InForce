@@ -1,14 +1,14 @@
 {
  "system": "B2",
- "date": "2026-12-01",
- "git_sha": "62441de12b36",
- "report": "eval/reports/2026-12-01-62441de12b36.json",
+ "date": "2026-12-22",
+ "git_sha": "d60d26286c37",
+ "report": "eval/reports/2026-12-22-d60d26286c37-with-agent.json",
  "summary": {
   "tasks": 60,
   "task_success": 0.2667,
   "task_success_ci95": [
    0.1667,
-   0.4
+   0.3833
   ],
   "success_by_type": {
    "as_of_question": 0.4571,

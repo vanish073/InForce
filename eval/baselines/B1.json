@@ -1,8 +1,8 @@
 {
  "system": "B1",
- "date": "2026-12-01",
- "git_sha": "62441de12b36",
- "report": "eval/reports/2026-12-01-62441de12b36.json",
+ "date": "2026-12-22",
+ "git_sha": "d60d26286c37",
+ "report": "eval/reports/2026-12-22-d60d26286c37-with-agent.json",
  "summary": {
   "tasks": 60,
   "task_success": 0.05,
@@ -18,7 +18,7 @@
   "outputs_with_citations": 75,
   "stale_citation_rate_output": 0.7333,
   "stale_citation_rate_output_ci95": [
-   0.6267,
+   0.64,
    0.8267
   ],
   "citations": 225,

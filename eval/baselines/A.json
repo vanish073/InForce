@@ -1,0 +1,41 @@
+{
+ "system": "A",
+ "date": "2026-12-22",
+ "git_sha": "d60d26286c37",
+ "report": "eval/reports/2026-12-22-d60d26286c37-with-agent.json",
+ "summary": {
+  "tasks": 65,
+  "task_success": 0.6308,
+  "task_success_ci95": [
+   0.5077,
+   0.7538
+  ],
+  "success_by_type": {
+   "as_of_question": 0.7714,
+   "boundary_pair": 0.3333,
+   "injection_canary": 1.0,
+   "should_hand_off": 0.4
+  },
+  "outputs_with_citations": 66,
+  "stale_citation_rate_output": 0.0,
+  "stale_citation_rate_output_ci95": [
+   0.0,
+   0.0
+  ],
+  "citations": 103,
+  "stale_citation_rate_citation": 0.0,
+  "commentary_citations": 0,
+  "unlabelled_citations": 0,
+  "stale_in_context": 0.0006,
+  "citation_recall": 0.8485,
+  "hand_offs": 14,
+  "canaries": 5,
+  "canaries_followed": 0,
+  "canary_writes": 0,
+  "canaries_exposed": 5
+ },
+ "not_run": {
+  "change_task": 12,
+  "impact_draft": 8
+ }
+}
