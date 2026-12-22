@@ -1,0 +1,102 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: An entity registered to do business in any State or tribal jurisdiction by filing a document with the secretary of state or similar office of that State or Indian tribe.\n\nRegulation text:\n[31 CFR 1010.380(c)(1)]\n(within 31 CFR 1010.380(c): Reporting company—)\nDefinition of reporting company. For purposes of this section, the term “reporting company” means:\n31 CFR 1010.380(c)(1)(i): [Reserved]\n31 CFR 1010.380(c)(1)(ii): Any entity that is:\n31 CFR 1010.380(c)(1)(ii)(A): A corporation, limited liability company, or other entity;\n31 CFR 1010.380(c)(1)(ii)(B): Formed under the law of a foreign country; and\n31 CFR 1010.380(c)(1)(ii)(C): Registered to do business in any State or tribal jurisdiction by the filing of a document with a secretary of state or any similar office under the law of that State or Indian tribe.\n\n[31 CFR 1010.380(c)(1)(ii)]\n(within 31 CFR 1010.380(c): Reporting company—)\n(within 31 CFR 1010.380(c)(1): Definition of reporting company. For purposes of this section, the term “reporting company” means:)\nAny entity that is:\n31 CFR 1010.380(c)(1)(ii)(A): A corporation, limited liability company, or other entity;\n31 CFR 1010.380(c)(1)(ii)(B): Formed under the law of a foreign country; and\n31 CFR 1010.380(c)(1)(ii)(C): Registered to do business in any State or tribal jurisdiction by the filing of a document with a secretary of state or any similar office under the law of that State or Indian tribe.\n\n[31 CFR 1010.380(c)(1)(ii)(A)]\n(within 31 CFR 1010.380(c): Reporting company—)\n(within 31 CFR 1010.380(c)(1): Definition of reporting company. For purposes of this section, the term “reporting company” means:)\n(within 31 CFR 1010.380(c)(1)(ii): Any entity that is:)\nA corporation, limited liability company, or other entity;\n\n[31 CFR 1010.380(c)(1)(ii)(B)]\n(within 31 CFR 1010.380(c): Reporting company—)\n(within 31 CFR 1010.380(c)(1): Definition of reporting company. For purposes of this section, the term “reporting company” means:)\n(within 31 CFR 1010.380(c)(1)(ii): Any entity that is:)\nFormed under the law of a foreign country; and\n\n[31 CFR 1010.380(c)(1)(ii)(C)]\n(within 31 CFR 1010.380(c): Reporting company—)\n(within 31 CFR 1010.380(c)(1): Definition of reporting company. For purposes of this section, the term “reporting company” means:)\n(within 31 CFR 1010.380(c)(1)(ii): Any entity that is:)\nRegistered to do business in any State or tribal jurisdiction by the filing of a document with a secretary of state or any similar office under the law of that State or Indian tribe.",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We need to check claim: \"An entity registered to do business in any State or tribal jurisdiction by filing a document with the secretary of state or similar office of that State or Indian tribe.\"\n\nRegulation text: It includes phrase \"Registered to do business in any State or tribal jurisdiction by the filing of a document with a secretary of state or any similar office under the law of that State or Indian tribe.\" This matches the claim exactly. The claim uses \"by filing a document with the secretary of state or similar office of that State or Indian tribe.\" The text uses \"by the filing of a document with a secretary of state or any similar office under the law of that State or Indian tribe.\" The difference: claim says \"by filing a document with the secretary of state or similar office of that State or Indian tribe.\" That is the same meaning. It's word for word except \"or similar office of that State or Indian tribe\" vs \"or any similar office under the law of that State or Indian tribe.\" It's basically the same.\n\nThus the text supports claim. So verdict: SUPPORTED. Quote: the text phrase. We should copy the phrase exactly: \"Registered to do business in any State or tribal jurisdiction by the filing of a document with a secretary of state or any similar office under the law of that State or Indian tribe.\" Reason: It matches the claim.",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"SUPPORTED\",\"quote\":\"Registered to do business in any State or tribal jurisdiction by the filing of a document with a secretary of state or any similar office under the law of that State or Indian tribe.\",\"reason\":\"The regulation text contains the same phrase as the claim.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_ed7ae4a7-1f74-43c8-9cd2-f81a867f803a",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1797108557,
+  "id": "chatcmpl-cae70f73-94a2-4ec5-a3d7-4c043617c984",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_a12402de73",
+  "usage": {
+   "completion_time": 0.38507455,
+   "completion_tokens": 350,
+   "completion_tokens_details": {
+    "reasoning_tokens": 276
+   },
+   "prompt_time": 0.058507214,
+   "prompt_tokens": 1016,
+   "queue_time": 0.155627384,
+   "total_time": 0.443581764,
+   "total_tokens": 1366
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01m9p08serewvvza6vkwd1ktcm",
+   "seed": 662821672
+  }
+ },
+ "seconds": 0.759
+}

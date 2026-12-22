@@ -1,0 +1,102 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: Transfers that are not reportable include: (i) grant, transfer, or revocation of an easement; (ii) transfer resulting from the death of an individual; (iii) transfer incident to divorce or dissolution of a marriage or civil union; (iv) transfer to a bankruptcy estate; (v) transfer supervised by a court in the United States; (vi) transfer for no consideration made by an individual (or spouse) to a trust where the individual (or spouse) is the settlor or grantor; (vii) transfer to a qualified intermediary for purposes of 26 CFR 1.1031(k)‑1; or (viii) transfer for which there is no reporting person.\n\nRegulation text:\n[31 CFR 1031.320(b)(1)]\n(within 31 CFR 1031.320(b): Reportable transfer.)\nExcept as set forth in paragraph (b)(2) of this section, a reportable transfer is a non-financed transfer to a transferee entity or transferee trust of an ownership interest in residential real property. For the purposes of this section, residential real property means:\n31 CFR 1031.320(b)(1)(i): Real property located in the United States containing a structure designed principally for occupancy by one to four families;\n31 CFR 1031.320(b)(1)(ii): Land located in the United States on which the transferee intends to build a structure designed principally for occupancy by one to four families;\n31 CFR 1031.320(b)(1)(iii): A unit designed principally for occupancy by one to four families within a structure on land located in the United States; or\n31 CFR 1031.320(b)(1)(iv): Shares in a cooperative housing corporation for which the underlying property is located in the United States.\n\n[31 CFR 1031.320(b)(1)(i)]\n(within 31 CFR 1031.320(b): Reportable transfer.)\n(within 31 CFR 1031.320(b)(1): Except as set forth in paragraph (b)(2) of this section, a reportable transfer is a non-financed transfer to a transferee entity or transferee trust of an ownership interest in residential real property. For the purposes of this section, residential real property means:)\nReal property located in the United States containing a structure designed principally for occupancy by one to four families;\n\n[31 CFR 1031.320(b)(1)(ii)]\n(within 31 CFR 1031.320(b): Reportable transfer.)\n(within 31 CFR 1031.320(b)(1): Except as set forth in paragraph (b)(2) of this section, a reportable transfer is a non-financed transfer to a transferee entity or transferee trust of an ownership interest in residential real property. For the purposes of this section, residential real property means:)\nLand located in the United States on which the transferee intends to build a structure designed principally for occupancy by one to four families;\n\n[31 CFR 1031.320(b)(1)(iii)]\n(within 31 CFR 1031.320(b): Reportable transfer.)\n(within 31 CFR 1031.320(b)(1): Except as set forth in paragraph (b)(2) of this section, a reportable transfer is a non-financed transfer to a transferee entity or transferee trust of an ownership interest in residential real property. For the purposes of this section, residential real property means:)\nA unit designed principally for occupancy by one to four families within a structure on land located in the United States; or\n\n[31 CFR 1031.320(b)(1)(iv)]\n(within 31 CFR 1031.320(b): Reportable transfer.)\n(within 31 CFR 1031.320(b)(1): Except as set forth in paragraph (b)(2) of this section, a reportable transfer is a non-financed transfer to a transferee entity or transferee trust of an ownership interest in residential real property. For the purposes of this section, residential real property means:)\nShares in a cooperative housing corporation for which the underlying property is located in the United States.\n\n[31 CFR 1031.320(b)(2)]\n(within 31 CFR 1031.320(b): Reportable transfer.)\nA reportable transfer does not include a:\n31 CFR 1031.320(b)(2)(i): Grant, transfer, or revocation of an easement;\n31 CFR 1031.320(b)(2)(ii): Transfer resulting from the death of an individual, whether pursuant to the terms of a decedent's will or the terms of a trust, the operation of law, or by contractual provision;\n31 CFR 1031.320(b)(2)(iii): Transfer incident to divorce or dissolution of a marriage or civil union;\n31 CFR 1031.320(b)(2)(iv): Transfer to a bankruptcy estate;\n31 CFR 1031.320(b)(2)(v): Transfer supervised by a court in the United States;\n31 CFR 1031.320(b)(2)(vi): Transfer for no consideration made by an individual, either alone or with the individual's spouse, to a trust of which that individual, that individual's spouse, or both of them, are the settlor(s) or grantor(s);\n31 CFR 1031.320(b)(2)(vii): Transfer to a qualified intermediary for purposes of 26 CFR 1.1031(k)-1; or\n31 CFR 1031.320(b)(2)(viii): Transfer for which there is no reporting person.\n\n[31 CFR 1031.320(b)(2)(i)]\n(within 31 CFR 1031.320(b): Reportable transfer.)\n(within 31 CFR 1031.320(b)(2): A reportable transfer does not include a:)\nGrant, transfer, or revocation of an easement;\n\n[31 CFR 1031.320(b)(2)(ii)]\n(within 31 CFR 1031.320(b): Reportable transfer.)\n(within 31 CFR 1031.320(b)(2): A reportable transfer does not include a:)\nTransfer resulting from the death of an individual, whether pursuant to the terms of a decedent's will or the terms of a trust, the operation of law, or by contractual provision;\n\n[31 CFR 1031.320(b)(2)(iii)]\n(within 31 CFR 1031.320(b): Reportable transfer.)\n(within 31 CFR 1031.320(b)(2): A reportable transfer does not include a:)\nTransfer incident to divorce or dissolution of a marriage or civil union;\n\n[31 CFR 1031.320(b)(2)(iv)]\n(within 31 CFR 1031.320(b): Reportable transfer.)\n(within 31 CFR 1031.320(b)(2): A reportable transfer does not include a:)\nTransfer to a bankruptcy estate;\n\n[31 CFR 1031.320(b)(2)(v)]\n(within 31 CFR 1031.320(b): Reportable transfer.)\n(within 31 CFR 1031.320(b)(2): A reportable transfer does not include a:)\nTransfer supervised by a court in the United States;\n\n[31 CFR 1031.320(b)(2)(vi)]\n(within 31 CFR 1031.320(b): Reportable transfer.)\n(within 31 CFR 1031.320(b)(2): A reportable transfer does not include a:)\nTransfer for no consideration made by an individual, either alone or with the individual's spouse, to a trust of which that individual, that individual's spouse, or both of them, are the settlor(s) or grantor(s);\n\n[31 CFR 1031.320(b)(2)(vii)]\n(within 31 CFR 1031.320(b): Reportable transfer.)\n(within 31 CFR 1031.320(b)(2): A reportable transfer does not include a:)\nTransfer to a qualified intermediary for purposes of 26 CFR 1.1031(k)-1; or\n\n[31 CFR 1031.320(b)(2)(viii)]\n(within 31 CFR 1031.320(b): Reportable transfer.)\n(within 31 CFR 1031.320(b)(2): A reportable transfer does not include a:)\nTransfer for which there is no reporting person.",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We have claim: \"Transfers that are not reportable include: (i) grant, transfer, or revocation of an easement; (ii) transfer resulting from the death of an individual; (iii) transfer incident to divorce or dissolution of a marriage or civil union; (iv) transfer to a bankruptcy estate; (v) transfer supervised by a court in the United States; (vi) transfer for no consideration made by an individual (or spouse) to a trust where the individual (or spouse) is the settlor or grantor; (vii) transfer to a qualified intermediary for purposes of 26 CFR 1.1031(k)‑1; or (viii) transfer for which there is no reporting person.\"\n\nWe need to see if the regulation text supports this claim. The regulation text contains exactly those items in §1031.320(b)(2)(i)-(viii). Yes, all match. So it's supported. Need quote word-for-word phrase from text that decides it. We can quote the list or a part. The text shows the list. We should quote the part that shows all the items. We need to copy word for word. The claim is \"Transfers that are not reportable include: (i)...\". The text: \"A reportable transfer does not include a: (i) Grant, transfer, or revocation of an easement; (ii) Transfer resulting from the death of an individual, whether pursuant to the terms of a decedent's will or the terms of a trust, the operation of law, or by contractual provision; (iii) Transfer incident to divorce or dissolution of a marriage or civil union; (iv) Transfer to a bankruptcy estate; (v) Transfer supervised by a court in the United States; (vi) Transfer for no consideration made by an individual, either alone or with the individual's spouse, to a trust of which that individual, that individual's spouse, or both of them, are the settlor(s) or grantor(s); (vii) Transfer to a qualified intermediary for purposes of 26 CFR 1.1031(k)-1; or (viii) Transfer for which there is no reporting person.\"\n\nThe claim says \"(vi) transfer for no consideration made by an individual (or spouse) to a trust where the individual (or spouse) is the settlor or grantor\". The text uses \"either alone or with the individual's spouse, to a trust of which that individual, that individual's spouse, or both of them, are the settlor(s) or grantor(s)\" which is the same meaning. Good.\n\nThus it's supported. Quote the entire list. Let's copy exactly. We'll use the text lines. Probably just quote the part. Let's craft quote:\n\n\"A reportable transfer does not include a: (i) Grant, transfer, or revocation of an easement; (ii) Transfer resulting from the death of an individual, whether pursuant to the terms of a decedent's will or the terms of a trust, the operation of law, or by contractual provision; (iii) Transfer incident to divorce or dissolution of a marriage or civil union; (iv) Transfer to a bankruptcy estate; (v) Transfer supervised by a court in the United States; (vi) Transfer for no consideration made by an individual, either alone or with the individual's spouse, to a trust of which that individual, that individual's spouse, or both of them, are the settlor(s) or grantor(s); (vii) Transfer to a qualified intermediary for purposes of 26 CFR 1.1031(k)-1; or (viii) Transfer for which there is no reporting person.\"\n\nReason: The regulation lists the same exclusions.",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"SUPPORTED\",\"quote\":\"A reportable transfer does not include a: (i) Grant, transfer, or revocation of an easement; (ii) Transfer resulting from the death of an individual, whether pursuant to the terms of a decedent's will or the terms of a trust, the operation of law, or by contractual provision; (iii) Transfer incident to divorce or dissolution of a marriage or civil union; (iv) Transfer to a bankruptcy estate; (v) Transfer supervised by a court in the United States; (vi) Transfer for no consideration made by an individual, either alone or with the individual's spouse, to a trust of which that individual, that individual's spouse, or both of them, are the settlor(s) or grantor(s); (vii) Transfer to a qualified intermediary for purposes of 26 CFR 1.1031(k)-1; or (viii) Transfer for which there is no reporting person.\",\"reason\":\"The regulation lists the same exclusions as the claim.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_1c7023a7-771c-420d-9f5b-462d8e0e32c9",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1797935697,
+  "id": "chatcmpl-078e7a0f-53c2-4532-be00-d717ac012f0d",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_aef561cf8e",
+  "usage": {
+   "completion_time": 1.007061391,
+   "completion_tokens": 984,
+   "completion_tokens_details": {
+    "reasoning_tokens": 758
+   },
+   "prompt_time": 0.135229883,
+   "prompt_tokens": 2038,
+   "queue_time": 0.365209756,
+   "total_time": 1.142291274,
+   "total_tokens": 3022
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01maen32djewwtgsn8m3skqdnh",
+   "seed": 254778304
+  }
+ },
+ "seconds": 1.786
+}

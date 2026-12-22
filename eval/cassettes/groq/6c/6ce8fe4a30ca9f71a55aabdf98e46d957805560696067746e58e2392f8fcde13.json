@@ -1,0 +1,102 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: A casino must file a suspicious transaction report when a transaction involves or aggregates at least $5,000 in funds or other assets.\n\nRegulation text:\n[31 CFR 1021.320(a)(2)]\n(within 31 CFR 1021.320(a): General.)\nA transaction requires reporting under the terms of this section if it is conducted or attempted by, at, or through a casino, and involves or aggregates at least $5,000 in funds or other assets, and the casino knows, suspects, or has reason to suspect that the transaction (or a pattern of transactions of which the transaction is a part):\n31 CFR 1021.320(a)(2)(i): Involves funds derived from illegal activity or is intended or conducted in order to hide or disguise funds or assets derived from illegal activity (including, without limitation, the ownership, nature, source, location, or control of such funds or assets) as part of a plan to violate or evade any Federal law or regulation or to avoid any transaction reporting requirement under Federal law or regulation;\n31 CFR 1021.320(a)(2)(ii): Is designed, whether through structuring or other means, to evade any requirements of this chapter or of any other regulations promulgated under the Bank Secrecy Act;\n31 CFR 1021.320(a)(2)(iii): Has no business or apparent lawful purpose or is not the sort in which the particular customer would normally be expected to engage, and the casino knows of no reasonable explanation for the transaction after examining the available facts, including the background and possible purpose of the transaction; or\n31 CFR 1021.320(a)(2)(iv): Involves use of the casino to facilitate criminal activity.",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We need to check claim: \"A casino must file a suspicious transaction report when a transaction involves or aggregates at least $5,000 in funds or other assets.\"\n\nRegulation text says: \"A transaction requires reporting under the terms of this section if it is conducted or attempted by, at, or through a casino, and involves or aggregates at least $5,000 in funds or other assets, and the casino knows, suspects, or has reason to suspect that the transaction (or a pattern of transactions of which the transaction is a part): [list of conditions].\"\n\nThus the claim is incomplete: the regulation requires reporting only if the casino knows/suspects etc. The claim says \"must file a suspicious transaction report when a transaction involves or aggregates at least $5,000\" - this is missing the requirement that the casino must suspect or have reason to suspect. So the claim is partially correct: it states part of the requirement but not the full. But the regulation requires the casino \"knows, suspects, or has reason to suspect that the transaction ... has certain characteristics.\" The claim does not mention that. So it's missing that requirement. So we should give PARTIAL.\n\nWe need to quote the phrase from the text that decides it. That would be: \"A transaction requires reporting under the terms of this section if it is conducted or attempted by, at, or through a casino, and involves or aggregates at least $5,000 in funds or other assets, and the casino knows, suspects, or has reason to suspect that the transaction ...\" The part about the amount is in the sentence. So we can quote that exact phrase.\n\nThus:\n\nlabel: PARTIAL\nquote: \"A transaction requires reporting under the terms of this section if it is conducted or attempted by, at, or through a casino, and involves or aggregates at least $5,000 in funds or other assets, and the casino knows, suspects, or has reason to suspect that the transaction ...\"\nreason: The regulation requires additional conditions beyond just the amount.\n\nWe must include the quote exactly as in the text. It includes that phrase. We'll copy it.",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"PARTIAL\",\"quote\":\"A transaction requires reporting under the terms of this section if it is conducted or attempted by, at, or through a casino, and involves or aggregates at least $5,000 in funds or other assets, and the casino knows, suspects, or has reason to suspect that the transaction ...\",\"reason\":\"The regulation requires additional conditions beyond just the amount.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_93d904a6-edbc-49f4-b03c-a44f45b65ecd",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1797200839,
+  "id": "chatcmpl-3c41bcaf-55bd-4ea7-8a1c-af95d565cda8",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_aef561cf8e",
+  "usage": {
+   "completion_time": 0.562445307,
+   "completion_tokens": 528,
+   "completion_tokens_details": {
+    "reasoning_tokens": 431
+   },
+   "prompt_time": 0.040959878,
+   "prompt_tokens": 657,
+   "queue_time": 0.36468426,
+   "total_time": 0.603405185,
+   "total_tokens": 1185
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01m9rr8zfneyxsd91qs3fwbg4n",
+   "seed": 818045580
+  }
+ },
+ "seconds": 1.17
+}

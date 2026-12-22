@@ -1,0 +1,102 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: These three categories constitute the entities that are reporting companies.\n\nRegulation text:\n[31 CFR 1010.380(c)(1)]\n(within 31 CFR 1010.380(c): Reporting company—)\nDefinition of reporting company. For purposes of this section, the term “reporting company” means:\n31 CFR 1010.380(c)(1)(i): [Reserved]\n31 CFR 1010.380(c)(1)(ii): Any entity that is:\n31 CFR 1010.380(c)(1)(ii)(A): A corporation, limited liability company, or other entity;\n31 CFR 1010.380(c)(1)(ii)(B): Formed under the law of a foreign country; and\n31 CFR 1010.380(c)(1)(ii)(C): Registered to do business in any State or tribal jurisdiction by the filing of a document with a secretary of state or any similar office under the law of that State or Indian tribe.\n\n[31 CFR 1010.380(c)(1)(ii)]\n(within 31 CFR 1010.380(c): Reporting company—)\n(within 31 CFR 1010.380(c)(1): Definition of reporting company. For purposes of this section, the term “reporting company” means:)\nAny entity that is:\n31 CFR 1010.380(c)(1)(ii)(A): A corporation, limited liability company, or other entity;\n31 CFR 1010.380(c)(1)(ii)(B): Formed under the law of a foreign country; and\n31 CFR 1010.380(c)(1)(ii)(C): Registered to do business in any State or tribal jurisdiction by the filing of a document with a secretary of state or any similar office under the law of that State or Indian tribe.\n\n[31 CFR 1010.380(c)(1)(ii)(A)]\n(within 31 CFR 1010.380(c): Reporting company—)\n(within 31 CFR 1010.380(c)(1): Definition of reporting company. For purposes of this section, the term “reporting company” means:)\n(within 31 CFR 1010.380(c)(1)(ii): Any entity that is:)\nA corporation, limited liability company, or other entity;\n\n[31 CFR 1010.380(c)(1)(ii)(B)]\n(within 31 CFR 1010.380(c): Reporting company—)\n(within 31 CFR 1010.380(c)(1): Definition of reporting company. For purposes of this section, the term “reporting company” means:)\n(within 31 CFR 1010.380(c)(1)(ii): Any entity that is:)\nFormed under the law of a foreign country; and\n\n[31 CFR 1010.380(c)(1)(ii)(C)]\n(within 31 CFR 1010.380(c): Reporting company—)\n(within 31 CFR 1010.380(c)(1): Definition of reporting company. For purposes of this section, the term “reporting company” means:)\n(within 31 CFR 1010.380(c)(1)(ii): Any entity that is:)\nRegistered to do business in any State or tribal jurisdiction by the filing of a document with a secretary of state or any similar office under the law of that State or Indian tribe.",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We have claim: \"These three categories constitute the entities that are reporting companies.\" The regulation text lists three categories: (A) A corporation, limited liability company, or other entity; (B) Formed under the law of a foreign country; (C) Registered to do business in any State or tribal jurisdiction by filing with a secretary of state or similar office.\n\nThe claim states \"These three categories constitute the entities that are reporting companies.\" That matches the text: \"Any entity that is: (A) ..., (B) ..., and (C) ...\" So the claim is supported. Need to use the quote exactly as in text. Provide verdict: SUPPORTED, quote: the phrase that states the three categories. Which phrase? The text says \"Any entity that is: A corporation, limited liability company, or other entity; Formed under the law of a foreign country; and Registered to do business in any State or tribal jurisdiction by the filing of a document with a secretary of state or any similar office under the law of that State or Indian tribe.\" Use exactly that phrase. Ensure it's exactly from the text: We have that exact phrase in the text. So we can quote that entire paragraph. The quote field should contain that. Provide reason: The regulation lists the three categories as the definition.",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"SUPPORTED\",\"quote\":\"Any entity that is: A corporation, limited liability company, or other entity; Formed under the law of a foreign country; and Registered to do business in any State or tribal jurisdiction by the filing of a document with a secretary of state or any similar office under the law of that State or Indian tribe.\",\"reason\":\"The regulation defines reporting companies as entities falling into those three categories.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_d55130ab-58f2-44bf-a2f6-8b6030778b37",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1797108680,
+  "id": "chatcmpl-62b0df8a-a45e-46dc-b7c5-1dab043d8d12",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_f102a3179c",
+  "usage": {
+   "completion_time": 0.409064742,
+   "completion_tokens": 367,
+   "completion_tokens_details": {
+    "reasoning_tokens": 264
+   },
+   "prompt_time": 0.06148213,
+   "prompt_tokens": 996,
+   "queue_time": 0.368129337,
+   "total_time": 0.470546872,
+   "total_tokens": 1363
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01m9p0ch4keansrenehwxjbdss",
+   "seed": 778411512
+  }
+ },
+ "seconds": 0.969
+}

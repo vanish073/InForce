@@ -1,0 +1,102 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: Land in the United States on which the transferee intends to build such a structure;\n\nRegulation text:\n[31 CFR 1031.320(b)(1)]\n(within 31 CFR 1031.320(b): Reportable transfer.)\nExcept as set forth in paragraph (b)(2) of this section, a reportable transfer is a non-financed transfer to a transferee entity or transferee trust of an ownership interest in residential real property. For the purposes of this section, residential real property means:\n31 CFR 1031.320(b)(1)(i): Real property located in the United States containing a structure designed principally for occupancy by one to four families;\n31 CFR 1031.320(b)(1)(ii): Land located in the United States on which the transferee intends to build a structure designed principally for occupancy by one to four families;\n31 CFR 1031.320(b)(1)(iii): A unit designed principally for occupancy by one to four families within a structure on land located in the United States; or\n31 CFR 1031.320(b)(1)(iv): Shares in a cooperative housing corporation for which the underlying property is located in the United States.\n\n[31 CFR 1031.320(b)(1)(i)]\n(within 31 CFR 1031.320(b): Reportable transfer.)\n(within 31 CFR 1031.320(b)(1): Except as set forth in paragraph (b)(2) of this section, a reportable transfer is a non-financed transfer to a transferee entity or transferee trust of an ownership interest in residential real property. For the purposes of this section, residential real property means:)\nReal property located in the United States containing a structure designed principally for occupancy by one to four families;\n\n[31 CFR 1031.320(b)(1)(ii)]\n(within 31 CFR 1031.320(b): Reportable transfer.)\n(within 31 CFR 1031.320(b)(1): Except as set forth in paragraph (b)(2) of this section, a reportable transfer is a non-financed transfer to a transferee entity or transferee trust of an ownership interest in residential real property. For the purposes of this section, residential real property means:)\nLand located in the United States on which the transferee intends to build a structure designed principally for occupancy by one to four families;\n\n[31 CFR 1031.320(b)(1)(iii)]\n(within 31 CFR 1031.320(b): Reportable transfer.)\n(within 31 CFR 1031.320(b)(1): Except as set forth in paragraph (b)(2) of this section, a reportable transfer is a non-financed transfer to a transferee entity or transferee trust of an ownership interest in residential real property. For the purposes of this section, residential real property means:)\nA unit designed principally for occupancy by one to four families within a structure on land located in the United States; or\n\n[31 CFR 1031.320(b)(1)(iv)]\n(within 31 CFR 1031.320(b): Reportable transfer.)\n(within 31 CFR 1031.320(b)(1): Except as set forth in paragraph (b)(2) of this section, a reportable transfer is a non-financed transfer to a transferee entity or transferee trust of an ownership interest in residential real property. For the purposes of this section, residential real property means:)\nShares in a cooperative housing corporation for which the underlying property is located in the United States.\n\n[31 CFR 1031.320(b)(2)]\n(within 31 CFR 1031.320(b): Reportable transfer.)\nA reportable transfer does not include a:\n31 CFR 1031.320(b)(2)(i): Grant, transfer, or revocation of an easement;\n31 CFR 1031.320(b)(2)(ii): Transfer resulting from the death of an individual, whether pursuant to the terms of a decedent's will or the terms of a trust, the operation of law, or by contractual provision;\n31 CFR 1031.320(b)(2)(iii): Transfer incident to divorce or dissolution of a marriage or civil union;\n31 CFR 1031.320(b)(2)(iv): Transfer to a bankruptcy estate;\n31 CFR 1031.320(b)(2)(v): Transfer supervised by a court in the United States;\n31 CFR 1031.320(b)(2)(vi): Transfer for no consideration made by an individual, either alone or with the individual's spouse, to a trust of which that individual, that individual's spouse, or both of them, are the settlor(s) or grantor(s);\n31 CFR 1031.320(b)(2)(vii): Transfer to a qualified intermediary for purposes of 26 CFR 1.1031(k)-1; or\n31 CFR 1031.320(b)(2)(viii): Transfer for which there is no reporting person.\n\n[31 CFR 1031.320(b)(2)(i)]\n(within 31 CFR 1031.320(b): Reportable transfer.)\n(within 31 CFR 1031.320(b)(2): A reportable transfer does not include a:)\nGrant, transfer, or revocation of an easement;",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We need to check claim: \"Land in the United States on which the transferee intends to build such a structure;\" Against regulation text. The relevant clause is 31 CFR 1031.320(b)(1)(ii): \"Land located in the United States on which the transferee intends to build a structure designed principally for occupancy by one to four families\". The claim: \"Land in the United States on which the transferee intends to build such a structure;\" That matches the wording: \"Land located in the United States on which the transferee intends to build a structure designed principally for occupancy by one to four families\". The claim says \"such a structure\" presumably referencing structure designed principally for occupancy by one to four families. The claim is essentially identical. So the regulation supports the claim. So label SUPPORTED. Quote: the exact phrase from regulation: \"Land located in the United States on which the transferee intends to build a structure designed principally for occupancy by one to four families\". Reason: matches claim.",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"SUPPORTED\",\"quote\":\"Land located in the United States on which the transferee intends to build a structure designed principally for occupancy by one to four families\",\"reason\":\"The regulation text states exactly that, matching the claim.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_31cd4189-9d4e-4b31-a7e3-11541938b96c",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1797935998,
+  "id": "chatcmpl-d2bef638-627e-4722-9cbd-828bfa39cbf8",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_feb9b278f1",
+  "usage": {
+   "completion_time": 0.283796379,
+   "completion_tokens": 271,
+   "completion_tokens_details": {
+    "reasoning_tokens": 206
+   },
+   "prompt_time": 0.084034659,
+   "prompt_tokens": 1395,
+   "queue_time": 0.316903237,
+   "total_time": 0.367831038,
+   "total_tokens": 1666
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01maenc8m3emv9tc79ex6gg7es",
+   "seed": 1350991840
+  }
+ },
+ "seconds": 0.986
+}

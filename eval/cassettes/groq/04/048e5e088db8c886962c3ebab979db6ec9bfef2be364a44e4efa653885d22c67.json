@@ -1,0 +1,102 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: Yes. 31 CFR 1010.664(b)(1) provides a special measure that bars a covered financial institution from opening or maintaining in the United States a correspondent account for, or on behalf of, Huione Group.\n\nRegulation text:\n[31 CFR 1010.664(b)(1)]\n(within 31 CFR 1010.664(b): Prohibition on accounts and due diligence requirements for covered financial institutions—)\nProhibition on opening or maintaining correspondent accounts for Huione Group. A covered financial institution shall not open or maintain in the United States a correspondent account for, or on behalf of, Huione Group.",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We need to check claim against regulation text. Claim: \"Yes. 31 CFR 1010.664(b)(1) provides a special measure that bars a covered financial institution from opening or maintaining in the United States a correspondent account for, or on behalf of, Huione Group.\" The regulation text says: \"Prohibition on opening or maintaining correspondent accounts for Huione Group. A covered financial institution shall not open or maintain in the United States a correspondent account for, or on behalf of, Huione Group.\"\n\nThus regulation text indeed states that it is prohibited. Does it provide a special measure? The claim says \"provides a special measure\". The text doesn't call it special measure explicitly. The regulation is a special measure but not called that. The claim states it provides a special measure that bars ... The text states it's a prohibition. That is consistent: the text does say that the institution cannot open or maintain. So the claim is supported. But the claim adds \"special measure\". Does text mention special measure? The text provided does not use that phrase. But the claim says \"Yes.\" The text says \"Prohibition on opening or maintaining...\". It's essentially a special measure. The question: The instructions: \"Check one claim against the regulation text you are given. Use only that text, never what you know about the law.\" So we only use that text. The text says: \"A covered financial institution shall not open or maintain in the United States a correspondent account for, or on behalf of, Huione Group.\" That matches the claim: bars opening or maintaining. Does the claim state \"provides a special measure\"? The text does not mention \"special measure\". However the claim: \"Yes. 31 CFR 1010.664(b)(1) provides a special measure that bars a covered financial institution from opening or maintaining in the United States a correspondent account for, or on behalf of, Huione Group.\" The text does not say \"special measure\". So does it contradict? The claim states that the text provides a special measure that bars. The text states that it bars. So the part about barring is supported. The \"special measure\" is not in text. But claim says \"provides a special measure\". The text does not mention that, but the claim says \"Yes.\" The question: \"Check one claim against the regulation text you are given.\" The claim includes two aspects: the measure exists, and it bars. The text states the measure (prohibition) exists and bars. The claim that it provides a special measure: The text does not say \"special measure\". But the text says it's a prohibition. We could interpret that as a special measure. But we must stick to text. Since the text does not explicitly say \"special measure\", we might not fully support that part. But the claim overall: \"Yes. 31 CFR 1010.664(b)(1) provides a special measure that bars a covered financial institution from opening or maintaining ... Huione Group.\" The text supports the bar. The claim that it is a special measure is not explicitly stated. So perhaps PARTIAL: the text states part of the claim, but nothing contradicts. We can say PARTIAL. Quote the phrase that supports: \"A covered financial institution shall not open or maintain in the United States a correspondent account for, or on behalf of, Huione Group.\" Reason: The text prohibits opening/maintaining a correspondent account for Huione Group. That covers part of the claim. Since it doesn't explicitly mention \"special measure\", we can't confirm that part. So label PARTIAL.\n\nThus we output a function call.",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"PARTIAL\",\"quote\":\"A covered financial institution shall not open or maintain in the United States a correspondent account for, or on behalf of, Huione Group.\",\"reason\":\"The text prohibits opening or maintaining a correspondent account for Huione Group but does not explicitly label it a special measure.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_d7d4fc0d-f7b8-4834-a803-b87d0551a6bd",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1797411006,
+  "id": "chatcmpl-455f0a22-94fd-4121-9752-8fc3bf9dcb0b",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_e2cb7a84ec",
+  "usage": {
+   "completion_time": 0.868676497,
+   "completion_tokens": 817,
+   "completion_tokens_details": {
+    "reasoning_tokens": 738
+   },
+   "prompt_time": 0.089256175,
+   "prompt_tokens": 433,
+   "queue_time": 0.278890291,
+   "total_time": 0.957932672,
+   "total_tokens": 1250
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01m9z0ps93eezrse5j1nf4n0ej",
+   "seed": 823501198
+  }
+ },
+ "seconds": 1.638
+}

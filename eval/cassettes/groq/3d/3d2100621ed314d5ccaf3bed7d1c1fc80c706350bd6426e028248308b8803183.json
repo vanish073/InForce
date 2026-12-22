@@ -1,0 +1,102 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: No. As of August 10 2020, 31 CFR Chapter X contains termination requirements only for the specific foreign banks listed in the regulations (e.g., Burmese banking institutions, the Commercial Bank of Syria, and FBME Bank, Ltd.) and does not include Banco Delta Asia.\n\nRegulation text:\n[31 CFR 1010.651(b)(1)]\n(within 31 CFR 1010.651(b): Requirements for covered financial institutions—)\nProhibition on correspondent accounts. A covered financial institution shall terminate any correspondent account that is established, maintained, administered, or managed in the United States for, or on behalf of, a Burmese banking institution.\n\n[31 CFR 1010.653(b)(1)]\n(within 31 CFR 1010.653(b): Requirements for covered financial institutions—)\nProhibition on direct use of correspondent accounts. A covered financial institution shall terminate any correspondent account that is open or maintained in the United States for, or on behalf of, Commercial Bank of Syria.\n\n[31 CFR 1010.658(b)(1)]\n(within 31 CFR 1010.658(b): Prohibition on accounts and due diligence requirements for covered financial institutions—)\nProhibition on use of correspondent accounts. A covered financial institution shall not open or maintain a correspondent account in the United States for, or on behalf of, FBME Bank, Ltd.",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We need to evaluate claim: \"No. As of August 10 2020, 31 CFR Chapter X contains termination requirements only for the specific foreign banks listed in the regulations (e.g., Burmese banking institutions, the Commercial Bank of Syria, and FBME Bank, Ltd.) and does not include Banco Delta Asia.\"\n\nGiven text: shows provisions for Burmese, Commercial Bank of Syria, FBME Bank, Ltd. But no mention of Banco Delta Asia. So claim is that it does not include Banco Delta Asia. The text indeed does not mention it. Does it say that the regulation contains termination requirements only for those banks? The text does not say that there are no others; but we can interpret that the only ones mentioned are those. The claim is that it only contains termination requirements for those specific foreign banks and not for Banco Delta Asia. The text states the specific banks that are prohibited, but does not mention Banco Delta Asia. So the claim that it does not include Banco Delta Asia is supported. We should decide label: SUPPORTED. Quote: we should quote the text that indicates that Banco Delta Asia is not included. But we only have text for other banks; we could quote that it lists those banks but no mention of Banco Delta Asia. But the tool says \"copy word for word the phrase of the text that decides it.\" We need to quote the phrase that is relevant. We might quote \"a covered financial institution shall terminate any correspondent account that is established, maintained, administered, or managed in the United States for, or on behalf of, a Burmese banking institution.\" etc. But to show that the text does not mention Banco Delta Asia, we could quote a phrase that explicitly excludes it. But no such phrase. The claim is about absence of mention. The quote could be \"A covered financial institution shall terminate any correspondent account that is established, maintained, administered, or managed in the United States for, or on behalf of, a Burmese banking institution.\" But that's not about Banco Delta Asia. We need to support that the regulation does not cover Banco Delta Asia. The absence of mention is the evidence. We could quote the whole regulation text. The tool expects a quote that supports or contradicts claim. So we could quote the phrase that lists banks: \"a Burmese banking institution\", \"Commercial Bank of Syria\", \"FBME Bank, Ltd.\" The claim is that only those are included and not Banco Delta Asia. Since the text lists those three but no other banks, we can support. Let's quote the combined phrase that lists all three. But the tool expects the phrase exactly as in text. We could quote a paragraph that includes all three. However each regulation excerpt is separate. We can combine them but must copy each separately. Maybe we can quote one of them, e.g., \"a covered financial institution shall terminate any correspondent account that is established, maintained, administered, or managed in the United States for, or on behalf of, a Burmese banking institution.\" But that only references Burmese. But the claim also references that the regulation contains termination requirements for those banks. So quoting each would support that. The tool says for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it. So we can include multiple phrases? Probably one phrase is enough. But maybe we need to include all relevant phrases that support the claim. The claim says \"only for the specific foreign banks listed in the regulations (e.g., Burmese banking institutions, the Commercial Bank of Syria, and FBME Bank, Ltd.)\". The text includes each of these. So we can quote each phrase. But maybe just quoting each separately is fine. Let's produce three quotes separated by newline. But the tool expects single quote string? The field is \"quote: string\". Could be multiple lines. We'll provide combined quotes: \"a Burmese banking institution\", \"Commercial Bank of Syria\", \"FBME Bank, Ltd.\".\n\nReason: The text lists only those banks and no mention of Banco Delta Asia.",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"SUPPORTED\",\"quote\":\"A covered financial institution shall terminate any correspondent account that is established, maintained, administered, or managed in the United States for, or on behalf of, a Burmese banking institution.\\nA covered financial institution shall terminate any correspondent account that is open or maintained in the United States for, or on behalf of, Commercial Bank of Syria.\\nA covered financial institution shall not open or maintain a correspondent account in the United States for, or on behalf of, FBME Bank, Ltd.\",\"reason\":\"The regulation lists only those three banks and does not mention Banco Delta Asia.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_7c3afc6e-9e13-4249-bd12-09ed43c8adbd",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1797307216,
+  "id": "chatcmpl-0d76ef41-0f67-4ff6-993a-f1eee654beee",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_228717f27c",
+  "usage": {
+   "completion_time": 1.044110395,
+   "completion_tokens": 952,
+   "completion_tokens_details": {
+    "reasoning_tokens": 813
+   },
+   "prompt_time": 0.032296565,
+   "prompt_tokens": 584,
+   "queue_time": 0.251383967,
+   "total_time": 1.07640696,
+   "total_tokens": 1536
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01m9vxqbcpe2jveg8q4fmkfm56",
+   "seed": 1688538031
+  }
+ },
+ "seconds": 1.637
+}

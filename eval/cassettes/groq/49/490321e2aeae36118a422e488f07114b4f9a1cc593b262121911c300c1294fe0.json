@@ -1,0 +1,93 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: All such transfers must be reported to FinCEN unless they fall within one of the exclusions listed in paragraph (b)(2), such as easement grants, transfers resulting from death, divorce‑related transfers, transfers to bankruptcy estates, court‑supervised transfers, certain no‑consideration transfers to trusts, transfers to a qualified intermediary, or transfers for which there is no reporting person.\n\nRegulation text:\n[31 CFR 1031.320(b)(1)]\n(within 31 CFR 1031.320(b): Reportable transfer.)\nExcept as set forth in paragraph (b)(2) of this section, a reportable transfer is a non-financed transfer to a transferee entity or transferee trust of an ownership interest in residential real property. For the purposes of this section, residential real property means:\n31 CFR 1031.320(b)(1)(i): Real property located in the United States containing a structure designed principally for occupancy by one to four families;\n31 CFR 1031.320(b)(1)(ii): Land located in the United States on which the transferee intends to build a structure designed principally for occupancy by one to four families;\n31 CFR 1031.320(b)(1)(iii): A unit designed principally for occupancy by one to four families within a structure on land located in the United States; or\n31 CFR 1031.320(b)(1)(iv): Shares in a cooperative housing corporation for which the underlying property is located in the United States.\n\n[31 CFR 1031.320(b)(1)(i)]\n(within 31 CFR 1031.320(b): Reportable transfer.)\n(within 31 CFR 1031.320(b)(1): Except as set forth in paragraph (b)(2) of this section, a reportable transfer is a non-financed transfer to a transferee entity or transferee trust of an ownership interest in residential real property. For the purposes of this section, residential real property means:)\nReal property located in the United States containing a structure designed principally for occupancy by one to four families;\n\n[31 CFR 1031.320(b)(1)(ii)]\n(within 31 CFR 1031.320(b): Reportable transfer.)\n(within 31 CFR 1031.320(b)(1): Except as set forth in paragraph (b)(2) of this section, a reportable transfer is a non-financed transfer to a transferee entity or transferee trust of an ownership interest in residential real property. For the purposes of this section, residential real property means:)\nLand located in the United States on which the transferee intends to build a structure designed principally for occupancy by one to four families;\n\n[31 CFR 1031.320(b)(1)(iii)]\n(within 31 CFR 1031.320(b): Reportable transfer.)\n(within 31 CFR 1031.320(b)(1): Except as set forth in paragraph (b)(2) of this section, a reportable transfer is a non-financed transfer to a transferee entity or transferee trust of an ownership interest in residential real property. For the purposes of this section, residential real property means:)\nA unit designed principally for occupancy by one to four families within a structure on land located in the United States; or\n\n[31 CFR 1031.320(b)(1)(iv)]\n(within 31 CFR 1031.320(b): Reportable transfer.)\n(within 31 CFR 1031.320(b)(1): Except as set forth in paragraph (b)(2) of this section, a reportable transfer is a non-financed transfer to a transferee entity or transferee trust of an ownership interest in residential real property. For the purposes of this section, residential real property means:)\nShares in a cooperative housing corporation for which the underlying property is located in the United States.\n\n[31 CFR 1031.320(b)(2)]\n(within 31 CFR 1031.320(b): Reportable transfer.)\nA reportable transfer does not include a:\n31 CFR 1031.320(b)(2)(i): Grant, transfer, or revocation of an easement;\n31 CFR 1031.320(b)(2)(ii): Transfer resulting from the death of an individual, whether pursuant to the terms of a decedent's will or the terms of a trust, the operation of law, or by contractual provision;\n31 CFR 1031.320(b)(2)(iii): Transfer incident to divorce or dissolution of a marriage or civil union;\n31 CFR 1031.320(b)(2)(iv): Transfer to a bankruptcy estate;\n31 CFR 1031.320(b)(2)(v): Transfer supervised by a court in the United States;\n31 CFR 1031.320(b)(2)(vi): Transfer for no consideration made by an individual, either alone or with the individual's spouse, to a trust of which that individual, that individual's spouse, or both of them, are the settlor(s) or grantor(s);\n31 CFR 1031.320(b)(2)(vii): Transfer to a qualified intermediary for purposes of 26 CFR 1.1031(k)-1; or\n31 CFR 1031.320(b)(2)(viii): Transfer for which there is no reporting person.\n\n[31 CFR 1031.320(b)(2)(i)]\n(within 31 CFR 1031.320(b): Reportable transfer.)\n(within 31 CFR 1031.320(b)(2): A reportable transfer does not include a:)\nGrant, transfer, or revocation of an easement;",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "length",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "content": "",
+     "reasoning": "The user is asking to check a claim against the regulation text. We must use only the text given. The claim is:\n\n\"All such transfers must be reported to FinCEN unless they fall within one of the exclusions listed in paragraph (b)(2), such as easement grants, transfers resulting from death, divorce‑related transfers, transfers to bankruptcy estates, court‑supervised transfers, certain no‑consideration transfers to trusts, transfers to a qualified intermediary, or transfers for which there is no reporting person.\"\n\nWe need to determine if the claim is supported, partial, unsupported, or contradicted by the text. The regulation text states:\n\n\"[31 CFR 1031.320(b)(1)] Except as set forth in paragraph (b)(2) of this section, a reportable transfer is a non-financed transfer to a transferee entity or transferee trust of an ownership interest in residential real property. ...\"\n\nAnd [31 CFR 1031.320(b)(2)] lists exclusions: (i) Grant, transfer, or revocation of an easement; (ii) Transfer resulting from the death of an individual...; (iii) Transfer incident to divorce or dissolution...; (iv) Transfer to a bankruptcy estate; (v) Transfer supervised by a court...; (vi) Transfer for no consideration made by an individual... to a trust; (vii) Transfer to a qualified intermediary; (viii) Transfer for which there is no reporting person.\n\nThe claim: \"All such transfers must be reported to FinCEN unless they fall within one of the exclusions listed in paragraph (b)(2), such as easement grants, transfers resulting from death, divorce‑related transfers, transfers to bankruptcy estates, court‑supervised transfers, certain no‑consideration transfers to trusts, transfers to a qualified intermediary, or transfers for which there is no reporting person.\"\n\nWe need to see if the text supports that all transfers must be reported except the ones listed. The text says \"Except as set forth in paragraph (b)(2), a reportable transfer is ...\", implying that the listed exclusions are the ones not reportable. So the claim is basically restating that.\n\nHowever, the claim includes \"All such transfers must be reported to FinCEN unless they fall within one of the exclusions listed in paragraph (b)(2)\". The text doesn't explicitly say \"must be reported to FinCEN\", but it defines \"a reportable transfer\". The context: The regulation likely requires reporting to FinCEN. But we can only use the text. The text doesn't explicitly mention FinCEN. But we might infer that the regulation is about reporting. But the instruction says use only the text and never what you know. So we cannot assume FinCEN. The claim says \"must be reported to FinCEN unless ...\". The text says \"Except as set forth in paragraph (b)(2), a reportable transfer is a non-financed transfer ...\". So the text states that except for those listed, a reportable transfer is a non-financed transfer. It doesn't explicitly say that those transfers must be reported to FinCEN. But the regulation presumably implies it. But we are limited to text. So does the text support the claim? It supports that the exclusions are as listed. It supports that otherwise the transfer is reportable. But does it support that it's reported to FinCEN? The regulation text does not mention FinCEN. So the claim includes FinCEN, which is not in text. So we can't fully support the claim. We can say PARTIAL: The text states the exclusions list and that other transfers are reportable. But it doesn't mention FinCEN. So it's partially supported. The quote: we need to provide the phrase that decides it. The relevant phrase: \"Except as set forth in paragraph (b)(2) of this section, a reportable transfer is a non-financed transfer to a transferee entity or transferee trust of an ownership interest in residential real property.\" And the list of exclusions: \"A reportable transfer does not include a: (i) Grant, transfer, or revocation of an easement; (ii) Transfer resulting from the death of an individual...; (iii) Transfer incident to divorce or dissolution of a marriage or civil union; (iv) Transfer to a bankruptcy estate; (v) Transfer supervised by a court in the United States; (vi) Transfer for no consideration made by an individual, either alone or with the individual's spouse, to a trust of which that individual, that individual's spouse, or both of them, are the settlor(s) or grantor(s); (vii) Transfer to a qualified intermediary for purposes of 26 CFR 1.1031(k)-1; or (viii) Transfer for which there is no reporting person.\"\n\nWe can use the quote: \"Except as set forth in paragraph (b)(2) of this section, a reportable transfer is a non-financed transfer to a",
+     "role": "assistant"
+    }
+   }
+  ],
+  "created": 1797936057,
+  "id": "chatcmpl-8970cb63-85a8-4c64-9a94-9ed146ab72df",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_3023a70d60",
+  "usage": {
+   "completion_time": 1.218190144,
+   "completion_tokens": 1024,
+   "completion_tokens_details": {
+    "reasoning_tokens": 1022
+   },
+   "prompt_time": 0.079953494,
+   "prompt_tokens": 1456,
+   "queue_time": 0.251502325,
+   "total_time": 1.298143638,
+   "total_tokens": 2480
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01maene20re24s8nb3kq8j2t5k",
+   "seed": 27401874
+  }
+ },
+ "seconds": 1.895
+}

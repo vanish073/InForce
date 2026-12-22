@@ -1,0 +1,102 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: A new money services business must file its initial registration form on or before the end of the 180‑day period that begins the day after the business is established.\n\nRegulation text:\n[31 CFR 1022.380(b)(3)]\n(within 31 CFR 1022.380(b): Registration procedures -)\nDue date. The registration form for the initial registration period must be filed on or before the end of the 180-day period beginning on the day following the date the business is established. The registration form for a renewal period must be filed on or before the last day of the calendar year preceding the renewal period.",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We need to check claim: \"A new money services business must file its initial registration form on or before the end of the 180‑day period that begins the day after the business is established.\" The regulation text says exactly: \"The registration form for the initial registration period must be filed on or before the end of the 180-day period beginning on the day following the date the business is established.\" That matches claim exactly. So label SUPPORTED. Provide quote: \"The registration form for the initial registration period must be filed on or before the end of the 180-day period beginning on the day following the date the business is established.\" Reason: The regulation text states this requirement.",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"SUPPORTED\",\"quote\":\"The registration form for the initial registration period must be filed on or before the end of the 180-day period beginning on the day following the date the business is established.\",\"reason\":\"The regulation text explicitly states the filing deadline matching the claim.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_59cdede9-bf58-428b-9c80-234da366e99c",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1797484473,
+  "id": "chatcmpl-678c127e-7c98-4110-b7b7-e00348b5e42c",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_e11c8bbf69",
+  "usage": {
+   "completion_time": 0.21828482,
+   "completion_tokens": 213,
+   "completion_tokens_details": {
+    "reasoning_tokens": 139
+   },
+   "prompt_time": 0.022424285,
+   "prompt_tokens": 432,
+   "queue_time": 0.362774268,
+   "total_time": 0.240709105,
+   "total_tokens": 645
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01ma16rv16e38awst8fv5494h2",
+   "seed": 1499627931
+  }
+ },
+ "seconds": 1.112
+}

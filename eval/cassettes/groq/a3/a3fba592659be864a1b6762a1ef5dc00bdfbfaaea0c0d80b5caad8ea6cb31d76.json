@@ -1,0 +1,102 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: The maximum civil penalty for a failure to register as a money‑transmitting business is $9,250 per violation.\n\nRegulation text:\n[31 CFR 1022.380(e)]\nConsequences of failing to comply with 31 U.S.C. 5330 or the regulations thereunder. It is unlawful to do business without complying with 31 U.S.C. 5330 and this section. A failure to comply with the requirements of 31 U.S.C. 5330 or this section includes the filing of false or materially incomplete information in connection with the registration of a money services business. Any person who fails to comply with any requirement of 31 U.S.C. 5330 or this section shall be liable for a civil penalty of $5,000 for each violation. Each day a violation of 31 U.S.C. 5330 or this section continues constitutes a separate violation. In addition, under 31 U.S.C. 5320, the Secretary of the Treasury may bring a civil action to enjoin the violation. See 18 U.S.C. 1960 for a criminal penalty for failure to comply with the registration requirements of 31 U.S.C. 5330 or this section.\n\n[31 CFR 1010.821]\nTable 1 of § 1010.821—Penalty Adjustment Table U.S. Code citation Civil monetary penalty description Penalties as last amended by statute Maximum penalty amounts or range of minimum and maximum penalty amounts for penalties assessed on or after 1/24/2022 12 U.S.C. 1829b(j) Relating to Recordkeeping Violations For Funds Transfers $10,000 $23,011 12 U.S.C. 1955 Willful or Grossly Negligent Recordkeeping Violations 10,000 23,011 31 U.S.C. 5318(k)(3)(C) Failure to Terminate Correspondent Relationship with Foreign Bank 10,000 15,565 31 U.S.C. 5321(a)(1) General Civil Penalty Provision for Willful Violations of Bank Secrecy Act Requirements 25,000-100,000 62,689-250,759 31 U.S.C. 5321(a)(5)(B)(i) Foreign Financial Agency Transaction—Non-Willful Violation of Transaction 10,000 14,489 31 U.S.C. 5321(a)(5)(C)(i)(I) Foreign Financial Agency Transaction—Willful Violation of Transaction 100,000 144,886 31 U.S.C. 5321(a)(6)(A) Negligent Violation by Financial Institution or Non-Financial Trade or Business 500 1,253 31 U.S.C. 5321(a)(6)(B) Pattern of Negligent Activity by Financial Institution or Non-Financial Trade or Business 50,000 97,529 31 U.S.C. 5321(a)(7) Violation of Certain Due Diligence Requirements, Prohibition on Correspondent Accounts for Shell Banks, and Special Measures 1,000,000 1,556,481 31 U.S.C. 5330(e) Civil Penalty for Failure to Register as Money Transmitting Business 5,000 9,250",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We need to check claim: \"The maximum civil penalty for a failure to register as a money‑transmitting business is $9,250 per violation.\"\n\nWe have regulation text:\n\nIn [31 CFR 1022.380(e)], it says: \"Any person who fails to comply ... shall be liable for a civil penalty of $5,000 for each violation.\"\n\nSo that says $5,000 per violation. That does not support $9,250 maximum. But in [31 CFR 1010.821] Table 1, there is line: \"31 U.S.C. 5330(e) Civil Penalty for Failure to Register as Money Transmitting Business 5,000 9,250\". That indicates maximum penalty of $9,250. So the claim says maximum $9,250 per violation. That is consistent with the table. The table lists $5,000 to $9,250. So yes, claim is partially supported? Wait, the claim says \"maximum civil penalty is $9,250 per violation.\" The table indicates maximum $9,250. That supports the maximum figure. There's no contradiction. So it's supported. But we need to see if there's any conflicting text. The 31 CFR 1022.380(e) says $5,000 per violation. That's a specific penalty amount? But the table says $5,000 - $9,250. So the regulation may allow a range. The question: \"maximum civil penalty for a failure to register as a money‑transmitting business is $9,250 per violation.\" The table explicitly gives maximum $9,250. So the claim is supported. The 1022.380(e) says $5,000 for each violation, but that may be a base penalty? The table shows maximum $9,250. So the claim about maximum is supported by table. There's no direct contradiction. The regulation text includes a range of 5,000 to 9,250. So the maximum is 9,250. So we can say SUPPORTED.\n\nWe need to copy word for word the phrase of the text that decides it. That would be \"31 U.S.C. 5330(e) Civil Penalty for Failure to Register as Money Transmitting Business 5,000 9,250\".\n\nThe reason: \"The table lists maximum $9,250.\" So final.",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"SUPPORTED\",\"quote\":\"31 U.S.C. 5330(e) Civil Penalty for Failure to Register as Money Transmitting Business 5,000 9,250\",\"reason\":\"The table specifies the maximum penalty as $9,250.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_a4b4f31d-3546-4bea-929d-614aa8925935",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1797856879,
+  "id": "chatcmpl-cd794ea4-7502-4367-8dc8-0a69e6d28fac",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_ce54c53bd5",
+  "usage": {
+   "completion_time": 0.623427127,
+   "completion_tokens": 557,
+   "completion_tokens_details": {
+    "reasoning_tokens": 486
+   },
+   "prompt_time": 0.058196465,
+   "prompt_tokens": 987,
+   "queue_time": 0.367415102,
+   "total_time": 0.681623592,
+   "total_tokens": 1544
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01mac9xr89e6r9xh2t9mv6kenb",
+   "seed": 84401344
+  }
+ },
+ "seconds": 1.591
+}

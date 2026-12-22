@@ -1,0 +1,102 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: A legal entity customer means a corporation, limited liability company, or other entity that is created by the filing of a public document with a Secretary of State or similar office, a general partnership, and any similar entity formed under the laws of a foreign jurisdiction that opens an account.\n\nRegulation text:\n[31 CFR 1010.230(e)(1)]\n(within 31 CFR 1010.230(e): Legal entity customer. For the purposes of this section:)\nLegal entity customer means a corporation, limited liability company, or other entity that is created by the filing of a public document with a Secretary of State or similar office, a general partnership, and any similar entity formed under the laws of a foreign jurisdiction that opens an account.",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We need to check the claim against the regulation text. The claim says: \"A legal entity customer means a corporation, limited liability company, or other entity that is created by the filing of a public document with a Secretary of State or similar office, a general partnership, and any similar entity formed under the laws of a foreign jurisdiction that opens an account.\" The regulation text says: same sentence: \"Legal entity customer means a corporation, limited liability company, or other entity that is created by the filing of a public document with a Secretary of State or similar office, a general partnership, and any similar entity formed under the laws of a foreign jurisdiction that opens an account.\" So the claim exactly matches the text. Therefore verdict is SUPPORTED. Need to provide quote: copy word for word phrase of the text that decides it. So quote the entire phrase. Reason: one short sentence. Probably: \"The regulation text defines a legal entity customer exactly as described.\" Ensure to quote word for word. Also need to call verdict tool.",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"SUPPORTED\",\"quote\":\"Legal entity customer means a corporation, limited liability company, or other entity that is created by the filing of a public document with a Secretary of State or similar office, a general partnership, and any similar entity formed under the laws of a foreign jurisdiction that opens an account.\",\"reason\":\"The regulation text defines a legal entity customer exactly as the claim states.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_7b6a6446-b706-4bff-b0fd-edade13fd533",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1797312005,
+  "id": "chatcmpl-ef739065-72d0-4c5b-ab50-5f75fbb70ace",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_816fc87d18",
+  "usage": {
+   "completion_time": 0.310005395,
+   "completion_tokens": 303,
+   "completion_tokens_details": {
+    "reasoning_tokens": 207
+   },
+   "prompt_time": 0.023123222,
+   "prompt_tokens": 453,
+   "queue_time": 0.368046275,
+   "total_time": 0.333128617,
+   "total_tokens": 756
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01m9w29g53ea5ag8jzvmpxf2xa",
+   "seed": 1334489430
+  }
+ },
+ "seconds": 1.006
+}

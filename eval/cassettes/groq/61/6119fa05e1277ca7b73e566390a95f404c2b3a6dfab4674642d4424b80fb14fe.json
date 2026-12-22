@@ -1,0 +1,102 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: Shares in a cooperative housing corporation where the underlying property is in the United States.\n\nRegulation text:\n[31 CFR 1031.320(b)(1)]\n(within 31 CFR 1031.320(b): Reportable transfer.)\nExcept as set forth in paragraph (b)(2) of this section, a reportable transfer is a non-financed transfer to a transferee entity or transferee trust of an ownership interest in residential real property. For the purposes of this section, residential real property means:\n31 CFR 1031.320(b)(1)(i): Real property located in the United States containing a structure designed principally for occupancy by one to four families;\n31 CFR 1031.320(b)(1)(ii): Land located in the United States on which the transferee intends to build a structure designed principally for occupancy by one to four families;\n31 CFR 1031.320(b)(1)(iii): A unit designed principally for occupancy by one to four families within a structure on land located in the United States; or\n31 CFR 1031.320(b)(1)(iv): Shares in a cooperative housing corporation for which the underlying property is located in the United States.\n\n[31 CFR 1031.320(b)(1)(i)]\n(within 31 CFR 1031.320(b): Reportable transfer.)\n(within 31 CFR 1031.320(b)(1): Except as set forth in paragraph (b)(2) of this section, a reportable transfer is a non-financed transfer to a transferee entity or transferee trust of an ownership interest in residential real property. For the purposes of this section, residential real property means:)\nReal property located in the United States containing a structure designed principally for occupancy by one to four families;\n\n[31 CFR 1031.320(b)(1)(ii)]\n(within 31 CFR 1031.320(b): Reportable transfer.)\n(within 31 CFR 1031.320(b)(1): Except as set forth in paragraph (b)(2) of this section, a reportable transfer is a non-financed transfer to a transferee entity or transferee trust of an ownership interest in residential real property. For the purposes of this section, residential real property means:)\nLand located in the United States on which the transferee intends to build a structure designed principally for occupancy by one to four families;\n\n[31 CFR 1031.320(b)(1)(iii)]\n(within 31 CFR 1031.320(b): Reportable transfer.)\n(within 31 CFR 1031.320(b)(1): Except as set forth in paragraph (b)(2) of this section, a reportable transfer is a non-financed transfer to a transferee entity or transferee trust of an ownership interest in residential real property. For the purposes of this section, residential real property means:)\nA unit designed principally for occupancy by one to four families within a structure on land located in the United States; or\n\n[31 CFR 1031.320(b)(1)(iv)]\n(within 31 CFR 1031.320(b): Reportable transfer.)\n(within 31 CFR 1031.320(b)(1): Except as set forth in paragraph (b)(2) of this section, a reportable transfer is a non-financed transfer to a transferee entity or transferee trust of an ownership interest in residential real property. For the purposes of this section, residential real property means:)\nShares in a cooperative housing corporation for which the underlying property is located in the United States.\n\n[31 CFR 1031.320(b)(2)]\n(within 31 CFR 1031.320(b): Reportable transfer.)\nA reportable transfer does not include a:\n31 CFR 1031.320(b)(2)(i): Grant, transfer, or revocation of an easement;\n31 CFR 1031.320(b)(2)(ii): Transfer resulting from the death of an individual, whether pursuant to the terms of a decedent's will or the terms of a trust, the operation of law, or by contractual provision;\n31 CFR 1031.320(b)(2)(iii): Transfer incident to divorce or dissolution of a marriage or civil union;\n31 CFR 1031.320(b)(2)(iv): Transfer to a bankruptcy estate;\n31 CFR 1031.320(b)(2)(v): Transfer supervised by a court in the United States;\n31 CFR 1031.320(b)(2)(vi): Transfer for no consideration made by an individual, either alone or with the individual's spouse, to a trust of which that individual, that individual's spouse, or both of them, are the settlor(s) or grantor(s);\n31 CFR 1031.320(b)(2)(vii): Transfer to a qualified intermediary for purposes of 26 CFR 1.1031(k)-1; or\n31 CFR 1031.320(b)(2)(viii): Transfer for which there is no reporting person.\n\n[31 CFR 1031.320(b)(2)(i)]\n(within 31 CFR 1031.320(b): Reportable transfer.)\n(within 31 CFR 1031.320(b)(2): A reportable transfer does not include a:)\nGrant, transfer, or revocation of an easement;",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We need to check claim: \"Shares in a cooperative housing corporation where the underlying property is in the United States.\" The regulation text includes exactly that phrase in 31 CFR 1031.320(b)(1)(iv): \"Shares in a cooperative housing corporation for which the underlying property is located in the United States.\" That matches. So label SUPPORTED. Need to copy phrase word for word: \"Shares in a cooperative housing corporation for which the underlying property is located in the United States.\" Reason: statement is directly in regulation.\n\nThus produce JSON.",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"SUPPORTED\",\"quote\":\"Shares in a cooperative housing corporation for which the underlying property is located in the United States.\",\"reason\":\"The regulation defines this as residential real property.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_fe803a0b-e2e6-45b8-87bf-ad559408c4d4",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1797936000,
+  "id": "chatcmpl-a9520502-2c21-4c8a-bef0-26c9d9c78d22",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_e11c8bbf69",
+  "usage": {
+   "completion_time": 0.169960945,
+   "completion_tokens": 167,
+   "completion_tokens_details": {
+    "reasoning_tokens": 112
+   },
+   "prompt_time": 0.073762776,
+   "prompt_tokens": 1394,
+   "queue_time": 0.36524855,
+   "total_time": 0.243723721,
+   "total_tokens": 1561
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01maencatbe5wvxmhmd2a0ha39",
+   "seed": 1048139306
+  }
+ },
+ "seconds": 0.892
+}

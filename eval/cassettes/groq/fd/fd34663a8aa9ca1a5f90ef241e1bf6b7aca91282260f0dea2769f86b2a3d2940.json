@@ -1,0 +1,102 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: Besides owners, a beneficial owner also includes a single individual with significant responsibility to control, manage, or direct a legal entity customer, including executive officers or senior managers (e.g., Chief Executive Officer, Chief Financial Officer, Chief Operating Officer, Managing Member, General Partner, President, Vice President, or Treasurer) or any other individual who regularly performs similar functions.\n\nRegulation text:\n[31 CFR 1010.230(d)(2)]\n(within 31 CFR 1010.230(d): Beneficial owner. For purposes of this section, beneficial owner means each of the following:)\nA single individual with significant responsibility to control, manage, or direct a legal entity customer, including:\n31 CFR 1010.230(d)(2)(i): An executive officer or senior manager (e.g., a Chief Executive Officer, Chief Financial Officer, Chief Operating Officer, Managing Member, General Partner, President, Vice President, or Treasurer); or\n31 CFR 1010.230(d)(2)(ii): Any other individual who regularly performs similar functions.\n\n[31 CFR 1010.230(d)(2)(i)]\n(within 31 CFR 1010.230(d): Beneficial owner. For purposes of this section, beneficial owner means each of the following:)\n(within 31 CFR 1010.230(d)(2): A single individual with significant responsibility to control, manage, or direct a legal entity customer, including:)\nAn executive officer or senior manager (e.g., a Chief Executive Officer, Chief Financial Officer, Chief Operating Officer, Managing Member, General Partner, President, Vice President, or Treasurer); or\n\n[31 CFR 1010.230(d)(2)(ii)]\n(within 31 CFR 1010.230(d): Beneficial owner. For purposes of this section, beneficial owner means each of the following:)\n(within 31 CFR 1010.230(d)(2): A single individual with significant responsibility to control, manage, or direct a legal entity customer, including:)\nAny other individual who regularly performs similar functions.",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We need to decide if the claim matches the text. The claim: \"Besides owners, a beneficial owner also includes a single individual with significant responsibility to control, manage, or direct a legal entity customer, including executive officers or senior managers (e.g., Chief Executive Officer, Chief Financial Officer, Chief Operating Officer, Managing Member, General Partner, President, Vice President, or Treasurer) or any other individual who regularly performs similar functions.\"\n\nThe regulation text says: \"A single individual with significant responsibility to control, manage, or direct a legal entity customer, including: (i) an executive officer or senior manager (list), or (ii) any other individual who regularly performs similar functions.\" So the claim matches exactly the definition.\n\nWe must use the quote: \"A single individual with significant responsibility to control, manage, or direct a legal entity customer, including:\" and then list? We can quote the entire phrase up to the semicolon? They want word for word phrase that decides it. Likely \"A single individual with significant responsibility to control, manage, or direct a legal entity customer, including:\" then the subpoints. But we need one phrase. Maybe quote the part \"A single individual with significant responsibility to control, manage, or direct a legal entity customer, including: An executive officer or senior manager (e.g., a Chief Executive Officer, Chief Financial Officer, Chief Operating Officer, Managing Member, General Partner, President, Vice President, or Treasurer); or Any other individual who regularly performs similar functions.\"\n\nThus label: SUPPORTED. Reason: The text defines a beneficial owner as that.\n\nLet's produce.",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"SUPPORTED\",\"quote\":\"A single individual with significant responsibility to control, manage, or direct a legal entity customer, including: An executive officer or senior manager (e.g., a Chief Executive Officer, Chief Financial Officer, Chief Operating Officer, Managing Member, General Partner, President, Vice President, or Treasurer); or Any other individual who regularly performs similar functions.\",\"reason\":\"The regulation text defines a beneficial owner to include such individuals.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_cb1e574c-d614-49a2-be85-999d8354dc8b",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1797254986,
+  "id": "chatcmpl-99f8e027-8106-4644-8110-fe83f7922680",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_e11c8bbf69",
+  "usage": {
+   "completion_time": 0.478247252,
+   "completion_tokens": 433,
+   "completion_tokens_details": {
+    "reasoning_tokens": 326
+   },
+   "prompt_time": 0.136919954,
+   "prompt_tokens": 721,
+   "queue_time": 0.372718131,
+   "total_time": 0.615167206,
+   "total_tokens": 1154
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01m9tbxe5qe6g994rvk0cjyrdt",
+   "seed": 1572907490
+  }
+ },
+ "seconds": 1.404
+}

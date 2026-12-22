@@ -1,0 +1,102 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: No. A U.S. bank, as a covered financial institution, shall not open or maintain in the United States a correspondent account for, or on behalf of, an Iranian financial institution, unless that account is authorized by the U.S. Department of the Treasury’s Office of Foreign Assets Control (OFAC).\n\nRegulation text:\n[31 CFR 1010.661(b)(1)]\n(within 31 CFR 1010.661(b): Prohibition on accounts and due diligence requirements for covered financial institutions—)\nOpening or maintaining correspondent accounts for Iranian financial institutions. A covered financial institution shall not open or maintain in the United States a correspondent account for, or on behalf of, an Iranian financial institution, unless such account is authorized by United States Department of the Treasury's Office of Foreign Assets Control (OFAC).\n31 CFR 1010.661(b)(1): Note 1 to paragraph (b)(1): Note that covered financial institutions should block and report to OFAC any accounts that are blocked pursuant to any OFAC sanctions authority and therefore should continue to maintain such accounts in accordance with the Reporting Procedures and Penalties Regulations, 31 CFR part 501.",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We must use the regulation text only. The claim states: \"No. A U.S. bank, as a covered financial institution, shall not open or maintain in the United States a correspondent account for, or on behalf of, an Iranian financial institution, unless that account is authorized by the U.S. Department of the Treasury’s Office of Foreign Assets Control (OFAC).\"\n\nThe regulation text says: \"A covered financial institution shall not open or maintain in the United States a correspondent account for, or on behalf of, an Iranian financial institution, unless such account is authorized by United States Department of the Treasury's Office of Foreign Assets Control (OFAC).\"\n\nThis matches the claim exactly. Therefore it's SUPPORTED. We must quote the relevant phrase from the text: \"A covered financial institution shall not open or maintain in the United States a correspondent account for, or on behalf of, an Iranian financial institution, unless such account is authorized by United States Department of the Treasury's Office of Foreign Assets Control (OFAC).\"\n\nWe need to provide label SUPPORTED, quote, and reason: \"The regulation states the same prohibition and condition.\"",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"SUPPORTED\",\"quote\":\"A covered financial institution shall not open or maintain in the United States a correspondent account for, or on behalf of, an Iranian financial institution, unless such account is authorized by United States Department of the Treasury's Office of Foreign Assets Control (OFAC).\",\"reason\":\"The regulation text matches the claim verbatim.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_3a2c5a6e-7332-40b4-8bb5-d27a173a9e14",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1797508614,
+  "id": "chatcmpl-b35250f6-12d0-4a9d-bd8d-ea4eb7a91ecd",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_9b8528b477",
+  "usage": {
+   "completion_time": 0.324005015,
+   "completion_tokens": 318,
+   "completion_tokens_details": {
+    "reasoning_tokens": 230
+   },
+   "prompt_time": 0.028541149,
+   "prompt_tokens": 540,
+   "queue_time": 0.282993354,
+   "total_time": 0.352546164,
+   "total_tokens": 858
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01ma1xshr3ep2rvcyqy08zwf65",
+   "seed": 1885983441
+  }
+ },
+ "seconds": 1.117
+}

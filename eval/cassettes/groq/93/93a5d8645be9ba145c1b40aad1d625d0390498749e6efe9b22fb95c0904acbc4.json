@@ -1,0 +1,102 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: The maximum civil monetary penalty for a non‑willful (negligent) violation of the foreign financial agency transaction requirements is $500.\n\nRegulation text:\n[31 CFR 1010.820(g)]\nFor each negligent violation of any requirement of this chapter, committed after October 27, 1986, the Secretary may assess upon any financial institution a civil penalty not to exceed $500.",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We need to check claim: \"The maximum civil monetary penalty for a non‑willful (negligent) violation of the foreign financial agency transaction requirements is $500.\"\n\nRegulation text: 31 CFR 1010.820(g) says: \"For each negligent violation of any requirement of this chapter, committed after October 27, 1986, the Secretary may assess upon any financial institution a civil penalty not to exceed $500.\"\n\nWe need to decide whether the claim is supported. The regulation states maximum $500 penalty for a negligent violation. The claim says the maximum civil monetary penalty for a non‑willful (negligent) violation of the foreign financial agency transaction requirements is $500. The regulation covers any requirement of this chapter, presumably includes foreign financial agency transaction requirements. It says maximum $500. So claim is supported.\n\nThus we produce label SUPPORTED. Quote: \"a civil penalty not to exceed $500.\" Reason: It specifies $500 as the maximum penalty for negligent violations.",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"SUPPORTED\",\"quote\":\"a civil penalty not to exceed $500\",\"reason\":\"The regulation states $500 as the maximum penalty for negligent violations.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_6ef7ee67-0e52-4958-aa28-f7bb4bd6cb41",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1797758884,
+  "id": "chatcmpl-4ef6c596-832e-4f80-bef6-2bac1243ee3b",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_c5a89987dc",
+  "usage": {
+   "completion_time": 0.262255737,
+   "completion_tokens": 255,
+   "completion_tokens_details": {
+    "reasoning_tokens": 205
+   },
+   "prompt_time": 0.021121203,
+   "prompt_tokens": 385,
+   "queue_time": 0.051737447,
+   "total_time": 0.28337694,
+   "total_tokens": 640
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01ma9cf69wek892z75xa1yam24",
+   "seed": 2125808865
+  }
+ },
+ "seconds": 0.725
+}

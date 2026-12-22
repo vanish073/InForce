@@ -5,7 +5,7 @@ import pytest
 from inforce.domain.ids import ID_HEX_LENGTH, clause_version_id, normalize_text, stable_id, text_sha
 from inforce.domain.model import ClauseRef, EdgeStatus, EdgeType
 
-KYC_MD = "rbi:DBR.AML.BC.No.81/14.01.001/2015-16"
+BOI = "ecfr:31/1010.380@2024-01-01"
 
 
 def test_normalize_text_folds_pdf_artifacts() -> None:
@@ -49,9 +49,9 @@ def test_stable_id_rejects_bad_parts(parts: tuple[str, ...], message: str) -> No
 
 
 def test_clause_version_id_changes_with_text() -> None:
-    v1 = clause_version_id(KYC_MD, "38(a)", text_sha("every two years"))
-    v2 = clause_version_id(KYC_MD, "38(a)", text_sha("every two  years"))
-    v3 = clause_version_id(KYC_MD, "38(a)", text_sha("every three years"))
+    v1 = clause_version_id(BOI, "a/2/i", text_sha("every two years"))
+    v2 = clause_version_id(BOI, "a/2/i", text_sha("every two  years"))
+    v3 = clause_version_id(BOI, "a/2/i", text_sha("every three years"))
     assert v1.startswith("cv_")
     assert v1 == v2
     assert v1 != v3
@@ -69,17 +69,17 @@ def test_edge_vocabulary() -> None:
 
 
 def test_clause_ref_round_trip() -> None:
-    clause = ClauseRef(KYC_MD, "4.1(a)(ii)")
-    assert str(clause) == f"{KYC_MD}#4.1(a)(ii)"
+    clause = ClauseRef(BOI, "b/1/ii")
+    assert str(clause) == f"{BOI}#b/1/ii"
     assert ClauseRef.parse(str(clause)) == clause
-    whole = ClauseRef.parse(KYC_MD)
+    whole = ClauseRef.parse(BOI)
     assert whole.is_document
-    assert str(whole) == KYC_MD
+    assert str(whole) == BOI
 
 
 @pytest.mark.parametrize(
     ("doc_id", "path", "message"),
-    [("", None, "invalid doc_id"), ("a#b", None, "invalid doc_id"), (KYC_MD, "  ", "non-blank")],
+    [("", None, "invalid doc_id"), ("a#b", None, "invalid doc_id"), (BOI, "  ", "non-blank")],
 )
 def test_clause_ref_validation(doc_id: str, path: str | None, message: str) -> None:
     with pytest.raises(ValueError, match=message):
@@ -88,4 +88,4 @@ def test_clause_ref_validation(doc_id: str, path: str | None, message: str) -> N
 
 def test_clause_ref_parse_rejects_empty_path() -> None:
     with pytest.raises(ValueError, match="non-blank"):
-        ClauseRef.parse(f"{KYC_MD}#")
+        ClauseRef.parse(f"{BOI}#")

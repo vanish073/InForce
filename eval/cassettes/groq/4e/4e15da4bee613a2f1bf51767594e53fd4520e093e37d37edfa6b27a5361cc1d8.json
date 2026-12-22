@@ -1,0 +1,105 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: A large operating company is exempt from beneficial ownership reporting if it \"Employs more than 20 full time employees in the United States\".\n\nRegulation text:\n[31 CFR 1010.380(c)(2)(xxi)(A)]\n(within 31 CFR 1010.380(c): Reporting company—)\n(within 31 CFR 1010.380(c)(2): Exemptions. Notwithstanding paragraph (c)(1) of this section, the term “reporting company” does not include:)\n(within 31 CFR 1010.380(c)(2)(xxi): Large operating company. Any entity that:)\nEmploys more than 20 full time employees in the United States, with “full time employee in the United States” having the meaning provided in 26 CFR 54.4980H-1(a) and 54.4980H-3, except that the term “United States” as used in 26 CFR 54.4980H-1(a) and 54.4980H-3 has the meaning provided in § 1010.100(hhh);\n\nCall the verdict tool now. Keep any reasoning to one or two sentences: a longer reply is cut off before the verdict.",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "The claim: \"A large operating company is exempt from beneficial ownership reporting if it 'Employs more than 20 full time employees in the United States'.\"\n\nRegulation text: 31 CFR 1010.380(c)(2)(xxi): defines Large operating company. The text says: \"Employs more than 20 full time employees in the United States, ...\"\n\nBut the claim says \"exempt from beneficial ownership reporting if it 'Employs more than 20 full time employees in the United States'.\" The regulation says this is the definition of Large operating company, not necessarily that it's exempt. Actually the regulation says that the term \"reporting company\" does not include: Large operating company. So it's an exemption: \"Large operating company\" is not a reporting company, thus exempt. But the claim is that if it employs >20 employees, it's exempt. The regulation text says \"Large operating company. Any entity that: Employs more than 20 full time employees in the United States...\" So the phrase \"Employs more than 20 full time employees in the United States\" is part of the definition of Large operating company. The question is whether that phrase alone supports the claim that such a company is exempt.\n\nGiven that the regulation states that large operating company is an exemption: \"the term 'reporting company' does not include: Large operating company. Any entity that: Employs more than 20 full time employees in the United States...\"\n\nThus the phrase \"Employs more than 20 full time employees in the United States\" defines a large operating company. And the large operating company is exempt from reporting.\n\nThus the claim is supported because the regulation text states that large operating company, defined by >20 employees, does not include. The claim says: \"A large operating company is exempt from beneficial ownership reporting if it employs more than 20 full time employees in the United States.\" This is indeed supported by the text.\n\nBut the claim could be interpreted as the condition for exemption is >20 employees. The regulation text says \"Large operating company: any entity that employs >20 employees\" and then that large operating company is not a reporting company, i.e., exempt. So yes, that is supported.\n\nThus label = SUPPORTED. We must quote the text that decides it: \"Employs more than 20 full time employees in the United States\" is the phrase. The text also says that large operating company is not a reporting company. But the claim is specifically about the exemption condition. The relevant part is the phrase that defines the large operating company. But also the part that says that large operating company is not a reporting company. So we could quote both: \"Employs more than 20 full time employees in the United States, with 'full time employee in the United States' having the meaning provided in 26 CFR ...\". But also need the exemption. The regulation text includes: \"the term 'reporting company' does not include: Large operating company. Any entity that: Employs more than 20 full time employees in the United States, with ...\". So we can quote that entire phrase: \"Large operating company. Any entity that: Employs more than 20 full time employees in the United States, with 'full time employee in the United States' having the meaning provided in 26 CFR 54.4980H-1(a) and 54.4980H-3, except that the term 'United States' as used in 26 CFR 54.4980H-1(a) and 54.4980H-3 has the meaning provided in § 1010.100(hhh);\". That covers both.\n\nReason: The regulation defines a large operating company as having >20 employees and states it is exempt from reporting.\n\nThus we output a verdict.\n\n",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"SUPPORTED\",\"quote\":\"Large operating company. Any entity that: Employs more than 20 full time employees in the United States, with “full time employee in the United States” having the meaning provided in 26 CFR 54.4980H-1(a) and 54.4980H-3, except that the term “United States” as used in 26 CFR 54.4980H-1(a) and 54.4980H-3 has the meaning provided in § 1010.100(hhh);\",\"reason\":\"The regulation defines a large operating company as one employing \\u003e20 full‑time U.S. employees and excludes it from reporting.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_7b31cbdb-b754-4c9f-adfe-39fce44d40e7",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1796968936,
+  "id": "chatcmpl-dcee9b92-ef51-481e-8d3c-6329d9b42182",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_ce54c53bd5",
+  "usage": {
+   "completion_time": 2.041757566,
+   "completion_tokens": 938,
+   "completion_tokens_details": {
+    "reasoning_tokens": 777
+   },
+   "prompt_time": 0.003674976,
+   "prompt_tokens": 559,
+   "prompt_tokens_details": {
+    "cached_tokens": 512
+   },
+   "queue_time": 0.37033203,
+   "total_time": 2.045432542,
+   "total_tokens": 1497
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01m9hv3tvjehy9g0m9788pvr7f",
+   "seed": 214022095
+  }
+ },
+ "seconds": 2.632
+}

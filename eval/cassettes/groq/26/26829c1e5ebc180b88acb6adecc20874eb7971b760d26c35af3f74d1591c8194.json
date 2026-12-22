@@ -1,0 +1,102 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: The maximum civil penalty for a non‑willful (negligent) violation of any requirement of this chapter, including the rules for transactions with foreign financial agencies, is $500 per violation.\n\nRegulation text:\n[31 CFR 1010.820(g)]\nFor each negligent violation of any requirement of this chapter, committed after October 27, 1986, the Secretary may assess upon any financial institution a civil penalty not to exceed $500.",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We need to check claim vs regulation text. The claim: \"The maximum civil penalty for a non‑willful (negligent) violation of any requirement of this chapter, including the rules for transactions with foreign financial agencies, is $500 per violation.\" The regulation text says: For each negligent violation of any requirement of this chapter, committed after Oct 27 1986, Secretary may assess a civil penalty not to exceed $500.\n\nSo the regulation says maximum $500 for negligent violations. Does it mention including rules for transactions with foreign financial agencies? No. The claim includes \"including the rules for transactions with foreign financial agencies\". The text doesn't mention that phrase. So does the text support the claim partially? The text supports the $500 per negligent violation, but does not mention the foreign financial agencies rule. So it's PARTIAL. The quote: the relevant phrase. \"For each negligent violation of any requirement of this chapter, committed after October 27, 1986, the Secretary may assess upon any financial institution a civil penalty not to exceed $500.\" Reason: The text supports the maximum penalty but does not mention foreign financial agencies.\n\nThus label: PARTIAL.",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"PARTIAL\",\"quote\":\"For each negligent violation of any requirement of this chapter, committed after October 27, 1986, the Secretary may assess upon any financial institution a civil penalty not to exceed $500.\",\"reason\":\"The text specifies the $500 maximum for negligent violations but does not mention foreign financial agency rules.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_640daf8e-a737-4e28-b33b-b40af259247d",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1797774545,
+  "id": "chatcmpl-f442794c-a500-4c87-8f95-b89454c3d383",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_228717f27c",
+  "usage": {
+   "completion_time": 0.348944024,
+   "completion_tokens": 324,
+   "completion_tokens_details": {
+    "reasoning_tokens": 238
+   },
+   "prompt_time": 0.023049388,
+   "prompt_tokens": 396,
+   "queue_time": 0.25214003,
+   "total_time": 0.371993412,
+   "total_tokens": 720
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01ma9vd476e7sbhaav21bsvdaj",
+   "seed": 2131902551
+  }
+ },
+ "seconds": 0.948
+}

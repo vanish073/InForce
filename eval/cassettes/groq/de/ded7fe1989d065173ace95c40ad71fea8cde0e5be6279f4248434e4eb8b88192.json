@@ -1,0 +1,102 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: The maximum civil penalty for failure to register as a money transmitting business is $9,250 per violation.\n\nRegulation text:\n[31 CFR 1010.821]\nTable 1 of § 1010.821—Penalty Adjustment Table U.S. Code citation Civil monetary penalty description Penalties as last amended by statute Maximum penalty amounts or range of minimum and maximum penalty amounts for penalties assessed on or after 1/24/2022 12 U.S.C. 1829b(j) Relating to Recordkeeping Violations For Funds Transfers $10,000 $23,011 12 U.S.C. 1955 Willful or Grossly Negligent Recordkeeping Violations 10,000 23,011 31 U.S.C. 5318(k)(3)(C) Failure to Terminate Correspondent Relationship with Foreign Bank 10,000 15,565 31 U.S.C. 5321(a)(1) General Civil Penalty Provision for Willful Violations of Bank Secrecy Act Requirements 25,000-100,000 62,689-250,759 31 U.S.C. 5321(a)(5)(B)(i) Foreign Financial Agency Transaction—Non-Willful Violation of Transaction 10,000 14,489 31 U.S.C. 5321(a)(5)(C)(i)(I) Foreign Financial Agency Transaction—Willful Violation of Transaction 100,000 144,886 31 U.S.C. 5321(a)(6)(A) Negligent Violation by Financial Institution or Non-Financial Trade or Business 500 1,253 31 U.S.C. 5321(a)(6)(B) Pattern of Negligent Activity by Financial Institution or Non-Financial Trade or Business 50,000 97,529 31 U.S.C. 5321(a)(7) Violation of Certain Due Diligence Requirements, Prohibition on Correspondent Accounts for Shell Banks, and Special Measures 1,000,000 1,556,481 31 U.S.C. 5330(e) Civil Penalty for Failure to Register as Money Transmitting Business 5,000 9,250",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We need to determine if claim: \"The maximum civil penalty for failure to register as a money transmitting business is $9,250 per violation.\" The regulation text shows under \"Civil Penalty for Failure to Register as Money Transmitting Business\" max 9,250. It shows range 5,000 to 9,250. The maximum is 9,250. So claim is supported: it matches maximum. So verdict SUPPORTED. Provide quote: \"5,000 9,250\" or better \"5,000 9,250\". But we need copy word for word the phrase of the text that decides it. The text phrase is \"5,000 9,250\". But better include the heading: \"Civil Penalty for Failure to Register as Money Transmitting Business 5,000 9,250\". The instruction says quote: copy word for word the phrase of the text that decides it. So we can quote the full phrase: \"Civil Penalty for Failure to Register as Money Transmitting Business 5,000 9,250\". Provide reason: The text lists maximum penalty of $9,250. So output.",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"SUPPORTED\",\"quote\":\"Civil Penalty for Failure to Register as Money Transmitting Business 5,000 9,250\",\"reason\":\"The text lists the maximum penalty for this violation as $9,250.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_4d56047f-dce9-4cde-9aa9-3353dadbd31f",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1797569583,
+  "id": "chatcmpl-f105f3bf-a38c-4218-8b11-bf1aeddbff35",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_d3e146e1a5",
+  "usage": {
+   "completion_time": 0.31005957,
+   "completion_tokens": 299,
+   "completion_tokens_details": {
+    "reasoning_tokens": 235
+   },
+   "prompt_time": 0.039825651,
+   "prompt_tokens": 763,
+   "queue_time": 0.285442597,
+   "total_time": 0.349885221,
+   "total_tokens": 1062
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01ma3qy610ejdt029q3yzxgmfp",
+   "seed": 907088347
+  }
+ },
+ "seconds": 0.927
+}

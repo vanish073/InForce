@@ -356,7 +356,12 @@ why. `graph.instructions` parses every amendatory instruction into operations, o
 applicable (authority citations, headings, other titles and chapters, the pre-2010 Part 103) or
 unparsed with a reason (one sentence of a paragraph, part of a table, an appendix, a printed-text
 correction); nothing is guessed. Of the corpus's 698 instructions, 400 are parsed, 280 not
-applicable and 18 unparsed (`eval/validity`).
+applicable and 18 unparsed (`eval/validity`). Two printed-text corrections of § 1010.821's penalty
+table are applied (Shift 11, after the agent's correct citations of it were scored stale): a
+rule's "[INSERT DATE OF PUBLICATION IN THE FEDERAL REGISTER]" reads as its publication date, as
+its correction set it; and a correction that sets a table's far-right heading (C1-2023-00943)
+becomes an edge of its own, in force and recorded from the correction's publication, as eCFR
+applied it. Other corrections stay unparsed.
 
 ### 8.3 Interval semantics
 
@@ -840,7 +845,7 @@ and recall.
   provider failure inside the verifier hands off like any other. A run without a verifier is byte
   for byte what it was before Shift 11, so every earlier recording still replays.
 
-After the first full gold run, three changes aimed at its failures. Each leaves a recorded request
+After the first full gold run, four changes aimed at its failures. Each leaves a recorded request
 unchanged unless the run reads a civil penalty, so only seven questions were recorded again:
 
 * **Penalty amounts.** Civil penalties are adjusted for inflation each year in § 1010.821's
@@ -857,8 +862,11 @@ unchanged unless the run reads a civil penalty, so only seven questions were rec
   it, but the answer reports each citation at the one clause that holds its quote: a table, or a
   list item. A quote running from a lead-in into its items keeps the clause cited. The verifier
   checks the citations as the model gave them, so no request changes.
+* **Gate B's dates.** A month-first numeric date ("1/24/2022", as the penalty tables head their
+  last column) is a date, so a claim's "on or after January 24, 2022" is stated by the table that
+  prints it. Gate B runs on our side, so no request changes.
 * **Measured** on its own set (EVALUATION §7.1): Gates B and C flag the 84 false claims with
-  precision 92.1% and recall 97.6% (`openai/gpt-oss-20b`); Gate B alone, with no model, has
+  precision 93.2% and recall 97.6% (`openai/gpt-oss-20b`); Gate B alone, with no model, has
   precision 100% and recall 51.2%.
 * **`inforce ask "…" --as-of D`** runs one question with the verifier on, logs the run in MongoDB,
   prints its id before any model call, and `--resume <id>` continues a run that stopped.

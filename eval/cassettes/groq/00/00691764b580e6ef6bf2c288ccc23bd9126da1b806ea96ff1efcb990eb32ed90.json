@@ -1,0 +1,102 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: FinCEN may award a reward of up to 25 percent of the net amount of the fine, civil penalty, or forfeiture collected (but no more than $150,000, whichever is less).\n\nRegulation text:\n[31 CFR 1010.930(b)]\nThe Secretary shall determine the amount of the reward to be paid under this section; however, any reward paid may not be more than 25 percent of the net amount of the fine, penalty or forfeiture collected, or $150,000, whichever is less.",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We must apply the rule. The claim: \"FinCEN may award a reward of up to 25 percent of the net amount of the fine, civil penalty, or forfeiture collected (but no more than $150,000, whichever is less).\"\n\nThe regulation says: \"The Secretary shall determine the amount of the reward to be paid under this section; however, any reward paid may not be more than 25 percent of the net amount of the fine, penalty or forfeiture collected, or $150,000, whichever is less.\"\n\nThis matches the claim. The claim is supported. So label SUPPORTED. Quote: the phrase \"any reward paid may not be more than 25 percent of the net amount of the fine, penalty or forfeiture collected, or $150,000, whichever is less.\" Reason: The regulation states exactly that.\n\nWe need to call the verdict tool.",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"SUPPORTED\",\"quote\":\"any reward paid may not be more than 25 percent of the net amount of the fine, penalty or forfeiture collected, or $150,000, whichever is less.\",\"reason\":\"The regulation states that the reward cannot exceed 25% of the fine, penalty or forfeiture, capped at $150,000, matching the claim.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_af7d3f41-c98d-450b-99f5-a9d8a45efb6a",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1797143943,
+  "id": "chatcmpl-05e5ee4e-f500-4dc3-ae54-af5428098329",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_feb9b278f1",
+  "usage": {
+   "completion_time": 0.28408992,
+   "completion_tokens": 277,
+   "completion_tokens_details": {
+    "reasoning_tokens": 183
+   },
+   "prompt_time": 0.021359954,
+   "prompt_tokens": 414,
+   "queue_time": 0.316266842,
+   "total_time": 0.305449874,
+   "total_tokens": 691
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01m9q20nqbexabwkqr0eqsxj0q",
+   "seed": 1581808955
+  }
+ },
+ "seconds": 0.763
+}

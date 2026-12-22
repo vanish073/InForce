@@ -1,0 +1,102 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: Yes. 31 CFR 1010.655(b)(1) requires a covered financial institution to terminate any correspondent account that is established, maintained, administered, or managed in the United States for, or on behalf of, Banco Delta Asia.\n\nRegulation text:\n[31 CFR 1010.655(b)(1)]\n(within 31 CFR 1010.655(b): Requirements for covered financial institutions -)\nProhibition on direct use of correspondent accounts. A covered financial institution shall terminate any correspondent account that is established, maintained, administered, or managed in the United States for, or on behalf of, Banco Delta Asia.",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We need to check claim: \"Yes. 31 CFR 1010.655(b)(1) requires a covered financial institution to terminate any correspondent account that is established, maintained, administered, or managed in the United States for, or on behalf of, Banco Delta Asia.\"\n\nThe regulation text says: \"A covered financial institution shall terminate any correspondent account that is established, maintained, administered, or managed in the United States for, or on behalf of, Banco Delta Asia.\" That matches exactly. So claim is supported.\n\nWe must call verdict tool with label SUPPORTED, quote the phrase word for word. The quote: \"A covered financial institution shall terminate any correspondent account that is established, maintained, administered, or managed in the United States for, or on behalf of, Banco Delta Asia.\" Provide short reason: The regulation text states the requirement.",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"SUPPORTED\",\"quote\":\"A covered financial institution shall terminate any correspondent account that is established, maintained, administered, or managed in the United States for, or on behalf of, Banco Delta Asia.\",\"reason\":\"The regulation explicitly requires termination of such accounts.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_89e33a10-24c6-44e9-8b34-7b406f8d30f9",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1797255107,
+  "id": "chatcmpl-887777e1-d3c4-4e9b-87d2-d38379f911c0",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_487ff4efc6",
+  "usage": {
+   "completion_time": 0.266698675,
+   "completion_tokens": 243,
+   "completion_tokens_details": {
+    "reasoning_tokens": 172
+   },
+   "prompt_time": 0.025996699,
+   "prompt_tokens": 432,
+   "queue_time": 0.367717836,
+   "total_time": 0.292695374,
+   "total_tokens": 675
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01m9tc147eekabe5ar04xyg07w",
+   "seed": 1489072139
+  }
+ },
+ "seconds": 0.829
+}

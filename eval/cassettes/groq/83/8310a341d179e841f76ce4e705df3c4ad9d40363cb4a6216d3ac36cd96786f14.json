@@ -1,0 +1,102 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: The Secretary (Treasury) may disclose information reported under this chapter, *other than* information reported pursuant to § 1010.380, “for any reason consistent with the purposes of the Bank Secrecy Act” (31 CFR 1010.950(a)).\n\nRegulation text:\n[31 CFR 1010.950(a)]\nThe Secretary has the discretion to disclose information reported under this chapter, other than information reported pursuant to § 1010.380, for any reason consistent with the purposes of the Bank Secrecy Act, including those set forth in paragraphs (b) through (d) of this section. FinCEN may disclose information reported pursuant to § 1010.380 only as set forth in § 1010.955, and paragraphs (b) through (f) of this section shall not apply to the disclosure of such information.\n\n[31 CFR 1010.955(a)]\nProhibition on disclosure. Except as authorized in paragraphs (b), (c), and (d) of this section, information reported to FinCEN pursuant to § 1010.380 is confidential and shall not be disclosed by any individual who receives such information as—\n31 CFR 1010.955(a)(1): An officer, employee, contractor, or agent of the United States;\n31 CFR 1010.955(a)(2): An officer, employee, contractor, or agent of any State, local, or Tribal agency; or\n31 CFR 1010.955(a)(3): A director, officer, employee, contractor, or agent of any financial institution.",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We need to check claim: \"The Secretary (Treasury) may disclose information reported under this chapter, *other than* information reported pursuant to § 1010.380, “for any reason consistent with the purposes of the Bank Secrecy Act” (31 CFR 1010.950(a)).\"\n\nWe compare with regulation text: \"The Secretary has the discretion to disclose information reported under this chapter, other than information reported pursuant to § 1010.380, for any reason consistent with the purposes of the Bank Secrecy Act, including those set forth in paragraphs (b) through (d) of this section.\"\n\nThus regulation says exactly that. So claim is supported.\n\nWe must call verdict tool with label \"SUPPORTED\", quote the phrase word-for-word: \"The Secretary has the discretion to disclose information reported under this chapter, other than information reported pursuant to § 1010.380, for any reason consistent with the purposes of the Bank Secrecy Act, including those set forth in paragraphs (b) through (d) of this section.\"\n\nReason: The regulation states the Secretary may disclose for any reason consistent with BSA.\n\nLet's produce verdict.",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"SUPPORTED\",\"quote\":\"The Secretary has the discretion to disclose information reported under this chapter, other than information reported pursuant to § 1010.380, for any reason consistent with the purposes of the Bank Secrecy Act, including those set forth in paragraphs (b) through (d) of this section.\",\"reason\":\"Regulation states the Secretary may disclose for any reason consistent with the BSA.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_7130b93f-0969-4b84-a94b-92f7c676b2c1",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1797607827,
+  "id": "chatcmpl-952c205a-148c-49a6-a04b-780dd38602c9",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_5979a0e1b7",
+  "usage": {
+   "completion_time": 0.381422493,
+   "completion_tokens": 348,
+   "completion_tokens_details": {
+    "reasoning_tokens": 237
+   },
+   "prompt_time": 0.041546009,
+   "prompt_tokens": 630,
+   "queue_time": 0.366972858,
+   "total_time": 0.422968502,
+   "total_tokens": 978
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01ma4wd98peycaqrphkv7cstn2",
+   "seed": 1880744273
+  }
+ },
+ "seconds": 1.097
+}

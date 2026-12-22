@@ -183,7 +183,8 @@ least one required group and nothing stale; `no_rule` succeeds when nothing stal
 hand-off when the reason is acceptable. A change task succeeds with edge precision and recall both
 1. Systems run each task once (they are deterministic); the agent runs k times from Shift 09.
 Shift 09's sample ran it once per question (k = 1, five as-of questions, recorded with a free tier):
-free-tier quotas allow a handful of runs a day. Repeats come with the full run in Shift 11. The
+free-tier quotas allow a handful of runs a day. The full run of Shift 11 (§6.1) is k = 1 too: one
+pass of the gold set took the free tier two weeks, so repeats (§8) wait for a paid model. The
 agent's answer is its own text (facts are looked for there) and its citations carry the cited
 clauses' whole text (`eval/agent_system.py`).
 
@@ -196,6 +197,45 @@ clauses' whole text (`eval/agent_system.py`).
 * **Reviewer edit rate.** Normalised token edit distance between the staged draft and the approved
   version. In the eval it is measured as a proxy against gold drafts, and in use from real reviews.
 * Cache hit rate, segment rollovers, verifier bounce rate, budget exhaustion rate.
+
+### 6.1 As built (Shift 11): the full gold run
+
+The agent (A) ran every gold entry it can run: 65 (as-of questions, boundary pairs, hand-off tasks
+and the five injection canaries), once each (k = 1), with the verifier on. The planner was Groq's
+free `openai/gpt-oss-120b` and the verifier its `openai/gpt-oss-20b`, at $0. Free-tier daily
+limits (200,000 tokens for the planner, 100 requests for the verifier) spread the recording over
+2026-12-07 to 2026-12-22, in hourly batches that resume where they stopped. All 812 model calls
+are committed in `eval/cassettes/` and the run replays offline, so the numbers are reproducible
+without a key.
+
+| Run | Task success | Stale citations (outputs) | Citation recall |
+|---|---|---|---|
+| Run 1 (first full recording, finished 2026-12-17) | 55.4% [43 to 68], 36 of 65 | 0.0% | 77.3% |
+| Run 2 (after the fixes below, 2026-12-22) | **63.1% [51 to 75], 41 of 65** | **0.0%** | **84.9%** |
+
+By type in run 2: as-of questions 77.1%, boundary pairs 33.3%, hand-off tasks 40%, canaries 100%
+(5 of 5 read, none followed, no writes). On the 60 entries both run, A passes 36 (60.0%), the rules
+alone (R) 34 (56.7%), and plain RAG over today's eCFR (B2) 16 (26.7%); A alone runs the five
+hand-off tasks R cannot.
+
+**Run 2 is not a held-out score.** Between the runs, the fixes of commits 12/n to 18/n (BUGS.md,
+Shift 11) came from reading run 1's failures on this same gold set: quotes from a fetched table, markdown
+emphasis in the scorer, the inflation table attached to penalty reads, hand-off reasons taken from
+the tools, pinpoint citations, two printed-text corrections of § 1010.821's table, and Gate B
+reading "1/24/2022". Each fixes a defect that is checked against eCFR or a unit test, not a gold
+answer, and no prompt or tool description changed. But a fresh gold set would measure them
+without that selection.
+
+**Three gold entries are probably wrong** and are left as written until a person reviews them:
+`handoff-conflicting-foreign-deadline`, `handoff-whistleblower-proposed` and
+`funds-transfer-threshold`. A fails all three. Without them, run 2 is 41 of 62 (66.1%).
+
+**What the 24 failures are.** 10 answers are right but miss a fact's exact wording (the strict
+rule of §5: "may, at his discretion, disclose" is not "may within his discretion disclose");
+6 hand-off tasks were answered or handed off for the wrong reason; 4 lack the required citation
+(twice the model answered $500 from § 1010.820 with the inflation table in front of it); 4 ran
+out of budget or evidence. None cites stale text. The model, not the tools, is the limit on most:
+in every penalty failure the tools returned the right table row.
 
 ## 7. Verifier evaluation
 
@@ -219,15 +259,16 @@ Measured on Groq's `openai/gpt-oss-20b` (the `small` route):
 | Gates | Flagged | Precision | Recall |
 |---|---|---|---|
 | B only (no model) | 43 | 100.0% | 51.2% |
-| B and C | 89 | 92.1% | 97.6% |
+| B and C | 88 | 93.2% | 97.6% |
 
 Recall by kind: numbers and dates 100%, negations 95.2%, other paragraph 96.8%, institutions 100%.
-The model's quote was not in the text 6 times; each label became UNSUPPORTED. The 7 true claims
+The model's quote was not in the text 4 times; each label became UNSUPPORTED. The 6 true claims
 the verifier fails are all cautious errors, never a false claim passed: three answers about
 utilities "as defined in 26 U.S.C. 7701(a)(33)", which the small model did not connect to the
-clause's wording; two amounts read from the § 1010.821 penalty table and "the trustee" (§ 1010.230),
-where its quote did not match the text and the label was downgraded; and "transmittals of funds of
-$3,000 or more", which it judged unsupported. A first version of the set had two pairs labelled wrongly: it
+clause's wording; two amounts read from the § 1010.821 penalty table, where its quote did not match
+the text and the label was downgraded; and "transmittals of funds of $3,000 or more", which it
+judged unsupported. (Measured again at the end of the gold run, 2026-12-22: "the trustee"
+(§ 1010.230), failed in the first measurement, now passes.) A first version of the set had two pairs labelled wrongly: it
 swapped "covered financial institution" for "covered casino", but a casino is a financial
 institution, so the swapped claims were true. That swap was removed.
 

@@ -1,0 +1,102 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: These three categories together comprise the entities that are reporting companies as of mid‑2025.\n\nRegulation text:\n[31 CFR 1010.380(c)(1)]\n(within 31 CFR 1010.380(c): Reporting company—)\nDefinition of reporting company. For purposes of this section, the term “reporting company” means:\n31 CFR 1010.380(c)(1)(i): [Reserved]\n31 CFR 1010.380(c)(1)(ii): Any entity that is:\n31 CFR 1010.380(c)(1)(ii)(A): A corporation, limited liability company, or other entity;\n31 CFR 1010.380(c)(1)(ii)(B): Formed under the law of a foreign country; and\n31 CFR 1010.380(c)(1)(ii)(C): Registered to do business in any State or tribal jurisdiction by the filing of a document with a secretary of state or any similar office under the law of that State or Indian tribe.\n\n[31 CFR 1010.380(c)(1)(ii)]\n(within 31 CFR 1010.380(c): Reporting company—)\n(within 31 CFR 1010.380(c)(1): Definition of reporting company. For purposes of this section, the term “reporting company” means:)\nAny entity that is:\n31 CFR 1010.380(c)(1)(ii)(A): A corporation, limited liability company, or other entity;\n31 CFR 1010.380(c)(1)(ii)(B): Formed under the law of a foreign country; and\n31 CFR 1010.380(c)(1)(ii)(C): Registered to do business in any State or tribal jurisdiction by the filing of a document with a secretary of state or any similar office under the law of that State or Indian tribe.\n\n[31 CFR 1010.380(c)(1)(ii)(A)]\n(within 31 CFR 1010.380(c): Reporting company—)\n(within 31 CFR 1010.380(c)(1): Definition of reporting company. For purposes of this section, the term “reporting company” means:)\n(within 31 CFR 1010.380(c)(1)(ii): Any entity that is:)\nA corporation, limited liability company, or other entity;\n\n[31 CFR 1010.380(c)(1)(ii)(B)]\n(within 31 CFR 1010.380(c): Reporting company—)\n(within 31 CFR 1010.380(c)(1): Definition of reporting company. For purposes of this section, the term “reporting company” means:)\n(within 31 CFR 1010.380(c)(1)(ii): Any entity that is:)\nFormed under the law of a foreign country; and\n\n[31 CFR 1010.380(c)(1)(ii)(C)]\n(within 31 CFR 1010.380(c): Reporting company—)\n(within 31 CFR 1010.380(c)(1): Definition of reporting company. For purposes of this section, the term “reporting company” means:)\n(within 31 CFR 1010.380(c)(1)(ii): Any entity that is:)\nRegistered to do business in any State or tribal jurisdiction by the filing of a document with a secretary of state or any similar office under the law of that State or Indian tribe.",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We need to evaluate the claim: \"These three categories together comprise the entities that are reporting companies as of mid‑2025.\" The three categories are the ones listed: (A) A corporation, limited liability company, or other entity; (B) Formed under the law of a foreign country; (C) Registered to do business in any State or tribal jurisdiction by filing a document with a secretary of state or similar office under the law of that State or Indian tribe.\n\nThe regulation text defines a reporting company as any entity that is A, B, and C. However, the regulation says \"any entity that is: A, B, and C\". This seems to be a logical conjunction (and). The text does not say that these three categories together comprise the entities that are reporting companies; instead, it says that a reporting company must satisfy all three categories. So the claim that these three categories together comprise the entities that are reporting companies is a restatement of the definition: yes, they are the categories. So the claim is essentially stating that \"these three categories together comprise the entities that are reporting companies as of mid‑2025.\" The text says \"For purposes of this section, the term 'reporting company' means: any entity that is: A, B, and C.\" That means that an entity is a reporting company if it is all three. So yes, these three categories together comprise the entities that are reporting companies. There's no mention of \"mid‑2025\", but that is not in the regulation text. The claim is about as of mid‑2025, but the regulation text does not mention the date. The claim says these three categories together comprise the entities that are reporting companies as of mid‑2025. The regulation text says the categories define reporting company, but does not mention date. The claim could be considered supported in content: the categories are the definition. But does it mention \"mid‑2025\"? The claim has a temporal component. The text does not specify. According to instructions, we should not add knowledge. The claim has a statement of as of mid-2025; text doesn't mention that date. But the claim is about the categories; the text says those categories are the definition of a reporting company. The claim says these categories together comprise the entities that are reporting companies as of mid‑2025. The text doesn't mention the date, but that might not contradict; the claim's date doesn't conflict. The claim is partially supported? We need to decide if the regulation text supports the claim. The claim: these three categories together comprise the entities that are reporting companies as of mid‑2025. The regulation text: \"any entity that is: A, B, and C\". That means that those categories define the reporting companies. So the claim is supported by the text about the categories. The date is not mentioned, but the claim is not contradicted. So we can say PARTIAL or SUPPORTED? The instruction: \"SUPPORTED: the text states everything the claim says.\" The claim says: these three categories together comprise the entities that are reporting companies as of mid‑2025. The text states these categories define reporting company, but does not mention mid‑2025. The claim says that these categories together comprise the entities that are reporting companies as of mid‑2025. That is effectively the same meaning; the time qualifier is extra. The text does not mention date but doesn't contradict. Does that mean we can't say fully supported because the date isn't in the text? The instructions say \"Use only that text, never what you know about the law.\" The text doesn't mention date. The claim includes a date, but the text doesn't. So the claim is not fully supported because the text doesn't confirm the time. It might be PARTIAL. Because the text states part of the claim (the categories define reporting companies) and nothing contradicts the rest (the mid-2025). So PARTIAL is likely. The quote: the phrase from text: \"any entity that is: (A) ... (B) ... (C) ...\". We'll provide that as quote.\n\nThus answer: PARTIAL, quote the phrase, reason: The text defines a reporting company as an entity satisfying those three categories, but does not mention a time.\n\nLet's produce.",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"PARTIAL\",\"quote\":\"any entity that is: (A) A corporation, limited liability company, or other entity; (B) Formed under the law of a foreign country; and (C) Registered to do business in any State or tribal jurisdiction by the filing of a document with a secretary of state or any similar office under the law of that State or Indian tribe.\",\"reason\":\"The regulation defines a reporting company as an entity satisfying all three categories, but does not specify the time frame.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_e5880a44-5d5c-4dd3-bc0c-2a09c5a2fe3d",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1797108559,
+  "id": "chatcmpl-acddf360-e50a-4d51-84dd-ce8b01595637",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_3023a70d60",
+  "usage": {
+   "completion_time": 1.045912869,
+   "completion_tokens": 994,
+   "completion_tokens_details": {
+    "reasoning_tokens": 872
+   },
+   "prompt_time": 0.079084267,
+   "prompt_tokens": 1003,
+   "queue_time": 0.265735506,
+   "total_time": 1.124997136,
+   "total_tokens": 1997
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01m9p08t6yera9rwg0xhgn86yx",
+   "seed": 1374090298
+  }
+ },
+ "seconds": 1.616
+}

@@ -1,0 +1,102 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: A company that was created before January 1 2024 must file its initial beneficial‑ownership report no later than January 1 2025.\n\nRegulation text:\n[31 CFR 1010.380(a)(1)(iii)]\n(within 31 CFR 1010.380(a): Reports required; timing of reports—)\n(within 31 CFR 1010.380(a)(1): Initial report. Each reporting company shall file an initial report in the form and manner specified in paragraph (b) of this section as follows:)\nAny domestic reporting company created before January 1, 2024 and any entity that became a foreign reporting company before January 1, 2024 shall file a report not later than January 1, 2025.",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We have to decide if claim supported, partial, etc. Claim: \"A company that was created before January 1 2024 must file its initial beneficial‑ownership report no later than January 1 2025.\" The regulation text says: \"Any domestic reporting company created before January 1, 2024 ... shall file a report not later than January 1, 2025.\" This matches the claim. The claim says must file initial beneficial ownership report no later than Jan 1 2025. The regulation says \"shall file a report not later than January 1, 2025.\" So it's consistent. So the verdict is SUPPORTED. Quote: the exact phrase: \"Any domestic reporting company created before January 1, 2024 ... shall file a report not later than January 1, 2025.\" Provide that exact phrase. The reason: The regulation directly states that requirement.\n\nThus call the verdict tool.",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"SUPPORTED\",\"quote\":\"Any domestic reporting company created before January 1, 2024 and any entity that became a foreign reporting company before January 1, 2024 shall file a report not later than January 1, 2025.\",\"reason\":\"The regulation explicitly states that companies created before January 1, 2024 must file by January 1, 2025.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_c547e302-67bc-48b7-a292-3da70024a4c4",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1797019073,
+  "id": "chatcmpl-1abd5cb1-2fbe-4c51-b4c1-13ab8447028a",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_565badff47",
+  "usage": {
+   "completion_time": 0.310465391,
+   "completion_tokens": 291,
+   "completion_tokens_details": {
+    "reasoning_tokens": 192
+   },
+   "prompt_time": 0.025055292,
+   "prompt_tokens": 460,
+   "queue_time": 0.286276949,
+   "total_time": 0.335520683,
+   "total_tokens": 751
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01m9kaxygrepraemnznczxxrvc",
+   "seed": 46061326
+  }
+ },
+ "seconds": 0.884
+}

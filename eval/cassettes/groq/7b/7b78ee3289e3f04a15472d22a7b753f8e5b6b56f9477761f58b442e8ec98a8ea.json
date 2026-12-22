@@ -1,0 +1,102 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: Yes. Under 31 CFR 1010.950(a), the Secretary (Treasury) may, at his discretion, disclose information reported under this chapter for any reason consistent with the purposes of the Bank Secrecy Act, which includes information contained in beneficial‑ownership reports.\n\nRegulation text:\n[31 CFR 1010.950(a)]\nThe Secretary may within his discretion disclose information reported under this chapter for any reason consistent with the purposes of the Bank Secrecy Act, including those set forth in paragraphs (b) through (d) of this section.",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We need to check claim: \"Yes. Under 31 CFR 1010.950(a), the Secretary (Treasury) may, at his discretion, disclose information reported under this chapter for any reason consistent with the purposes of the Bank Secrecy Act, which includes information contained in beneficial‑ownership reports.\"\n\nReg text: \"The Secretary may within his discretion disclose information reported under this chapter for any reason consistent with the purposes of the Bank Secrecy Act, including those set forth in paragraphs (b) through (d) of this section.\"\n\nThe claim says includes information contained in beneficial‑ownership reports. The regulation text doesn't mention beneficial‑ownership reports; it says including those set forth in (b)-(d). So does that cover beneficial‑ownership reports? The regulation text doesn't explicitly mention them. Claim includes \"information contained in beneficial‑ownership reports\" which is not stated. So the text does not support that part. It does support that the Secretary may disclose information reported under this chapter for any reason consistent with the purposes of the Bank Secrecy Act. But claim says \"including information contained in beneficial‑ownership reports.\" That is an addition. The regulation text doesn't mention beneficial-ownership reports. So the claim is partially supported: the first part is true but second part is unsupported. According to the instruction: Use only that text, never what you know about the law. So we must decide verdict: PARTIAL. Provide quote: \"The Secretary may within his discretion disclose information reported under this chapter for any reason consistent with the purposes of the Bank Secrecy Act, including those set forth in paragraphs (b) through (d) of this section.\" Reason: The regulation confirms discretion but not mention beneficial‑ownership reports.",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"PARTIAL\",\"quote\":\"The Secretary may within his discretion disclose information reported under this chapter for any reason consistent with the purposes of the Bank Secrecy Act, including those set forth in paragraphs (b) through (d) of this section.\",\"reason\":\"The regulation confirms discretion but does not mention beneficial‑ownership reports.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_b7475340-4090-4a70-b402-c697d248c235",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1797592816,
+  "id": "chatcmpl-c3b2626a-e5b6-47ef-ba82-ad692b674982",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_a8c584dda7",
+  "usage": {
+   "completion_time": 0.462120001,
+   "completion_tokens": 437,
+   "completion_tokens_details": {
+    "reasoning_tokens": 351
+   },
+   "prompt_time": 0.064712672,
+   "prompt_tokens": 419,
+   "queue_time": 0.163588787,
+   "total_time": 0.526832673,
+   "total_tokens": 856
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01ma4e36ksehxrmr87mym9w4vy",
+   "seed": 231806840
+  }
+ },
+ "seconds": 1.234
+}

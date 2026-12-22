@@ -1,0 +1,102 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: Under 31 CFR 1010.380(c)(2)(xvi) a “public utility” is any entity that is a regulated public utility (as defined in 26 U.S.C. 7701(a)(33)(A) or (D)) and that provides one of the following services within the United States: telecommunications services, electrical power, natural gas, or water and sewer services.\n\nRegulation text:\n[31 CFR 1010.380(c)(2)(xvi)]\n(within 31 CFR 1010.380(c): Reporting company—)\n(within 31 CFR 1010.380(c)(2): Exemptions. Notwithstanding paragraph (c)(1) of this section, the term “reporting company” does not include:)\nPublic utility. Any entity that is a regulated public utility as defined in 26 U.S.C. 7701(a)(33)(A) or (D) that provides telecommunications services, electrical power, natural gas, or water and sewer services within the United States.",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We must judge claim against text. Claim: \"Under 31 CFR 1010.380(c)(2)(xvi) a 'public utility' is any entity that is a regulated public utility (as defined in 26 U.S.C. 7701(a)(33)(A) or (D)) and that provides one of the following services within the United States: telecommunications services, electrical power, natural gas, or water and sewer services.\"\n\nRegulation text: says \"Public utility. Any entity that is a regulated public utility as defined in 26 U.S.C. 7701(a)(33)(A) or (D) that provides telecommunications services, electrical power, natural gas, or water and sewer services within the United States.\"\n\nMatches claim exactly: the same list. So SUPPORTED. Need quote: phrase from text: \"Any entity that is a regulated public utility as defined in 26 U.S.C. 7701(a)(33)(A) or (D) that provides telecommunications services, electrical power, natural gas, or water and sewer services within the United States.\"\n\nReason: Text matches claim verbatim.",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"SUPPORTED\",\"quote\":\"Any entity that is a regulated public utility as defined in 26 U.S.C. 7701(a)(33)(A) or (D) that provides telecommunications services, electrical power, natural gas, or water and sewer services within the United States.\",\"reason\":\"The regulation text directly defines a public utility as described in the claim.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_5993f7b9-7948-498d-b5e9-8f5e3f1f27f2",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1797704252,
+  "id": "chatcmpl-0e015aa9-139e-4db3-8658-9e9bd94926b0",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_c5a89987dc",
+  "usage": {
+   "completion_time": 0.344538231,
+   "completion_tokens": 324,
+   "completion_tokens_details": {
+    "reasoning_tokens": 231
+   },
+   "prompt_time": 0.026605996,
+   "prompt_tokens": 516,
+   "queue_time": 0.050983463,
+   "total_time": 0.371144227,
+   "total_tokens": 840
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01ma7rbyqqe93rvfkp8vvtycmn",
+   "seed": 644644043
+  }
+ },
+ "seconds": 0.687
+}

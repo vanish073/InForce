@@ -1,0 +1,102 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: It includes: An insured bank (as defined in section 3(h) of the Federal Deposit Insurance Act) – dc_0404d9bdd33b932b2d39e785750726eb\n\nRegulation text:\n[31 CFR 1010.605(e)(2)(i)]\n(within 31 CFR 1010.605(e): Covered financial institution means:)\n(within 31 CFR 1010.605(e)(2): For purposes of §§ 1010.630 and 1010.670:)\nAn insured bank (as defined in section 3(h) of the Federal Deposit Insurance Act (12 U.S.C. 1813(h)));\n\n[31 CFR 1010.605(e)(2)(ii)]\n(within 31 CFR 1010.605(e): Covered financial institution means:)\n(within 31 CFR 1010.605(e)(2): For purposes of §§ 1010.630 and 1010.670:)\nA commercial bank or trust company;\n\n[31 CFR 1010.605(e)(2)(iii)]\n(within 31 CFR 1010.605(e): Covered financial institution means:)\n(within 31 CFR 1010.605(e)(2): For purposes of §§ 1010.630 and 1010.670:)\nA private banker;\n\n[31 CFR 1010.605(e)(2)(iv)]\n(within 31 CFR 1010.605(e): Covered financial institution means:)\n(within 31 CFR 1010.605(e)(2): For purposes of §§ 1010.630 and 1010.670:)\nAn agency or branch of a foreign bank in the United States;\n\n[31 CFR 1010.605(e)(2)(v)]\n(within 31 CFR 1010.605(e): Covered financial institution means:)\n(within 31 CFR 1010.605(e)(2): For purposes of §§ 1010.630 and 1010.670:)\nA credit union;\n\n[31 CFR 1010.605(e)(2)(vi)]\n(within 31 CFR 1010.605(e): Covered financial institution means:)\n(within 31 CFR 1010.605(e)(2): For purposes of §§ 1010.630 and 1010.670:)\nA savings association;\n\n[31 CFR 1010.605(e)(2)(vii)]\n(within 31 CFR 1010.605(e): Covered financial institution means:)\n(within 31 CFR 1010.605(e)(2): For purposes of §§ 1010.630 and 1010.670:)\nA corporation acting under section 25A of the Federal Reserve Act (12 U.S.C. 611 et seq.); and\n\n[31 CFR 1010.605(e)(2)(viii)]\n(within 31 CFR 1010.605(e): Covered financial institution means:)\n(within 31 CFR 1010.605(e)(2): For purposes of §§ 1010.630 and 1010.670:)\nA broker or dealer in securities registered, or required to be registered, with the Securities and Exchange Commission under the Securities Exchange Act of 1934 (15 U.S.C. 78a et seq.), except persons who register pursuant to section 15(b)(11) of the Securities Exchange Act of 1934.",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We have to check claim: \"It includes: An insured bank (as defined in section 3(h) of the Federal Deposit Insurance Act) – dc_0404d9bdd33b932b2d39e785750726eb\"\n\nWe look at regulation text: It includes a list. The first bullet (e)(2)(i) states \"An insured bank (as defined in section 3(h) of the Federal Deposit Insurance Act (12 U.S.C. 1813(h)));\"\n\nThus the claim is that \"It includes: An insured bank (as defined in section 3(h) of the Federal Deposit Insurance Act)\". The text indeed contains that phrase. So the claim is supported. Quote: we must copy word for word phrase that decides it. We should copy the phrase: \"An insured bank (as defined in section 3(h) of the Federal Deposit Insurance Act (12 U.S.C. 1813(h)));\". Provide reason: The regulation explicitly lists an insured bank defined as such.\n\nThus verdict is SUPPORTED.",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"SUPPORTED\",\"quote\":\"An insured bank (as defined in section 3(h) of the Federal Deposit Insurance Act (12 U.S.C. 1813(h)));\",\"reason\":\"The regulation explicitly lists an insured bank with that definition.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_8183e388-fd61-4d09-9dce-0b421f56c58c",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1797104129,
+  "id": "chatcmpl-e2ac18b8-364e-45bf-8c62-5ca56a70cfc5",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_a8c584dda7",
+  "usage": {
+   "completion_time": 0.294400798,
+   "completion_tokens": 285,
+   "completion_tokens_details": {
+    "reasoning_tokens": 216
+   },
+   "prompt_time": 0.052634416,
+   "prompt_tokens": 994,
+   "queue_time": 0.157691082,
+   "total_time": 0.347035214,
+   "total_tokens": 1279
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01m9nw1mxqe0c8sckh35hx9xb5",
+   "seed": 687213884
+  }
+ },
+ "seconds": 1.104
+}

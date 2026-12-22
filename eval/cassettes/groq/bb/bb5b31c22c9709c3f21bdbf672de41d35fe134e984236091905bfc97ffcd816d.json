@@ -1,0 +1,102 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: Yes. FinCEN may disclose beneficial ownership information to a Federal agency when that agency requests it for use in furtherance of national security, intelligence, or law‑enforcement activity.\n\nRegulation text:\n[31 CFR 1010.955(b)(1)]\n(within 31 CFR 1010.955(b): Disclosure of information by FinCEN—)\nDisclosure to Federal agencies for use in furtherance of national security, intelligence, or law enforcement activity. Upon receipt of a request from a Federal agency engaged in national security, intelligence, or law enforcement activity for information reported pursuant to § 1010.380 to be used in furtherance of such activity, FinCEN may disclose such information to such agency. For purposes of this paragraph (b)(1)—\n31 CFR 1010.955(b)(1)(i): National security activity means activity pertaining to the national defense or foreign relations of the United States, as well as activity to protect against threats to the safety and security of the United States;\n31 CFR 1010.955(b)(1)(ii): Intelligence activity means all activities conducted by elements of the United States Intelligence Community that are authorized pursuant to Executive Order 12333, as amended, or any succeeding executive order; and\n31 CFR 1010.955(b)(1)(iii): Law enforcement activity means investigative and enforcement activities relating to civil or criminal violations of law. Such activity does not include the routine supervision or examination of a financial institution by a Federal regulatory agency with authority described in paragraph (b)(4)(ii)(A) of this section.",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We need to determine if the claim is supported by the regulation text. The claim: \"Yes. FinCEN may disclose beneficial ownership information to a Federal agency when that agency requests it for use in furtherance of national security, intelligence, or law‑enforcement activity.\"\n\nThe regulation text says: \"Upon receipt of a request from a Federal agency engaged in national security, intelligence, or law enforcement activity for information reported pursuant to § 1010.380 to be used in furtherance of such activity, FinCEN may disclose such information to such agency.\" This matches the claim: FinCEN may disclose beneficial ownership info to a Federal agency when that agency requests it for use in furtherance of national security, intelligence, or law‑enforcement activity. So it's supported.\n\nThus label SUPPORTED.\n\nWe must quote word-for-word the phrase of the text that decides it. The relevant phrase: \"Upon receipt of a request from a Federal agency engaged in national security, intelligence, or law enforcement activity for information reported pursuant to § 1010.380 to be used in furtherance of such activity, FinCEN may disclose such information to such agency.\"\n\nWe should use that exactly. The quote must be from the text. So we can include the entire sentence.\n\nReason: The regulation explicitly authorizes disclosure under those circumstances.\n\nThus call verdict.",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"SUPPORTED\",\"quote\":\"Upon receipt of a request from a Federal agency engaged in national security, intelligence, or law enforcement activity for information reported pursuant to § 1010.380 to be used in furtherance of such activity, FinCEN may disclose such information to such agency.\",\"reason\":\"The regulation authorizes FinCEN to disclose information to a federal agency when requested for national security, intelligence, or law‑enforcement purposes.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_11f887b6-c120-4a60-8e7c-b6c6d9e8ad9f",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1797527160,
+  "id": "chatcmpl-1fc60b48-d6a7-4412-a885-e7b5f27644fd",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_aef561cf8e",
+  "usage": {
+   "completion_time": 0.402446728,
+   "completion_tokens": 382,
+   "completion_tokens_details": {
+    "reasoning_tokens": 273
+   },
+   "prompt_time": 0.045437027,
+   "prompt_tokens": 627,
+   "queue_time": 0.367788812,
+   "total_time": 0.447883755,
+   "total_tokens": 1009
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01ma2ffh67edbrm6jwgb4ypcbk",
+   "seed": 547654114
+  }
+ },
+ "seconds": 1.254
+}

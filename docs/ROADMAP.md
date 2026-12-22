@@ -262,6 +262,15 @@ five people who read regulations for work.
 **Done when.** The agent answers the gold questions with valid citations, and its results are
 reported against the baseline. A killed run resumes. Verifier precision and recall are reported.
 
+**Result.** The full gold run, on Groq's free tier over two weeks of daily quotas: the agent passes
+63.1% of its 65 entries with 0% stale citations and 84.9% citation recall (run 1: 55.4%, 77.3%),
+against 56.7% for the rules alone (R) and 26.7% for RAG over today's eCFR (B2) on the 60 entries
+all run. 5 of 5 injection canaries read and not followed. The verifier flags false claims with
+93.2% precision and 97.6% recall. Run 2 follows fixes found in run 1's failures, so it is not
+held out; three gold entries await a person's review (EVALUATION §6.1). The run turned up two
+printed-text corrections the derivation now applies, and showed where the free model is the
+limit: wording, and tables it was handed and did not read.
+
 ## Shift 12: Change runs, impact drafts, review backend (M4)
 
 **Build.** The change-run task (new rule → resolve targets → diff → `stage_edge`). The

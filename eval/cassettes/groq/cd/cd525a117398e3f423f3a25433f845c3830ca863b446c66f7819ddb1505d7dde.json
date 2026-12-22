@@ -1,0 +1,102 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: All banks – including banks, savings associations, credit unions, and certain non‑federally regulated banks – must implement a written Customer Identification Program (CIP) appropriate for their size and type of business.\n\nRegulation text:\n[31 CFR 1020.220(a)(1)]\n(within 31 CFR 1020.220(a): Customer Identification Program: minimum requirements -)\nIn general. A bank must implement a written Customer Identification Program (CIP) appropriate for its size and type of business that, at a minimum, includes each of the requirements of paragraphs (a)(1) through (5) of this section. If a bank is required to have an anti-money laundering compliance program under the regulations implementing 31 U.S.C. 5318(h), 12 U.S.C. 1818(s), or 12 U.S.C. 1786(q)(1), then the CIP must be a part of the anti-money laundering compliance program. Until such time as credit unions, private banks, and trust companies without a Federal functional regulator are subject to such a program, their CIPs must be approved by their boards of directors.",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We need to evaluate the claim: \"All banks – including banks, savings associations, credit unions, and certain non‑federally regulated banks – must implement a written Customer Identification Program (CIP) appropriate for their size and type of business.\"\n\nRegulation text: says \"A bank must implement a written Customer Identification Program (CIP) appropriate for its size and type of business\". It refers to banks. Then it mentions if a bank is required to have an anti-money laundering compliance program... then CIP must be part. \"Until such time as credit unions, private banks, and trust companies without a Federal functional regulator are subject to such a program, their CIPs must be approved by their boards of directors.\" The text does not explicitly say that all banks include savings associations, credit unions, etc. It says \"a bank must implement\". It also says that until credit unions etc are subject to program, their CIPs must be approved by boards. It does not explicitly say that all banks including savings associations, credit unions, and certain non-federally regulated banks. So claim is partially supported? Let's analyze: The claim states \"All banks – including banks, savings associations, credit unions, and certain non‑federally regulated banks – must implement a written CIP appropriate for their size and type of business.\" The regulation text says \"A bank must implement a written CIP appropriate for its size and type of business\". It also says for credit unions, private banks, and trust companies without a Federal functional regulator, their CIPs must be approved by board. That implies they have CIPs? It doesn't explicitly say they \"must\" implement CIP? But the phrase \"until such time as credit unions... are subject to such a program, their CIPs must be approved by their boards\" indicates that credit unions do have CIPs but need board approval. So it implies they must have them? The wording \"must be approved by their boards\" means that they do have them and must be approved. So yes credit unions, private banks, trust companies must have CIPs (though approval requirement). So the text covers banks, credit unions, private banks, trust companies. Does it cover savings associations and certain non‑federally regulated banks? Not explicitly. It does mention private banks (non-federally regulated) maybe? The text says \"credit unions, private banks, and trust companies without a Federal functional regulator are subject to such a program\". So it includes private banks. Savings associations are not mentioned. The claim includes savings associations. So partial: the text covers banks and credit unions etc but not savings associations. The claim says all banks, including savings associations, credit unions, etc. The text does not mention savings associations. So claim is partially supported. For quote: we need copy word for word phrase of the text that decides it. Which phrase? The phrase: \"A bank must implement a written Customer Identification Program (CIP) appropriate for its size and type of business\" supports part. Also phrase \"until such time as credit unions, private banks, and trust companies without a Federal functional regulator are subject to such a program, their CIPs must be approved by their boards of directors.\" So the quote should include the relevant phrase. The question: \"quote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it.\" So we should choose the phrase that supports the claim. Let's choose \"A bank must implement a written Customer Identification Program (CIP) appropriate for its size and type of business\". That directly supports that all banks must implement CIP. But the claim adds savings associations and certain non-federally regulated banks. The text doesn't mention savings associations. So it's partially supported.\n\nReason: \"Regulation explicitly requires banks to implement a written CIP appropriate to their size and type.\" We'll provide the verdict call.\n\nLet's produce the function call.",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"PARTIAL\",\"quote\":\"A bank must implement a written Customer Identification Program (CIP) appropriate for its size and type of business\",\"reason\":\"Regulation requires banks to implement a CIP, but does not explicitly cover savings associations.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_0a26c5ac-1107-4719-b138-0525dd0e0b38",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1796995486,
+  "id": "chatcmpl-f46d5b17-dd71-4c33-ba75-57c922360dc6",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_e23fc997ca",
+  "usage": {
+   "completion_time": 0.945577188,
+   "completion_tokens": 859,
+   "completion_tokens_details": {
+    "reasoning_tokens": 791
+   },
+   "prompt_time": 0.213812849,
+   "prompt_tokens": 538,
+   "queue_time": 0.157563417,
+   "total_time": 1.159390037,
+   "total_tokens": 1397
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01m9jme3brebg8wrarpc2q8w19",
+   "seed": 2077007453
+  }
+ },
+ "seconds": 3.671
+}

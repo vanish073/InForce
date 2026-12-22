@@ -8,30 +8,30 @@ import pytest
 from inforce.domain.interval import Interval
 
 D = date.fromisoformat
-CONSOLIDATION = D("2025-11-28")  # RBI/2025-26/100: withdrawn "with immediate effect"
+INTERIM_RULE = D("2025-03-26")  # FinCEN 2025-05199: § 1010.380 revised, effective on publication
 
 
 def test_start_is_inclusive_end_is_exclusive() -> None:
-    old = Interval(D("2016-02-25"), CONSOLIDATION)
-    assert old.contains(D("2016-02-25"))
-    assert old.contains(D("2025-11-27"))
-    assert not old.contains(CONSOLIDATION)
+    old = Interval(D("2024-01-01"), INTERIM_RULE)
+    assert old.contains(D("2024-01-01"))
+    assert old.contains(D("2025-03-25"))
+    assert not old.contains(INTERIM_RULE)
     assert not old.contains(D("2016-02-24"))
 
 
 def test_open_interval_is_in_force_until_further_notice() -> None:
-    successor = Interval(CONSOLIDATION)
+    successor = Interval(INTERIM_RULE)
     assert successor.is_open
-    assert successor.contains(CONSOLIDATION)
+    assert successor.contains(INTERIM_RULE)
     assert successor.contains(D("2099-01-01"))
-    assert not successor.contains(D("2025-11-27"))
+    assert not successor.contains(D("2025-03-25"))
 
 
 def test_withdrawal_and_successor_leave_no_gap_and_no_overlap() -> None:
-    old = Interval(D("2016-02-25"), CONSOLIDATION)
-    new = Interval(CONSOLIDATION)
+    old = Interval(D("2024-01-01"), INTERIM_RULE)
+    new = Interval(INTERIM_RULE)
     assert not old.overlaps(new)
-    for day in (D("2025-11-27"), CONSOLIDATION, D("2025-11-29")):
+    for day in (D("2025-03-25"), INTERIM_RULE, D("2025-03-27")):
         assert old.contains(day) != new.contains(day)  # exactly one is in force
 
 
@@ -79,15 +79,15 @@ def test_close_at_or_before_start_means_never_in_force() -> None:
 
 @pytest.mark.parametrize(
     "interval",
-    [Interval(D("2016-02-25"), CONSOLIDATION), Interval(CONSOLIDATION)],
+    [Interval(D("2024-01-01"), INTERIM_RULE), Interval(INTERIM_RULE)],
 )
 def test_str_and_parse_round_trip(interval: Interval) -> None:
     assert Interval.parse(str(interval)) == interval
 
 
 def test_str_format() -> None:
-    assert str(Interval(D("2016-02-25"), CONSOLIDATION)) == "[2016-02-25, 2025-11-28)"
-    assert str(Interval(CONSOLIDATION)) == "[2025-11-28, ∞)"
+    assert str(Interval(D("2024-01-01"), INTERIM_RULE)) == "[2024-01-01, 2025-03-26)"
+    assert str(Interval(INTERIM_RULE)) == "[2025-03-26, ∞)"
 
 
 @pytest.mark.parametrize(

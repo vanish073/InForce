@@ -1,0 +1,102 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: Under the beneficial‑ownership rule, a “reporting company” is defined as any entity that meets one of the following categories: A corporation, limited liability company, or other entity;\n\nRegulation text:\n[31 CFR 1010.380(c)(1)]\n(within 31 CFR 1010.380(c): Reporting company—)\nDefinition of reporting company. For purposes of this section, the term “reporting company” means:\n31 CFR 1010.380(c)(1)(i): [Reserved]\n31 CFR 1010.380(c)(1)(ii): Any entity that is:\n31 CFR 1010.380(c)(1)(ii)(A): A corporation, limited liability company, or other entity;\n31 CFR 1010.380(c)(1)(ii)(B): Formed under the law of a foreign country; and\n31 CFR 1010.380(c)(1)(ii)(C): Registered to do business in any State or tribal jurisdiction by the filing of a document with a secretary of state or any similar office under the law of that State or Indian tribe.\n\n[31 CFR 1010.380(c)(1)(ii)]\n(within 31 CFR 1010.380(c): Reporting company—)\n(within 31 CFR 1010.380(c)(1): Definition of reporting company. For purposes of this section, the term “reporting company” means:)\nAny entity that is:\n31 CFR 1010.380(c)(1)(ii)(A): A corporation, limited liability company, or other entity;\n31 CFR 1010.380(c)(1)(ii)(B): Formed under the law of a foreign country; and\n31 CFR 1010.380(c)(1)(ii)(C): Registered to do business in any State or tribal jurisdiction by the filing of a document with a secretary of state or any similar office under the law of that State or Indian tribe.\n\n[31 CFR 1010.380(c)(1)(ii)(A)]\n(within 31 CFR 1010.380(c): Reporting company—)\n(within 31 CFR 1010.380(c)(1): Definition of reporting company. For purposes of this section, the term “reporting company” means:)\n(within 31 CFR 1010.380(c)(1)(ii): Any entity that is:)\nA corporation, limited liability company, or other entity;\n\n[31 CFR 1010.380(c)(1)(ii)(B)]\n(within 31 CFR 1010.380(c): Reporting company—)\n(within 31 CFR 1010.380(c)(1): Definition of reporting company. For purposes of this section, the term “reporting company” means:)\n(within 31 CFR 1010.380(c)(1)(ii): Any entity that is:)\nFormed under the law of a foreign country; and\n\n[31 CFR 1010.380(c)(1)(ii)(C)]\n(within 31 CFR 1010.380(c): Reporting company—)\n(within 31 CFR 1010.380(c)(1): Definition of reporting company. For purposes of this section, the term “reporting company” means:)\n(within 31 CFR 1010.380(c)(1)(ii): Any entity that is:)\nRegistered to do business in any State or tribal jurisdiction by the filing of a document with a secretary of state or any similar office under the law of that State or Indian tribe.",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We need to evaluate claim: \"Under the beneficial‑ownership rule, a “reporting company” is defined as any entity that meets one of the following categories: A corporation, limited liability company, or other entity;\" The regulation text says: \"Any entity that is: A corporation, limited liability company, or other entity; Formed under the law of a foreign country; and Registered to do business in any State or tribal jurisdiction by filing ...\" Actually it uses \"and\" connecting all three: i.e., entity that is all of those? Wait check text: It says \"Any entity that is: (A) A corporation, limited liability company, or other entity; (B) Formed under the law of a foreign country; and (C) Registered to do business in any State or tribal jurisdiction\". That seems like all three must be true. However, the claim says \"any entity that meets one of the following categories: A corporation, limited liability company, or other entity;\" This claim is incomplete; the regulation states more categories and uses \"and\". The claim states a subset: \"A corporation, limited liability company, or other entity\" as the only category. The claim claims it's \"any entity that meets one of the following categories: ...\". Actually it says \"any entity that meets one of the following categories: A corporation, limited liability company, or other entity;\" but the regulation says \"any entity that is: A corporation, limited liability company, or other entity; Formed under ...; Registered to do business in ...\". So claim is incomplete and does not match. But is the claim supported partially? The claim states that \"a reporting company is defined as any entity that meets one of the following categories: A corporation, limited liability company, or other entity;\" The regulation states that a reporting company must be A corporation or LLC or other entity AND also formed under foreign law and registered to do business in state. So claim does not reflect that. So claim is partially supported? It includes only part of definition but missing other categories. The claim doesn't state that it requires all categories. It claims \"any entity that meets one of the following categories: A corporation, limited liability company, or other entity;\" which is incomplete. The regulation does not say that; it says it must meet all categories. So claim is contradicted? It says that the definition includes only that category, but regulation includes more. The claim does not say it includes the others. The regulation doesn't say that entity must only be that. It includes all categories. The claim is partially supported? It is true that a corporation, LLC, or other entity is a type of entity that is a reporting company. But the claim says that \"any entity that meets one of the following categories: A corporation, limited liability company, or other entity;\" This could be interpreted as \"if an entity is a corporation, LLC or other entity, it is a reporting company\" which is indeed part of the definition. But the claim might be incomplete but not necessarily false. But the claim states that the definition includes that category, which is true. So we can say PARTIAL: the text states that a reporting company includes a corporation, LLC, or other entity. It doesn't say it's only that. The claim is partially supported. There's no contradiction. The regulation does not contradict that part. So the verdict is PARTIAL.\n\nWe need to quote exactly the phrase: \"A corporation, limited liability company, or other entity\". We also need a reason: \"The regulation lists that as one of the criteria for a reporting company.\"\n\nThus we call function.",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"PARTIAL\",\"quote\":\"A corporation, limited liability company, or other entity\",\"reason\":\"The regulation lists that as one of the criteria for a reporting company.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_f1630068-f2b5-41ba-a6c4-c5e25e32468d",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1797108499,
+  "id": "chatcmpl-b72db8f5-ad8f-471b-ac0a-196fc95c6f68",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_80501ff3a1",
+  "usage": {
+   "completion_time": 0.860322534,
+   "completion_tokens": 786,
+   "completion_tokens_details": {
+    "reasoning_tokens": 732
+   },
+   "prompt_time": 0.062862478,
+   "prompt_tokens": 1022,
+   "queue_time": 0.049191656,
+   "total_time": 0.923185012,
+   "total_tokens": 1808
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01m9p070caez2vrderjrzsgqdy",
+   "seed": 597957524
+  }
+ },
+ "seconds": 1.115
+}

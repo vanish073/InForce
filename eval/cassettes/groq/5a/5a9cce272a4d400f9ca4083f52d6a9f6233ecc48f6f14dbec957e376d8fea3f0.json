@@ -1,0 +1,102 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: Yes. For financial institutions other than casinos, multiple currency transactions by or on behalf of the same person are treated as a single transaction for the currency‑transaction reporting requirements if the institution knows they are by that person and the cash‑in or cash‑out totals more than $10,000 during any one business day (or any one day for the U.S. Postal Service).\n\nRegulation text:\n[31 CFR 1010.313(b)]\nMultiple transactions. In the case of financial institutions other than casinos, for purposes of the transactions in currency reporting requirements in this chapter, multiple currency transactions shall be treated as a single transaction if the financial institution has knowledge that they are by or on behalf of any person and result in either cash in or cash out totaling more than $10,000 during any one business day (or in the case of the U.S. Postal Service, any one day). Deposits made at night or over a weekend or holiday shall be treated as if received on the next business day following the deposit.",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We need to evaluate the claim against the regulation text.\n\nClaim: \"Yes. For financial institutions other than casinos, multiple currency transactions by or on behalf of the same person are treated as a single transaction for the currency‑transaction reporting requirements if the institution knows they are by that person and the cash‑in or cash‑out totals more than $10,000 during any one business day (or any one day for the U.S. Postal Service).\"\n\nRegulation text: [31 CFR 1010.313(b)] Multiple transactions. In the case of financial institutions other than casinos, for purposes of the transactions in currency reporting requirements in this chapter, multiple currency transactions shall be treated as a single transaction if the financial institution has knowledge that they are by or on behalf of any person and result in either cash in or cash out totaling more than $10,000 during any one business day (or in the case of the U.S. Postal Service, any one day). Deposits made at night or over a weekend or holiday shall be treated as if received on the next business day following the deposit.\n\nWe need to check: The claim states \"same person\" and \"if the institution knows they are by that person\". The text says \"by or on behalf of any person\". That is similar to claim but not specifically \"same person\" but \"by or on behalf of any person\" which seems to be same. The claim also includes \"the cash‑in or cash‑out totals more than $10,000 during any one business day (or any one day for the U.S. Postal Service).\" That matches.\n\nThus the claim is supported. Provide the quote: we can copy the relevant phrase: \"multiple currency transactions shall be treated as a single transaction if the financial institution has knowledge that they are by or on behalf of any person and result in either cash in or cash out totaling more than $10,000 during any one business day (or in the case of the U.S. Postal Service, any one day).\"\n\nWe must produce verdict with label SUPPORTED, quote, and reason: \"The text matches all conditions in the claim.\" Use word-for-word quote from text.\n\nLet's check: The text: \"multiple currency transactions shall be treated as a single transaction if the financial institution has knowledge that they are by or on behalf of any person and result in either cash in or cash out totaling more than $10,000 during any one business day (or in the case of the U.S. Postal Service, any one day).\"\n\nYes.\n\nThus produce function call.",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"SUPPORTED\",\"quote\":\"multiple currency transactions shall be treated as a single transaction if the financial institution has knowledge that they are by or on behalf of any person and result in either cash in or cash out totaling more than $10,000 during any one business day (or in the case of the U.S. Postal Service, any one day).\",\"reason\":\"The regulation text matches all conditions in the claim.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_e956fa2e-f7a4-45f9-9355-28cbb4e8c167",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1797416048,
+  "id": "chatcmpl-df123ffd-6c2a-4f04-a2e2-e225c05c237d",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_34cb00738d",
+  "usage": {
+   "completion_time": 0.659237218,
+   "completion_tokens": 624,
+   "completion_tokens_details": {
+    "reasoning_tokens": 521
+   },
+   "prompt_time": 0.026857406,
+   "prompt_tokens": 511,
+   "queue_time": 0.304081382,
+   "total_time": 0.686094624,
+   "total_tokens": 1135
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01m9z5gnaqek7vdx16p4ynh39v",
+   "seed": 540446333
+  }
+ },
+ "seconds": 1.556
+}

@@ -50,8 +50,10 @@ embed:           ## Embed the derived clauses into MongoDB (a cache; after `make
 gold-check:      ## Check every gold task's labels against eCFR's point-in-time text
 	cd backend && uv run inforce eval check-gold --data-dir ../data --gold ../eval/gold
 
-eval:            ## Run B0, B1, B2 and R on the gold set; write the report, baselines and README scoreboard
+eval:            ## Run B0, B1, B2, R and the agent (A, replayed) on the gold set; write the report, baselines and README scoreboard
 	cd backend && uv run inforce eval run --data-dir ../data --gold ../eval/gold \
+		--systems B0,B1,B2,R,A --verify --interleave --cassette-dir ../eval/cassettes \
+		--cassettes replay --llm-provider groq \
 		--reports ../eval/reports --baselines ../eval/baselines --readme ../README.md
 
 # The agent's provider (llm/providers.toml): replay needs no key; others read theirs from the

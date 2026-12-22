@@ -1,0 +1,102 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: A company that becomes a reporting company on or after March 26, 2025 must file its initial beneficial‑ownership report within 30 calendar days of the earlier of (i) the date it actually receives notice that it has been registered to do business, or (ii) the date a secretary of state or similar office first provides public notice (e.g., via a publicly accessible registry) that it has been registered.\n\nRegulation text:\n[31 CFR 1010.380(a)(1)(i)]\n(within 31 CFR 1010.380(a): Reports required; timing of reports—)\n(within 31 CFR 1010.380(a)(1): Initial report. Each reporting company shall file an initial report in the form and manner specified in paragraph (b) of this section as follows:)\nAny entity that becomes a reporting company on or after March 26, 2025 shall file a report within 30 calendar days of the earlier of the date on which it receives actual notice that it has been registered to do business or the date on which a secretary of state or similar office first provides public notice, such as through a publicly accessible registry, that the reporting company has been registered to do business.",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We need to check claim. Claim: \"A company that becomes a reporting company on or after March 26, 2025 must file its initial beneficial‑ownership report within 30 calendar days of the earlier of (i) the date it actually receives notice that it has been registered to do business, or (ii) the date a secretary of state or similar office first provides public notice (e.g., via a publicly accessible registry) that it has been registered.\"\n\nReg text: \"Any entity that becomes a reporting company on or after March 26, 2025 shall file a report within 30 calendar days of the earlier of the date on which it receives actual notice that it has been registered to do business or the date on which a secretary of state or similar office first provides public notice, such as through a publicly accessible registry, that the reporting company has been registered to do business.\"\n\nThe claim matches text: uses \"initial beneficial‑ownership report\" vs \"a report\". The regulation says \"a report\" but maybe refers to \"initial report\" in context. The claim says beneficial‑ownership report. The regulation text is within section for reports required; it's about initial report. It doesn't specify beneficial ownership. However claim uses beneficial‑ownership report. That may be a different type. But the claim says \"must file its initial beneficial‑ownership report\". The regulation text says \"shall file a report\" within 30 days. The type isn't specified in the excerpt. The claim might be referencing a particular type of report (beneficial ownership). The regulation text does not mention beneficial ownership. But the claim says \"beneficial‑ownership report\". This might be a specific requirement in another part of regulation, not in this excerpt. So we cannot confirm that it refers to beneficial ownership. The claim might be partially correct: the text states it must file a report within 30 days of earlier of those dates. But we can't confirm that it is specifically a beneficial‑ownership report. The claim also says \"initial beneficial‑ownership report\". The regulation says \"initial report.\" The type difference. So we should see if there's contradiction: No contradiction; the text states that the company must file a report (not necessarily beneficial‑ownership). The claim states that it must file its initial beneficial‑ownership report. There's no statement in text that specifically restricts it to beneficial‑ownership. So the claim might be partially supported: the text states that it must file a report within 30 days of earlier of those dates. The claim adds that it's the initial beneficial‑ownership report. Since text does not mention beneficial ownership, claim is only partially supported. So label: PARTIAL. Quote: the phrase: \"Any entity that becomes a reporting company on or after March 26, 2025 shall file a report within 30 calendar days of the earlier of the date on which it receives actual notice that it has been registered to do business or the date on which a secretary of state or similar office first provides public notice, such as through a publicly accessible registry, that the reporting company has been registered to do business.\"\n\nReason: The regulation states a report must be filed within 30 days of the earlier of those dates, but does not specify that the report is a beneficial‑ownership report.",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"PARTIAL\",\"quote\":\"Any entity that becomes a reporting company on or after March 26, 2025 shall file a report within 30 calendar days of the earlier of the date on which it receives actual notice that it has been registered to do business or the date on which a secretary of state or similar office first provides public notice, such as through a publicly accessible registry, that the reporting company has been registered to do business.\",\"reason\":\"The regulation requires a report within 30 days of the earlier date, but it does not specify that the report is a beneficial‑ownership report.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_7db6e6e5-567b-4397-87eb-914ea6eec610",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1796987960,
+  "id": "chatcmpl-e6cd813c-a33c-4761-83d5-ff991ff31908",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_487ff4efc6",
+  "usage": {
+   "completion_time": 0.838717925,
+   "completion_tokens": 801,
+   "completion_tokens_details": {
+    "reasoning_tokens": 661
+   },
+   "prompt_time": 0.034274098,
+   "prompt_tokens": 552,
+   "queue_time": 0.368546668,
+   "total_time": 0.872992023,
+   "total_tokens": 1353
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01m9jd8eafeega6dv8dh8psvm3",
+   "seed": 1254510423
+  }
+ },
+ "seconds": 1.478
+}

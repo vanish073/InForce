@@ -1,0 +1,102 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: A bank must keep a record of each funds transfer it originates when the amount of the payment order is $3,000 or more.\n\nRegulation text:\n[31 CFR 1020.410(a)(1)(i)(B)]\n(within 31 CFR 1020.410(a): Each agent, agency, branch, or office located within the United States of a bank is subject to the requirements of this paragraph (a) with respect to a funds transfer in the amount of $3,000 or more, and is required to retain either the original or a copy or reproduction of each of the following:)\n(within 31 CFR 1020.410(a)(1): Recordkeeping requirements.)\n(within 31 CFR 1020.410(a)(1)(i): For each payment order that it accepts as an originator's bank, a bank shall obtain and retain either the original or a copy, or electronic record of the following information relating to the payment order:)\nThe amount of the payment order;\n\n[31 CFR 1020.410(a)(1)(i)]\n(within 31 CFR 1020.410(a): Each agent, agency, branch, or office located within the United States of a bank is subject to the requirements of this paragraph (a) with respect to a funds transfer in the amount of $3,000 or more, and is required to retain either the original or a copy or reproduction of each of the following:)\n(within 31 CFR 1020.410(a)(1): Recordkeeping requirements.)\nFor each payment order that it accepts as an originator's bank, a bank shall obtain and retain either the original or a copy, or electronic record of the following information relating to the payment order:\n31 CFR 1020.410(a)(1)(i)(A): The name and address of the originator;\n31 CFR 1020.410(a)(1)(i)(B): The amount of the payment order;\n31 CFR 1020.410(a)(1)(i)(C): The execution date of the payment order;\n31 CFR 1020.410(a)(1)(i)(D): Any payment instructions received from the originator with the payment order;\n31 CFR 1020.410(a)(1)(i)(E): The identity of the beneficiary's bank; and\n31 CFR 1020.410(a)(1)(i)(F): As many of the following items as are received with the payment order: 1\n31 CFR 1020.410(a)(1)(i)(F): 1 For funds transfers effected through the Federal Reserve's Fedwire funds transfer system, only one of the items is required to be retained, if received with the payment order, until such time as the bank that sends the order to the Federal Reserve Bank completes its conversion to the expanded Fedwire message format.\n31 CFR 1020.410(a)(1)(i)(F)(1): The name and address of the beneficiary;\n31 CFR 1020.410(a)(1)(i)(F)(2): The account number of the beneficiary; and\n31 CFR 1020.410(a)(1)(i)(F)(3): Any other specific identifier of the beneficiary.",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "We need to evaluate claim: \"A bank must keep a record of each funds transfer it originates when the amount of the payment order is $3,000 or more.\"\n\nRegulation text says: within 31 CFR 1020.410(a)(1)(i)(B): The amount of the payment order; and earlier: each agent ... is subject to requirements with respect to a funds transfer in the amount of $3,000 or more, and is required to retain... of each of the following.\n\nThus, claim is that bank must keep a record of each funds transfer it originates when amount >= $3,000. The regulation says for each payment order that it accepts as an originator's bank, a bank shall obtain and retain ... the following information. It says retain \"either the original or a copy or electronic record of the following information relating to the payment order:\" and lists items including amount. It doesn't explicitly say \"each funds transfer it originates\" but \"each payment order that it accepts as an originator's bank.\" That likely covers \"originates.\" Also requirement only applies to transfers $3,000 or more. So claim matches text: must keep record of each such transfer. Does text require retain of the payment order itself? It says retain \"either the original or a copy or electronic record of the following information relating to the payment order.\" That includes amount etc. But does that require keeping the payment order? The phrase \"either the original or a copy or electronic record of the following information relating to the payment order\" may be interpreted that the bank must retain the payment order itself? Actually \"the following information relating to the payment order\" includes amount, originator, execution date, etc. It doesn't say keep the original payment order document. But it might be interpreted as retaining the payment order's data. The claim: \"must keep a record of each funds transfer it originates when the amount ... is $3,000 or more.\" That is indeed what the regulation says: must retain the payment order's information. So it's supported. Provide quote: \"Each agent, agency, branch, or office located within the United States of a bank is subject to the requirements of this paragraph (a) with respect to a funds transfer in the amount of $3,000 or more, and is required to retain either the original or a copy or reproduction of each of the following:\" plus list.\n\nBut we need to pick exact phrase that decides it. The phrase that indicates the requirement: \"Each agent, agency, branch, or office located within the United States of a bank is subject to the requirements of this paragraph (a) with respect to a funds transfer in the amount of $3,000 or more, and is required to retain either the original or a copy or reproduction of each of the following:\" Also: \"For each payment order that it accepts as an originator's bank, a bank shall obtain and retain either the original or a copy, or electronic record of the following information relating to the payment order:\".\n\nThus claim is supported. Provide quote: exactly as text. Provide reason: The regulation requires recordkeeping for transfers of $3,000 or more.\n\nOk.",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"SUPPORTED\",\"quote\":\"Each agent, agency, branch, or office located within the United States of a bank is subject to the requirements of this paragraph (a) with respect to a funds transfer in the amount of $3,000 or more, and is required to retain either the original or a copy or reproduction of each of the following:\",\"reason\":\"Regulation mandates recordkeeping for transfers of $3,000 or more\"}",
+        "name": "verdict"
+       },
+       "id": "fc_2c264ac4-74e9-4fdc-86c8-1f1579d84009",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1797483931,
+  "id": "chatcmpl-3b8fa769-82a6-451c-89af-68753cd6c44b",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_8b41efc9a3",
+  "usage": {
+   "completion_time": 0.773311133,
+   "completion_tokens": 753,
+   "completion_tokens_details": {
+    "reasoning_tokens": 646
+   },
+   "prompt_time": 0.344965042,
+   "prompt_tokens": 963,
+   "queue_time": 0.375514714,
+   "total_time": 1.118276175,
+   "total_tokens": 1716
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01ma1688a4ewza8arnsn23kghr",
+   "seed": 2070432782
+  }
+ },
+ "seconds": 1.837
+}

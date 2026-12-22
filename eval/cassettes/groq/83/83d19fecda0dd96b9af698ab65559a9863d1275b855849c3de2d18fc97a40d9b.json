@@ -1,0 +1,105 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: A unit designed principally for occupancy by one to four families within a structure on such land; or\n\nRegulation text:\n[31 CFR 1031.320(b)(1)]\n(within 31 CFR 1031.320(b): Reportable transfer.)\nExcept as set forth in paragraph (b)(2) of this section, a reportable transfer is a non-financed transfer to a transferee entity or transferee trust of an ownership interest in residential real property. For the purposes of this section, residential real property means:\n31 CFR 1031.320(b)(1)(i): Real property located in the United States containing a structure designed principally for occupancy by one to four families;\n31 CFR 1031.320(b)(1)(ii): Land located in the United States on which the transferee intends to build a structure designed principally for occupancy by one to four families;\n31 CFR 1031.320(b)(1)(iii): A unit designed principally for occupancy by one to four families within a structure on land located in the United States; or\n31 CFR 1031.320(b)(1)(iv): Shares in a cooperative housing corporation for which the underlying property is located in the United States.\n\n[31 CFR 1031.320(b)(1)(i)]\n(within 31 CFR 1031.320(b): Reportable transfer.)\n(within 31 CFR 1031.320(b)(1): Except as set forth in paragraph (b)(2) of this section, a reportable transfer is a non-financed transfer to a transferee entity or transferee trust of an ownership interest in residential real property. For the purposes of this section, residential real property means:)\nReal property located in the United States containing a structure designed principally for occupancy by one to four families;\n\n[31 CFR 1031.320(b)(1)(ii)]\n(within 31 CFR 1031.320(b): Reportable transfer.)\n(within 31 CFR 1031.320(b)(1): Except as set forth in paragraph (b)(2) of this section, a reportable transfer is a non-financed transfer to a transferee entity or transferee trust of an ownership interest in residential real property. For the purposes of this section, residential real property means:)\nLand located in the United States on which the transferee intends to build a structure designed principally for occupancy by one to four families;\n\n[31 CFR 1031.320(b)(1)(iii)]\n(within 31 CFR 1031.320(b): Reportable transfer.)\n(within 31 CFR 1031.320(b)(1): Except as set forth in paragraph (b)(2) of this section, a reportable transfer is a non-financed transfer to a transferee entity or transferee trust of an ownership interest in residential real property. For the purposes of this section, residential real property means:)\nA unit designed principally for occupancy by one to four families within a structure on land located in the United States; or\n\n[31 CFR 1031.320(b)(1)(iv)]\n(within 31 CFR 1031.320(b): Reportable transfer.)\n(within 31 CFR 1031.320(b)(1): Except as set forth in paragraph (b)(2) of this section, a reportable transfer is a non-financed transfer to a transferee entity or transferee trust of an ownership interest in residential real property. For the purposes of this section, residential real property means:)\nShares in a cooperative housing corporation for which the underlying property is located in the United States.\n\n[31 CFR 1031.320(b)(2)]\n(within 31 CFR 1031.320(b): Reportable transfer.)\nA reportable transfer does not include a:\n31 CFR 1031.320(b)(2)(i): Grant, transfer, or revocation of an easement;\n31 CFR 1031.320(b)(2)(ii): Transfer resulting from the death of an individual, whether pursuant to the terms of a decedent's will or the terms of a trust, the operation of law, or by contractual provision;\n31 CFR 1031.320(b)(2)(iii): Transfer incident to divorce or dissolution of a marriage or civil union;\n31 CFR 1031.320(b)(2)(iv): Transfer to a bankruptcy estate;\n31 CFR 1031.320(b)(2)(v): Transfer supervised by a court in the United States;\n31 CFR 1031.320(b)(2)(vi): Transfer for no consideration made by an individual, either alone or with the individual's spouse, to a trust of which that individual, that individual's spouse, or both of them, are the settlor(s) or grantor(s);\n31 CFR 1031.320(b)(2)(vii): Transfer to a qualified intermediary for purposes of 26 CFR 1.1031(k)-1; or\n31 CFR 1031.320(b)(2)(viii): Transfer for which there is no reporting person.\n\n[31 CFR 1031.320(b)(2)(i)]\n(within 31 CFR 1031.320(b): Reportable transfer.)\n(within 31 CFR 1031.320(b)(2): A reportable transfer does not include a:)\nGrant, transfer, or revocation of an easement;",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "The user says:\n\nClaim: A unit designed principally for occupancy by one to four families within a structure on such land; or\n\nRegulation text: they provide 31 CFR 1031.320(b)(1)(iii) which states: \"A unit designed principally for occupancy by one to four families within a structure on land located in the United States; or\" and other text. The claim basically matches that phrase. We must see if regulation text supports the claim. The claim says \"A unit designed principally for occupancy by one to four families within a structure on such land; or\". The regulation says \"A unit designed principally for occupancy by one to four families within a structure on land located in the United States; or\". The claim says \"within a structure on such land\". The regulation text uses \"land located in the United States\". That is effectively the same. The claim is a phrase from the regulation? The claim might be a direct excerpt of the regulation text: The claim includes \"A unit designed principally for occupancy by one to four families within a structure on such land; or\". The regulation text includes \"A unit designed principally for occupancy by one to four families within a structure on land located in the United States; or\". It's the same phrase except the claim uses \"such land\" presumably referencing \"land located in the United States\". The text explicitly states that phrase. So it is supported. The user might want a \"SUPPORTED\" verdict with the quote: exactly that phrase: \"A unit designed principally for occupancy by one to four families within a structure on land located in the United States; or\". But the claim phrase uses \"such land\". The text phrase uses \"land located in the United States\". The claim likely intends \"land\" referencing the earlier \"land located in the United States\". The user may want \"SUPPORTED\". The quote: \"A unit designed principally for occupancy by one to four families within a structure on land located in the United States; or\". Reason: The regulation text contains the claim verbatim. That is the answer. We'll produce the function call.\n\nWe need to provide exactly the quote from the text that matches the claim. We'll use the exact phrase from the regulation text: \"A unit designed principally for occupancy by one to four families within a structure on land located in the United States; or\". Provide reason: The regulation text states the same. That should satisfy.\n\nThus answer: call function verdict with label SUPPORTED, quote, and short reason.",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"SUPPORTED\",\"quote\":\"A unit designed principally for occupancy by one to four families within a structure on land located in the United States; or\",\"reason\":\"The regulation text contains the claim verbatim.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_7e8be56e-248d-45bb-9145-0ec2048ed722",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1797935999,
+  "id": "chatcmpl-629c0d29-06a0-4928-96f1-f838acf75fb3",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_feb9b278f1",
+  "usage": {
+   "completion_time": 0.585652108,
+   "completion_tokens": 565,
+   "completion_tokens_details": {
+    "reasoning_tokens": 504
+   },
+   "prompt_time": 0.070932526,
+   "prompt_tokens": 1398,
+   "prompt_tokens_details": {
+    "cached_tokens": 256
+   },
+   "queue_time": 0.316163687,
+   "total_time": 0.656584634,
+   "total_tokens": 1963
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01maenc9jte1asmqwmjkrwnfs2",
+   "seed": 1791839626
+  }
+ },
+ "seconds": 1.265
+}

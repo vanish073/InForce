@@ -1,0 +1,105 @@
+{
+ "provider": "groq",
+ "request": {
+  "max_tokens": 1024,
+  "messages": [
+   {
+    "content": "You check one claim against the regulation text you are given. Use only that text, never what you know about the law. Call the verdict tool once:\n- SUPPORTED: the text states everything the claim says.\n- PARTIAL: the text states part of the claim, and nothing in it contradicts the rest.\n- UNSUPPORTED: the text does not state the claim.\n- CONTRADICTED: the text states something that conflicts with the claim.\nquote: for SUPPORTED, PARTIAL and CONTRADICTED, copy word for word the phrase of the text that decides it; for UNSUPPORTED, leave it empty. reason: one short sentence.",
+    "role": "system"
+   },
+   {
+    "content": "Claim: a corporation acting under section 25A of the Federal Reserve Act (a bank‑holding company);\n\nRegulation text:\n[31 CFR 1010.605(e)(1)]\n(within 31 CFR 1010.605(e): Covered financial institution means:)\nFor purposes of § 1010.610 and 1010.620:\n31 CFR 1010.605(e)(1)(i): An insured bank (as defined in section 3(h) of the Federal Deposit Insurance Act (12 U.S.C. 1813(h)));\n31 CFR 1010.605(e)(1)(ii): A commercial bank;\n31 CFR 1010.605(e)(1)(iii): An agency or branch of a foreign bank in the United States;\n31 CFR 1010.605(e)(1)(iv): A federally insured credit union;\n31 CFR 1010.605(e)(1)(v): A savings association;\n31 CFR 1010.605(e)(1)(vi): A corporation acting under section 25A of the Federal Reserve Act (12 U.S.C. 611 et seq.);\n31 CFR 1010.605(e)(1)(vii): A trust bank or trust company that is federally regulated and is subject to an anti-money laundering program requirement;\n31 CFR 1010.605(e)(1)(viii): A broker or dealer in securities registered, or required to be registered, with the Securities and Exchange Commission under the Securities Exchange Act of 1934 (15 U.S.C. 78a et seq.), except persons who register pursuant to section 15(b)(11) of the Securities Exchange Act of 1934;\n31 CFR 1010.605(e)(1)(ix): A futures commission merchant or an introducing broker registered, or required to be registered, with the Commodity Futures Trading Commission under the Commodity Exchange Act (7 U.S.C. 1 et seq.), except persons who register pursuant to section 4(f)(a)(2) of the Commodity Exchange Act; and\n31 CFR 1010.605(e)(1)(x): A mutual fund;\n\n[31 CFR 1010.605(e)(1)(i)]\n(within 31 CFR 1010.605(e): Covered financial institution means:)\n(within 31 CFR 1010.605(e)(1): For purposes of § 1010.610 and 1010.620:)\nAn insured bank (as defined in section 3(h) of the Federal Deposit Insurance Act (12 U.S.C. 1813(h)));\n\n[31 CFR 1010.605(e)(1)(ii)]\n(within 31 CFR 1010.605(e): Covered financial institution means:)\n(within 31 CFR 1010.605(e)(1): For purposes of § 1010.610 and 1010.620:)\nA commercial bank;\n\n[31 CFR 1010.605(e)(1)(iii)]\n(within 31 CFR 1010.605(e): Covered financial institution means:)\n(within 31 CFR 1010.605(e)(1): For purposes of § 1010.610 and 1010.620:)\nAn agency or branch of a foreign bank in the United States;\n\n[31 CFR 1010.605(e)(1)(v)]\n(within 31 CFR 1010.605(e): Covered financial institution means:)\n(within 31 CFR 1010.605(e)(1): For purposes of § 1010.610 and 1010.620:)\nA savings association;\n\n[31 CFR 1010.605(e)(1)(vi)]\n(within 31 CFR 1010.605(e): Covered financial institution means:)\n(within 31 CFR 1010.605(e)(1): For purposes of § 1010.610 and 1010.620:)\nA corporation acting under section 25A of the Federal Reserve Act (12 U.S.C. 611 et seq.);\n\n[31 CFR 1010.605(e)(1)(vii)]\n(within 31 CFR 1010.605(e): Covered financial institution means:)\n(within 31 CFR 1010.605(e)(1): For purposes of § 1010.610 and 1010.620:)\nA trust bank or trust company that is federally regulated and is subject to an anti-money laundering program requirement;",
+    "role": "user"
+   }
+  ],
+  "model": "openai/gpt-oss-20b",
+  "tool_choice": "auto",
+  "tools": [
+   {
+    "function": {
+     "description": "Record whether the regulation text supports the claim.",
+     "name": "verdict",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "label": {
+        "enum": [
+         "SUPPORTED",
+         "PARTIAL",
+         "UNSUPPORTED",
+         "CONTRADICTED"
+        ],
+        "type": "string"
+       },
+       "quote": {
+        "description": "Words copied exactly from the text.",
+        "type": "string"
+       },
+       "reason": {
+        "description": "One short sentence.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "quote",
+       "reason"
+      ],
+      "type": "object"
+     }
+    },
+    "type": "function"
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "reasoning": "The user: \"Claim: a corporation acting under section 25A of the Federal Reserve Act (a bank‑holding company);\" We need to check against regulation text. The regulation text includes a definition of \"Covered financial institution\" including a corporation acting under section 25A of the Federal Reserve Act (12 U.S.C. 611 et seq.). So the claim is that a corporation acting under section 25A of the Federal Reserve Act is a bank-holding company. Does the text support that? The text says that a corporation acting under section 25A of the Federal Reserve Act is a covered financial institution. It does not say it is a bank-holding company. But the claim might be that a corporation acting under section 25A is a bank-holding company. The text: \"A corporation acting under section 25A of the Federal Reserve Act (12 U.S.C. 611 et seq.)\" That's the phrase. The claim: \"a corporation acting under section 25A of the Federal Reserve Act (a bank‑holding company);\" The claim says it is a bank-holding company. The text says \"A corporation acting under section 25A of the Federal Reserve Act.\" It doesn't specifically mention \"bank-holding company.\" It might implicitly be a bank holding company but not explicit. The claim is that it is a bank holding company. The text doesn't explicitly mention that it is a bank-holding company, but it might be implied. The instruction: \"Use only that text, never what you know about the law.\" So we have to base only on the provided text. The text does not mention bank-holding company. So it's unsupported or partial? The text states that the corporation acting under section 25A is a covered financial institution. It doesn't say it's a bank-holding company. The claim says it's a bank-holding company. Since the text doesn't mention bank-holding company, we cannot support the claim that it's a bank-holding company. There's no contradictory text either. So we would say UNSUPPORTED. But the claim also says \"a corporation acting under section 25A of the Federal Reserve Act (a bank‑holding company);\" The parentheses \"a bank-holding company\" might just be a descriptive parenthetical. The claim might be that a corporation acting under section 25A is a bank-holding company. The text says it's a corporation acting under section 25A. That's consistent but not the same as saying it's a bank-holding company. The question: does the claim say that it's a bank-holding company? Yes. The text says it's a corporation acting under section 25A. The claim is a corporation acting under section 25A (which is a bank-holding company). So the claim says that such corporation is a bank-holding company. The text says it's a corporation acting under section 25A. It doesn't say bank-holding company. So we cannot support that it's a bank-holding company. So it's UNSUPPORTED. The quote is empty. Reason: the text doesn't mention bank-holding company. That matches the instructions: for UNSUPPORTED, quote empty, reason short.\n\nThus we call the verdict tool with label UNSUPPORTED, empty quote, short reason.\n\n",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"label\":\"UNSUPPORTED\",\"quote\":\"\",\"reason\":\"The text does not state that the corporation is a bank-holding company.\"}",
+        "name": "verdict"
+       },
+       "id": "fc_3cf3e07e-94a7-42e0-a560-781662a25c28",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1797102986,
+  "id": "chatcmpl-15c7a564-f2d8-4b36-ba32-0ff39a95c585",
+  "model": "openai/gpt-oss-20b",
+  "object": "chat.completion",
+  "service_tier": "on_demand",
+  "system_fingerprint": "fp_487ff4efc6",
+  "usage": {
+   "completion_time": 0.726579251,
+   "completion_tokens": 705,
+   "completion_tokens_details": {
+    "reasoning_tokens": 661
+   },
+   "prompt_time": 0.071298534,
+   "prompt_tokens": 1199,
+   "prompt_tokens_details": {
+    "cached_tokens": 256
+   },
+   "queue_time": 0.368480542,
+   "total_time": 0.797877785,
+   "total_tokens": 1904
+  },
+  "usage_breakdown": null,
+  "x_groq": {
+   "id": "req_01m9ntyqpwecgvbkj6n7gj3pap",
+   "seed": 1698877888
+  }
+ },
+ "seconds": 1.325
+}
